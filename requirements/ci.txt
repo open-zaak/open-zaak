@@ -24,6 +24,11 @@ ape-pie==0.2.0
     #   commonground-api-common
     #   notifications-api-common
     #   zgw-consumers
+arrow==1.4.0
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.txt
+    #   isoduration
 asgiref==3.8.1
     # via
     #   -c requirements/base.txt
@@ -532,6 +537,10 @@ flower==2.0.1
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
+fqdn==1.6.0
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.txt
 freezegun==1.2.1
     # via -r requirements/test-tools.in
 furl==2.1.3
@@ -589,6 +598,10 @@ isodate==0.7.2
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   azure-storage-blob
+isoduration==20.11.0
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.txt
 itypes==1.2.0
     # via
     #   -c requirements/base.txt
@@ -607,6 +620,10 @@ jmespath==1.0.1
     #   boto3
     #   botocore
 jq==1.7.0
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.txt
+jsonpointer==3.12
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -960,6 +977,7 @@ python-dateutil==2.8.2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
+    #   arrow
     #   botocore
     #   celery
     #   django-relativedelta
@@ -1047,6 +1065,14 @@ requests-oauthlib==2.0.0
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
+rfc3339-validator==0.1.4
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.txt
+rfc3986-validator==0.1.1
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.txt
 rich==15.0.0
     # via
     #   -c requirements/base.txt
@@ -1100,6 +1126,7 @@ six==1.16.0
     #   furl
     #   orderedmultidict
     #   python-dateutil
+    #   rfc3339-validator
     #   url-normalize
 smartypants==2.0.2
     # via
@@ -1205,8 +1232,13 @@ tzdata==2025.2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
+    #   arrow
     #   django-celery-beat
     #   kombu
+uri-template==1.3.0
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.txt
 uritemplate==4.1.1
     # via
     #   -c requirements/base.txt
@@ -1252,6 +1284,10 @@ webauthn==2.2.0
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   django-two-factor-auth
+webcolors==25.10.0
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.txt
 webencodings==0.5.1
     # via
     #   -c requirements/base.txt
