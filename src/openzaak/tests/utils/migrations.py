@@ -11,6 +11,9 @@ class TestMigrations(TestCase):
     """
     Test the effect of applying a migration
     Copied from https://github.com/open-formulieren/open-forms/blob/master/src/openforms/utils/tests/test_migrations.py
+
+    To migrate several apps at once, set ``migrate_from`` and ``migrate_to`` to a
+    list of ``(app, migration)`` tuples and leave ``app`` unset.
     """
 
     app = None
@@ -20,22 +23,29 @@ class TestMigrations(TestCase):
     execute_in_setup = True
 
     def setUp(self):
+        multi_app = isinstance(self.migrate_from, list)
         _checks = (
             self.migrate_from is not unset,
             self.migrate_to is not unset,
-            self.app,
+            multi_app or self.app,
         )
         assert all(_checks), (
             "TestCase '%s' must define migrate_from, migrate_to and app properties"
             % type(self).__name__
         )
-        self.migrate_from = [(self.app, self.migrate_from)]
-        self.migrate_to = [(self.app, self.migrate_to)]
+        if not multi_app:
+            self.migrate_from = [(self.app, self.migrate_from)]
+            self.migrate_to = [(self.app, self.migrate_to)]
         executor = MigrationExecutor(connection)
 
         # Reverse to the original migration
         old_migrate_state = executor.migrate(self.migrate_from)
         old_apps = old_migrate_state.apps
+        if multi_app:
+            # when several apps are migrated backwards, the returned state does not
+            # reflect the target migrations, so build it from the migration graph
+            executor.loader.build_graph()
+            old_apps = executor.loader.project_state(self.migrate_from).apps
 
         self.setUpBeforeMigration(old_apps)
 

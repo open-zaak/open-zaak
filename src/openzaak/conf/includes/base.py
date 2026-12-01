@@ -13,6 +13,9 @@ from open_api_framework.conf.base import *  # noqa
 from open_api_framework.conf.utils import get_sentry_integrations
 from maykin_common.config import config, DocumentationParams
 
+from upgrade_check import CommandCheck, UpgradeCheck, VersionRange
+from upgrade_check.constraints import UpgradePaths
+
 from openzaak.components.documenten.constants import DocumentenBackendTypes
 from openzaak.utils.monitoring import filter_sensitive_data
 
@@ -286,6 +289,17 @@ SENDFILE_BACKEND = config(
 )
 SENDFILE_ROOT = PRIVATE_MEDIA_ROOT
 SENDFILE_URL = PRIVATE_MEDIA_URL
+
+#
+# DJANGO-UPGRADE-CHECK
+#
+# TODO: set the minimum version to the last release before 2.0.0
+UPGRADE_CHECK_PATHS: UpgradePaths = {
+    "2.0.0": UpgradeCheck(
+        VersionRange(minimum="1.31.0"),
+        code_checks=[CommandCheck("check_for_external_resources")],
+    ),
+}
 
 #
 # ZGW-CONSUMERS-OAS
