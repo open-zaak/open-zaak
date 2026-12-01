@@ -2,7 +2,7 @@ open-api-framework[celery,cors,markup,geo,csp,commonground,inclusions,sanitizati
 
 # Core python libraries
 jq
-jsonschema
+jsonschema[format-nongpl]
 dictdiffer # Used to show diffs for audittrails in admin
 markdown  # used to render some markdown in code to html
 python-dateutil
