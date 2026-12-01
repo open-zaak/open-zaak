@@ -22,7 +22,10 @@ from openzaak.components.catalogi.api.scopes import (
     SCOPE_CATALOGI_READ,
     SCOPE_CATALOGI_WRITE,
 )
-from openzaak.components.catalogi.tests.factories import CatalogusFactory
+from openzaak.components.catalogi.tests.factories import (
+    CatalogusFactory,
+    ZaakTypeFactory,
+)
 from openzaak.components.documenten.api.scopes import (
     SCOPE_DOCUMENTEN_ALLES_LEZEN,
     SCOPE_DOCUMENTEN_BIJWERKEN,
@@ -68,6 +71,32 @@ class AutorisatiesAdminFormTests(PlaywrightSyncLiveServerTestCase):
         expect(
             page.get_by_text("Tot en met welke vertrouwelijkheidaanduiding")
         ).to_be_visible()
+
+    @tag("gh-2647")
+    def test_manual_type_selection_starts_without_selected_types(self):
+        context = self.browser.new_context(storage_state=self.login_state)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        applicatie = ApplicatieFactory.create()
+        zaaktype = ZaakTypeFactory.create()
+
+        page.goto(
+            self.live_reverse(
+                "admin:authorizations_applicatie_autorisaties", args=(applicatie.pk,)
+            )
+        )
+
+        form = page.locator(".autorisatie-form").first
+        form.get_by_label("Zaken API", exact=True).check()
+        form.locator('input[value="manual_select"]').check()
+
+        choice = form.locator(
+            f'input[type="checkbox"][name$="-zaaktypen"][value="{zaaktype.pk}"]'
+        )
+        expect(choice).to_be_visible()
+        expect(choice).not_to_be_checked()
+        choice.check()
+        expect(choice).to_be_checked()
 
     @tag("gh-2647")
     def test_add_multiple_different_component_with_different_scopes_in_autorisaties_form(
