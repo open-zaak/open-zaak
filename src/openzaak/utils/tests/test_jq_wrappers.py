@@ -24,6 +24,30 @@ class JQWrappersTestCase(SimpleTestCase):
         with self.assertRaises(JQInvalidExpressionError):
             validate_jq(".foo |")
 
+    def test_validate_jq_valid_expression_with_runtime_error_on_null(self):
+        # valid jq, but fails at runtime when executed against `null`
+        for expression in (
+            ".[]",
+            ".foo[]",
+            'error("boom")',
+            ".[0] | keys",
+            # exits with code 3 at runtime, the same code jq uses for compile errors
+            "halt_error(3)",
+        ):
+            with self.subTest(expression=expression):
+                validate_jq(expression)  # should not raise
+
+    def test_validate_jq_does_not_execute_expression(self):
+        # valid jq that never terminates when executed: validation must only compile
+        # the expression, so this must not time out
+        for expression in ("until(. != null; .)", "repeat(.)", "range(infinite)"):
+            with self.subTest(expression=expression):
+                validate_jq(expression)  # should not raise
+
+    def test_validate_jq_undefined_variable_is_invalid(self):
+        with self.assertRaises(JQInvalidExpressionError):
+            validate_jq("$undefined")
+
     @patch("openzaak.utils.jq_wrappers.subprocess.run")
     def test_validate_jq_raises_timeout(self, mock_run):
         import subprocess
