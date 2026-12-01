@@ -8,8 +8,12 @@ import {AuthType} from "./auth-type";
 import {Nlx} from "./nlx";
 
 
-function ExternalForm(props) {
-    const { index, data } = props;
+const FORM_DEFAULT_DATA = {
+    errors: {},
+    values: {},
+};
+
+function ExternalForm({ index, data = FORM_DEFAULT_DATA }) {
     const { values, errors } = data;
 
     const id_prefix = (field) => `id_form-${index}-${field}`;
@@ -127,9 +131,5 @@ function ExternalForm(props) {
         </tr>
     );
 }
-
-ExternalForm.defaultProps = {
-    data: {errors: {}, values: {}}
-};
 
 export { ExternalForm };

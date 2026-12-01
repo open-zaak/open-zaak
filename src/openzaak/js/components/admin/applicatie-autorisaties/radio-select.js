@@ -9,9 +9,7 @@ import { RadioInput } from "../../../forms/inputs";
 import { Choice, Err } from "../../../forms/types";
 
 
-const RadioSelect = (props) => {
-    const { choices, name, onChange, initialValue, errors } = props;
-
+const RadioSelect = ({ choices, name, onChange, initialValue = '', errors = [] }) => {
     const prefix = useContext(PrefixContext);
     const [currentValue, setCurrentValue] = useState(initialValue);
     const [_errors, setErrors] = useState(errors);
@@ -55,11 +53,6 @@ RadioSelect.propTypes = {
     helpText: PropTypes.string,
     errors: PropTypes.arrayOf(Err),
     onChange: PropTypes.func,
-};
-
-RadioSelect.defaultProps = {
-    initialValue: '',
-    errors: [],
 };
 
 export { RadioSelect };
