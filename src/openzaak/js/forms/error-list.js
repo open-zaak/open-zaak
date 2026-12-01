@@ -6,8 +6,7 @@ import PropTypes from 'prop-types';
 import { Err } from './types';
 
 
-const ErrorList = (props) => {
-    const { errors } = props;
+const ErrorList = ({ errors = [] }) => {
     if (!errors?.length) {
         return null;
     }
@@ -22,10 +21,5 @@ const ErrorList = (props) => {
 ErrorList.propTypes = {
     errors: PropTypes.arrayOf(Err),
 };
-
-ErrorList.defaultProps = {
-    errors: [],
-};
-
 
 export { ErrorList };

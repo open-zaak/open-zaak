@@ -19,9 +19,14 @@ const getSelected = (selected, value, shouldInclude) => {
 };
 
 
-const CheckboxSelect = (props) => {
-    const { choices, name, helpText, initialValue, errors, onChange } = props;
-
+const CheckboxSelect = ({
+    choices,
+    name,
+    helpText,
+    initialValue = [],
+    errors = [],
+    onChange,
+}) => {
     const prefix = useContext(PrefixContext);
     const [{selected}, setSelected] = useState({selected: initialValue});
     const [_errors, setErrors] = useState(errors);
@@ -68,11 +73,6 @@ CheckboxSelect.propTypes = {
     helpText: PropTypes.string,
     errors: PropTypes.arrayOf(Err),
     onChange: PropTypes.func,
-};
-
-CheckboxSelect.defaultProps = {
-    initialValue: [],
-    errors: [],
 };
 
 export { CheckboxSelect };
