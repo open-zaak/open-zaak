@@ -4,11 +4,19 @@ from django.test import override_settings, tag
 from django.utils.translation import gettext as _
 
 from maykin_2fa.test import disable_admin_mfa
+from notifications_api_common.constants import (
+    SCOPE_NOTIFICATIES_CONSUMEREN_LABEL,
+    SCOPE_NOTIFICATIES_PUBLICEREN_LABEL,
+)
 from playwright.sync_api import expect
+from vng_api_common.authorizations.models import Autorisatie
 from vng_api_common.constants import ComponentTypes, VertrouwelijkheidsAanduiding
 
 from openzaak.accounts.tests.factories import SuperUserFactory
-from openzaak.components.autorisaties.api.scopes import SCOPE_AUTORISATIES_LEZEN
+from openzaak.components.autorisaties.api.scopes import (
+    SCOPE_AUTORISATIES_BIJWERKEN,
+    SCOPE_AUTORISATIES_LEZEN,
+)
 from openzaak.components.autorisaties.models import CatalogusAutorisatie
 from openzaak.components.autorisaties.tests.factories import (
     ApplicatieFactory,
@@ -22,10 +30,15 @@ from openzaak.components.catalogi.api.scopes import (
     SCOPE_CATALOGI_READ,
     SCOPE_CATALOGI_WRITE,
 )
-from openzaak.components.catalogi.tests.factories import CatalogusFactory
+from openzaak.components.catalogi.tests.factories import (
+    CatalogusFactory,
+    InformatieObjectTypeFactory,
+    ZaakTypeFactory,
+)
 from openzaak.components.documenten.api.scopes import (
     SCOPE_DOCUMENTEN_ALLES_LEZEN,
     SCOPE_DOCUMENTEN_BIJWERKEN,
+    SCOPE_DOCUMENTEN_LOCK,
 )
 from openzaak.components.zaken.api.scopes import (
     SCOPE_ZAKEN_ALLES_LEZEN,
@@ -68,6 +81,32 @@ class AutorisatiesAdminFormTests(PlaywrightSyncLiveServerTestCase):
         expect(
             page.get_by_text("Tot en met welke vertrouwelijkheidaanduiding")
         ).to_be_visible()
+
+    @tag("gh-2647")
+    def test_manual_type_selection_starts_without_selected_types(self):
+        context = self.browser.new_context(storage_state=self.login_state)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        applicatie = ApplicatieFactory.create()
+        zaaktype = ZaakTypeFactory.create()
+
+        page.goto(
+            self.live_reverse(
+                "admin:authorizations_applicatie_autorisaties", args=(applicatie.pk,)
+            )
+        )
+
+        form = page.locator(".autorisatie-form").first
+        form.get_by_label("Zaken API", exact=True).check()
+        form.locator('input[value="manual_select"]').check()
+
+        choice = form.locator(
+            f'input[type="checkbox"][name$="-zaaktypen"][value="{zaaktype.pk}"]'
+        )
+        expect(choice).to_be_visible()
+        expect(choice).not_to_be_checked()
+        choice.check()
+        expect(choice).to_be_checked()
 
     @tag("gh-2647")
     def test_add_multiple_different_component_with_different_scopes_in_autorisaties_form(
@@ -206,10 +245,8 @@ class AutorisatiesAdminFormTests(PlaywrightSyncLiveServerTestCase):
         self.assertEqual(page.page_errors(), [])
 
     @tag("gh-2647")
-    def test_add_multiple_same_component_with_different_scopes_in_autorisaties_form(
-        self,
-    ):
-        # Save two rows with the same component with different scopes in one submission
+    def test_saves_two_catalogi_components_with_different_scopes(self):
+        # When selecting catalogi component (ZTC) with different scopes, it can be save with different autorisatie in DB
         context = self.browser.new_context(storage_state=self.login_state)
         self.addCleanup(context.close)
         page = context.new_page()
@@ -222,20 +259,21 @@ class AutorisatiesAdminFormTests(PlaywrightSyncLiveServerTestCase):
 
         forms = page.locator(".autorisatie-form")
 
-        # Catalogi API with SCOPE_CATALOGI_READ
-        forms.first.get_by_label("Catalogi API", exact=True).check()
-        catalogi_scope = forms.first.locator(f'input[value="{SCOPE_CATALOGI_READ}"]')
-        catalogi_scope.check()
+        read_row = forms.first
+        read_row.get_by_label("Catalogi API", exact=True).check()
+        read_scope = read_row.locator(f'input[value="{SCOPE_CATALOGI_READ}"]')
+        read_scope.check()
 
         page.get_by_role("link", name="Nog Autorisaties toevoegen").click()
         expect(forms).to_have_count(2)
 
-        forms.nth(1).get_by_label("Catalogi API", exact=True).check()
-        # Catalogi API with SCOPE_CATALOGI_WRITE
-        forms.nth(1).locator(f'input[value="{SCOPE_CATALOGI_WRITE}"]').check()
+        write_row = forms.nth(1)
+        write_row.get_by_label("Catalogi API", exact=True).check()
+        expect(write_row.locator('input[type="checkbox"]:checked')).to_have_count(0)
+        write_row.locator(f'input[value="{SCOPE_CATALOGI_WRITE}"]').check()
 
         expect(page.locator('input[name="form-TOTAL_FORMS"]')).to_have_value("2")
-        expect(catalogi_scope).to_be_checked()
+        expect(read_scope).to_be_checked()
 
         with page.expect_response(
             lambda response: response.url == authorization_url
@@ -250,16 +288,139 @@ class AutorisatiesAdminFormTests(PlaywrightSyncLiveServerTestCase):
             )
         )
 
-        # Check the success message
         expect(page.locator(".messagelist li.success")).to_have_text(
             f"De autorisaties voor applicatie ‘{applicatie}’ zijn met succes gewijzigd."
         )
 
         self.assertCountEqual(
-            applicatie.autorisaties.values_list("component", "scopes"),
+            Autorisatie.objects.filter(applicatie=applicatie).values_list(
+                "component", "scopes"
+            ),
             [
                 (ComponentTypes.ztc, [str(SCOPE_CATALOGI_READ)]),
                 (ComponentTypes.ztc, [str(SCOPE_CATALOGI_WRITE)]),
+            ],
+        )
+        self.assertEqual(page.page_errors(), [])
+
+    @tag("gh-2647")
+    def test_saves_two_notificaties_components_with_different_scopes(self):
+        # When selecting notificaties component (NRC) with different scopes, it can be save with different autorisatie in DB
+        context = self.browser.new_context(storage_state=self.login_state)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        applicatie = ApplicatieFactory.create()
+
+        authorization_url = self.live_reverse(
+            "admin:authorizations_applicatie_autorisaties", args=(applicatie.pk,)
+        )
+        page.goto(authorization_url)
+
+        forms = page.locator(".autorisatie-form")
+
+        consumer_row = forms.first
+        consumer_row.get_by_label("Notificaties API", exact=True).check()
+        consumer_scope = consumer_row.locator(
+            f'input[value="{SCOPE_NOTIFICATIES_CONSUMEREN_LABEL}"]'
+        )
+        consumer_scope.check()
+
+        page.get_by_role("link", name="Nog Autorisaties toevoegen").click()
+        expect(forms).to_have_count(2)
+
+        publisher_row = forms.nth(1)
+        publisher_row.get_by_label("Notificaties API", exact=True).check()
+        expect(publisher_row.locator('input[type="checkbox"]:checked')).to_have_count(0)
+        publisher_row.locator(
+            f'input[value="{SCOPE_NOTIFICATIES_PUBLICEREN_LABEL}"]'
+        ).check()
+
+        expect(page.locator('input[name="form-TOTAL_FORMS"]')).to_have_value("2")
+        expect(consumer_scope).to_be_checked()
+
+        with page.expect_response(
+            lambda response: response.url == authorization_url
+            and response.request.method == "POST"
+        ) as save_response:
+            page.locator('input[name="_save"]').click()
+
+        self.assertEqual(save_response.value.status, 302)
+        expect(page).to_have_url(
+            self.live_reverse(
+                "admin:authorizations_applicatie_change", args=(applicatie.pk,)
+            )
+        )
+
+        expect(page.locator(".messagelist li.success")).to_have_text(
+            f"De autorisaties voor applicatie ‘{applicatie}’ zijn met succes gewijzigd."
+        )
+
+        self.assertCountEqual(
+            Autorisatie.objects.filter(applicatie=applicatie).values_list(
+                "component", "scopes"
+            ),
+            [
+                (ComponentTypes.nrc, [SCOPE_NOTIFICATIES_CONSUMEREN_LABEL]),
+                (ComponentTypes.nrc, [SCOPE_NOTIFICATIES_PUBLICEREN_LABEL]),
+            ],
+        )
+        self.assertEqual(page.page_errors(), [])
+
+    @tag("gh-2647")
+    def test_saves_two_autorisaties_components_with_different_scopes(self):
+        # When selecting autorisaties component (AC) with different scopes, it can be save with different autorisatie in DB
+        context = self.browser.new_context(storage_state=self.login_state)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        applicatie = ApplicatieFactory.create()
+
+        authorization_url = self.live_reverse(
+            "admin:authorizations_applicatie_autorisaties", args=(applicatie.pk,)
+        )
+        page.goto(authorization_url)
+
+        forms = page.locator(".autorisatie-form")
+
+        read_row = forms.first
+        read_row.get_by_label("Autorisaties API", exact=True).check()
+        read_scope = read_row.locator(f'input[value="{SCOPE_AUTORISATIES_LEZEN}"]')
+        read_scope.check()
+
+        page.get_by_role("link", name="Nog Autorisaties toevoegen").click()
+        expect(forms).to_have_count(2)
+
+        write_row = forms.nth(1)
+        write_row.get_by_label("Autorisaties API", exact=True).check()
+        expect(write_row.locator('input[type="checkbox"]:checked')).to_have_count(0)
+        write_row.locator(f'input[value="{SCOPE_AUTORISATIES_BIJWERKEN}"]').check()
+
+        expect(page.locator('input[name="form-TOTAL_FORMS"]')).to_have_value("2")
+        expect(read_scope).to_be_checked()
+
+        with page.expect_response(
+            lambda response: response.url == authorization_url
+            and response.request.method == "POST"
+        ) as save_response:
+            page.locator('input[name="_save"]').click()
+
+        self.assertEqual(save_response.value.status, 302)
+        expect(page).to_have_url(
+            self.live_reverse(
+                "admin:authorizations_applicatie_change", args=(applicatie.pk,)
+            )
+        )
+
+        expect(page.locator(".messagelist li.success")).to_have_text(
+            f"De autorisaties voor applicatie ‘{applicatie}’ zijn met succes gewijzigd."
+        )
+
+        self.assertCountEqual(
+            Autorisatie.objects.filter(applicatie=applicatie).values_list(
+                "component", "scopes"
+            ),
+            [
+                (ComponentTypes.ac, [str(SCOPE_AUTORISATIES_LEZEN)]),
+                (ComponentTypes.ac, [str(SCOPE_AUTORISATIES_BIJWERKEN)]),
             ],
         )
         self.assertEqual(page.page_errors(), [])
@@ -397,4 +558,127 @@ class AutorisatiesAdminFormTests(PlaywrightSyncLiveServerTestCase):
             applicatie.autorisaties.values_list("component", "scopes"),
             [(ComponentTypes.ztc, [str(SCOPE_CATALOGI_READ)])],
         )
+        self.assertEqual(page.page_errors(), [])
+
+    @tag("gh-2647")
+    def test_zrc_and_drc_components_are_saved_by_scope_and_confidentiality(
+        self,
+    ):
+        context = self.browser.new_context(storage_state=self.login_state)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        applicatie = ApplicatieFactory.create()
+        catalogus = CatalogusFactory.create()
+        first_iot, second_iot, third_iot, fourth_iot = (
+            InformatieObjectTypeFactory.create_batch(4, catalogus=catalogus)
+        )
+        first_zaaktype, second_zaaktype = ZaakTypeFactory.create_batch(
+            2, catalogus=catalogus
+        )
+        va_openbaar = VertrouwelijkheidsAanduiding.openbaar
+        va_vertrouwelijk = VertrouwelijkheidsAanduiding.vertrouwelijk
+        authorization_url = self.live_reverse(
+            "admin:authorizations_applicatie_autorisaties", args=(applicatie.pk,)
+        )
+        page.goto(authorization_url)
+
+        # The first two DRC rows share a scope and confidentiality setting
+        # The third differs in confidentiality and the fourth differs in scope
+        document_rows = [
+            (first_iot, SCOPE_DOCUMENTEN_ALLES_LEZEN, va_openbaar),
+            (second_iot, SCOPE_DOCUMENTEN_ALLES_LEZEN, va_openbaar),
+            (third_iot, SCOPE_DOCUMENTEN_ALLES_LEZEN, va_vertrouwelijk),
+            (fourth_iot, SCOPE_DOCUMENTEN_LOCK, va_vertrouwelijk),
+        ]
+        rows = [
+            ("Documenten API", "informatieobjecttypen", iot.id, scope, confidentiality)
+            for iot, scope, confidentiality in document_rows
+        ] + [
+            (
+                "Zaken API",
+                "zaaktypen",
+                zaaktype.id,
+                SCOPE_ZAKEN_ALLES_LEZEN,
+                va_openbaar,
+            )
+            for zaaktype in (first_zaaktype, second_zaaktype)
+        ]
+        forms = page.locator(".autorisatie-form")
+        for index, (
+            component,
+            type_field,  # type (e.g besluittypen, informatieobjecttypen, zaaktypen)
+            type_id,
+            scope,
+            confidentiality,
+        ) in enumerate(rows):
+            if index:
+                page.get_by_role("link", name="Nog Autorisaties toevoegen").click()
+            form = forms.nth(index)
+            form.get_by_label(component, exact=True).check()
+            form.locator(f'input[value="{scope}"]').check()
+            form.locator('input[value="manual_select"]').check()
+            form.locator(f'input[name$="-{type_field}"][value="{type_id}"]').check()
+            form.locator(f'input[value="{confidentiality}"]').check()
+
+        with page.expect_response(
+            lambda response: response.url == authorization_url
+            and response.request.method == "POST"
+        ) as save_response:
+            page.locator('input[name="_save"]').click()
+
+        self.assertEqual(save_response.value.status, 302)
+        # Each selected type has its own database record, even when rows are grouped
+        authorizations = Autorisatie.objects.filter(applicatie=applicatie)
+        self.assertEqual(authorizations.count(), len(rows))
+
+        # Type URLs are stored with a host, so identify each type by its API path
+        document_authorizations = authorizations.filter(component=ComponentTypes.drc)
+        for iot, scope, confidentiality in document_rows:
+            authorization = document_authorizations.get(
+                informatieobjecttype__endswith=iot.get_absolute_api_url()
+            )
+            self.assertEqual(authorization.scopes, [str(scope)])
+            self.assertEqual(
+                authorization.max_vertrouwelijkheidaanduiding, confidentiality
+            )
+
+        zaaktype_authorizations = authorizations.filter(component=ComponentTypes.zrc)
+        for zaaktype in (first_zaaktype, second_zaaktype):
+            authorization = zaaktype_authorizations.get(
+                zaaktype__endswith=zaaktype.get_absolute_api_url()
+            )
+            self.assertEqual(authorization.scopes, [str(SCOPE_ZAKEN_ALLES_LEZEN)])
+            self.assertEqual(authorization.max_vertrouwelijkheidaanduiding, va_openbaar)
+
+        page.goto(authorization_url)
+
+        # Reopening the form groups entries by component, scope, and confidentiality
+        drc_forms = forms.filter(
+            has=page.get_by_role("radio", name="Documenten API", checked=True)
+        )
+        expect(drc_forms).to_have_count(3)
+
+        # Expect to have 3 rows for iot and 1 row for zaaktype
+        for scope, confidentiality, iots in (
+            (SCOPE_DOCUMENTEN_ALLES_LEZEN, va_openbaar, [first_iot, second_iot]),
+            (SCOPE_DOCUMENTEN_ALLES_LEZEN, va_vertrouwelijk, [third_iot]),
+            (SCOPE_DOCUMENTEN_LOCK, va_vertrouwelijk, [fourth_iot]),
+        ):
+            grouped_form = drc_forms.filter(
+                has=page.locator(f'input[value="{scope}"]:checked')
+            ).filter(has=page.locator(f'input[value="{confidentiality}"]:checked'))
+            selected_iots = grouped_form.locator(
+                'input[name$="-informatieobjecttypen"]:checked'
+            )
+            expect(selected_iots).to_have_count(len(iots))
+            for iot in iots:
+                expect(
+                    selected_iots.and_(page.locator(f'input[value="{iot.pk}"]'))
+                ).to_be_checked()
+
+        zrc_forms = forms.filter(
+            has=page.get_by_role("radio", name="Zaken API", checked=True)
+        )
+        expect(zrc_forms).to_have_count(1)
+        expect(zrc_forms.locator('input[name$="-zaaktypen"]:checked')).to_have_count(2)
         self.assertEqual(page.page_errors(), [])
