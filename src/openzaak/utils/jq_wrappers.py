@@ -63,7 +63,7 @@ def validate_jq(expression: str, timeout: float = 1) -> None:
     except OSError as exc:
         raise JQExecutionError("could not execute jq") from exc
 
-    if result.returncode != 0:
+    if result.returncode == 3:
         raise JQInvalidExpressionError(f"invalid jq expression: {result.stderr[:4000]}")
 
 
