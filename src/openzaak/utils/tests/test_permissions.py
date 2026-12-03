@@ -13,10 +13,16 @@ from rest_framework.request import Request
 from rest_framework.test import APIRequestFactory
 from rest_framework.versioning import URLPathVersioning
 from vng_api_common.constants import VertrouwelijkheidsAanduiding
+from vng_api_common.tests import reverse
 
 from openzaak.components.besluiten.api.permissions import BesluitAuthRequired
+from openzaak.components.besluiten.api.viewsets import BesluitViewSet
 from openzaak.components.besluiten.tests.factories import BesluitFactory
+from openzaak.components.catalogi.tests.factories.besluittype import BesluitTypeFactory
 from openzaak.components.documenten.api.permissions import InformationObjectAuthRequired
+from openzaak.components.documenten.api.viewsets import (
+    EnkelvoudigInformatieObjectViewSet,
+)
 from openzaak.components.documenten.tests.factories import (
     EnkelvoudigInformatieObjectFactory,
 )
@@ -48,8 +54,114 @@ class AuthRequiredTests(TestCase):
         self.assertTrue(result)
 
 
+class VersionedPermissionRequest(Request):
+    def __init__(self, version):
+        super().__init__(APIRequestFactory().get("/"))
+        self.version = version
+        self.versioning_scheme = URLPathVersioning()
+
+
 @tag("gh-2611")
-class AuthRequiredPermissionFieldsTests(HypothesisTestCase):
+class AuthRequiredPermissionFieldsTests(TestCase):
+    def test_zaak_permission_fields_do_not_serialize_full_zaak(self):
+        zaak = ZaakFactory.create(
+            vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.vertrouwelijk,
+        )
+        expected_zaaktype = reverse(zaak.zaaktype)
+        request = VersionedPermissionRequest(version="1")
+        auth = ZaakAuthRequired()
+
+        with (
+            patch.object(
+                ZaakViewSet.serializer_class, "to_representation"
+            ) as to_representation,
+            self.assertNumQueries(0),
+        ):
+            fields = auth.format_data(
+                zaak, request, ZaakViewSet, auth.permission_fields
+            )
+
+        to_representation.assert_not_called()
+        self.assertEqual(
+            fields,
+            {
+                "zaaktype": f"http://testserver{expected_zaaktype}",
+                "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.vertrouwelijk,
+            },
+        )
+
+    def test_informatieobject_permission_fields_do_not_serialize_full_informatieobject(
+        self,
+    ):
+        informatieobject = EnkelvoudigInformatieObjectFactory.create(
+            vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.vertrouwelijk,
+        )
+        expected_informatieobjecttype = reverse(informatieobject.informatieobjecttype)
+        request = VersionedPermissionRequest(version="1")
+        auth = InformationObjectAuthRequired()
+
+        with (
+            patch.object(
+                EnkelvoudigInformatieObjectViewSet.serializer_class, "to_representation"
+            ) as to_representation,
+            self.assertNumQueries(0),
+        ):
+            fields = auth.format_data(
+                informatieobject,
+                request,
+                EnkelvoudigInformatieObjectViewSet,
+                auth.permission_fields,
+            )
+
+        to_representation.assert_not_called()
+        self.assertEqual(
+            fields,
+            {
+                "informatieobjecttype": f"http://testserver{expected_informatieobjecttype}",
+                "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.vertrouwelijk,
+            },
+        )
+
+    def test_besluittype_permission_fields_do_not_serialize_full_besluittype(
+        self,
+    ):
+        besluittype = BesluitTypeFactory.create()
+        besluit = BesluitFactory.create(
+            besluittype=besluittype,
+        )
+        expected_besluittype = reverse(besluit.besluittype)
+        request = VersionedPermissionRequest(version="1")
+        auth = BesluitAuthRequired()
+
+        with (
+            patch.object(
+                BesluitViewSet.serializer_class, "to_representation"
+            ) as to_representation,
+            self.assertNumQueries(0),
+        ):
+            fields = auth.format_data(
+                besluit,
+                request,
+                BesluitViewSet,
+                auth.permission_fields,
+            )
+
+        to_representation.assert_not_called()
+        self.assertEqual(
+            fields,
+            {
+                "besluittype": f"http://testserver{expected_besluittype}",
+            },
+        )
+
+
+@tag("gh-2611")
+class AuthRequiredPermissionFieldsHypothesisTests(HypothesisTestCase):
+    """
+    Test to compare format_data() with the viewset's serializer to ensure
+    that permission_fields are serialized correctly
+    """
+
     @classmethod
     def setUpTestData(cls):
         external_url = "http://testserver"
@@ -104,33 +216,19 @@ class AuthRequiredPermissionFieldsTests(HypothesisTestCase):
         )
 
     def assert_permission_fields_match_full_representation(self, auth, obj):
-        request = Request(APIRequestFactory().get("/"))
-        request.version = "1"
-        request.versioning_scheme = URLPathVersioning()
+        # Compare field extraction with the viewset's serializer directly,
+        # without dispatching a request through the viewset.
+        request = VersionedPermissionRequest(version="1")
         resource = auth.get_main_resource(auth.main_resource)
         serializer = resource.serializer_class(obj, context={"request": request})
 
-        # Get the expected permission fields from AuthRequired permission_fields
-        expected_permission_fields = auth.get_fields(
-            serializer.data, auth.permission_fields
-        )
+        expected_fields = {
+            name: serializer.data[name] for name in auth.permission_fields
+        }
 
-        with patch.object(
-            type(serializer.fields["url"]), "get_attribute"
-        ) as get_resource_url:
-            actual_permission_fields = auth.format_data(
-                obj, request, resource, auth.permission_fields
-            )
+        actual_fields = auth.format_data(obj, request, resource, auth.permission_fields)
 
-        self.assertEqual(
-            actual_permission_fields,
-            expected_permission_fields,
-            msg=(
-                f"format_data() returned {actual_permission_fields}. "
-                f"Expected {expected_permission_fields} from the full serializer."
-            ),
-        )
-        get_resource_url.assert_not_called()
+        self.assertEqual(actual_fields, expected_fields)
 
 
 class MultipleObjectsAuthRequiredTests(TestCase):
