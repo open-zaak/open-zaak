@@ -13,6 +13,8 @@ from django.utils.translation import gettext_lazy as _
 
 import structlog
 from rest_framework import exceptions, permissions
+from rest_framework.fields import SkipField
+from rest_framework.relations import PKOnlyObject
 from rest_framework.request import Request
 from rest_framework.serializers import ValidationError, as_serializer_error
 from rest_framework.viewsets import ViewSetMixin
@@ -44,13 +46,16 @@ class AuthRequired(permissions.BasePermission):
         self, obj, request, main_resource, permission_fields: Sequence[str]
     ) -> dict:
         serializer = main_resource.serializer_class(obj, context={"request": request})
-        fields = {name: serializer.fields[name] for name in permission_fields}
-        return {
-            name: None
-            if (value := field.get_attribute(obj)) is None
-            else field.to_representation(value)
-            for name, field in fields.items()
-        }
+        data = {}
+        for name in permission_fields:
+            field = serializer.fields[name]
+            try:
+                attribute = field.get_attribute(obj)
+            except SkipField:
+                continue
+            value = attribute.pk if isinstance(attribute, PKOnlyObject) else attribute
+            data[name] = None if value is None else field.to_representation(attribute)
+        return data
 
     def get_main_resource(self, main_resource):
         if not main_resource:
