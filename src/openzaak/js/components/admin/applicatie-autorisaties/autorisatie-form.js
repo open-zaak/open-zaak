@@ -38,8 +38,7 @@ const getAvailableScopeChoices = (component, componentPrefixes, scopeChoices) =>
 };
 
 
-const TypeSelector = (props) => {
-    const { typeInfo, values, errors } = props;
+const TypeSelector = ({ typeInfo, values = {}, errors = {} }) => {
     const [ verboseNamePlural, typeOptionsField ] = typeInfo;
 
     return (
@@ -65,14 +64,14 @@ TypeSelector.propTypes = {
     errors: PropTypes.object,
 };
 
-TypeSelector.defaultProps = {
-    values: {},
+const FORM_DEFAULT_DATA = {
     errors: {},
+    values: {
+        scopes: [],
+    },
 };
 
-
-const AutorisatieForm = (props) => {
-    const { index, data } = props;
+const AutorisatieForm = ({ index, data = FORM_DEFAULT_DATA }) => {
     const { values, errors } = data;
 
     const {scopeChoices, componentPrefixes } = useContext(ConstantsContext);
@@ -165,10 +164,6 @@ AutorisatieForm.propTypes = {
         errors: PropTypes.object.isRequired,
         values: PropTypes.object.isRequired,
     }),
-};
-
-AutorisatieForm.defaultProps = {
-    data: {errors: {}, values: {scopes: []}}
 };
 
 export { AutorisatieForm };
