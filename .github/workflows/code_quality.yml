@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   open-api-workflow-code-quality:
-    uses: maykinmedia/open-api-workflows/.github/workflows/code-quality.yml@31eaea25acd18bb681fe0d01b2452c3dd8d299b9 # v7.0.0
+    uses: maykinmedia/open-api-workflows/.github/workflows/code-quality.yml@776c60ffef1d34cbdee5a2402322cae6278ec237 # v7.0.1
     with:
       apt-packages: "gdal-bin"
       python-version: "3.12"
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: maykinmedia/setup-django-backend@4a6c5facc65bb1dd510cf06be20871db11a156b3 # v1.4.2
+      - uses: maykinmedia/setup-django-backend@de45f894bd82c649e07f8343abe4f2afdd89a111 # v1.4.3
         with:
           apt-packages: "libxml2-dev libxmlsec1-dev"
           python-version: "3.12"
