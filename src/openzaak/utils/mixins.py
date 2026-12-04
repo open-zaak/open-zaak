@@ -3,8 +3,10 @@
 
 from django.db.models import Prefetch, QuerySet
 from django.utils.module_loading import import_string
+from django.utils.translation import gettext_lazy as _
 
 from dictdiffer import diff
+from rest_framework.exceptions import ValidationError
 from rest_framework_inclusions.renderer import (
     get_allowed_paths,
 )
@@ -190,14 +192,22 @@ class ExpandMixin:
         )
 
     def get_requested_inclusions(self, request):
-        # Pull expand parameter from request body and/or query_param in case of _zoek operation
-        if request.method == "POST":
-            if isinstance(request.data, dict):
-                return ",".join(
-                    request.data.get(self.expand_param, [])
-                    + [request.query_params.get(self.expand_param, "")]
-                )
-        return request.GET.get(self.expand_param)
+        query_expand: str | None = request.query_params.get(self.expand_param)
+        if request.method != "POST" or not isinstance(request.data, dict):
+            return query_expand
+
+        # Use for _zoek
+        body_expand = request.data.get(self.expand_param, [])
+        if not isinstance(body_expand, list):
+            raise ValidationError(
+                {self.expand_param: _("Expected a list.")}, code="not_a_list"
+            )
+        if any(not isinstance(path, str) for path in body_expand):
+            raise ValidationError(
+                {self.expand_param: _("Expected a list of strings.")}, code="invalid"
+            )
+
+        return ",".join([*body_expand, query_expand or ""])
 
     def get_permissions(self):
         permissions = [permission() for permission in self.permission_classes]
