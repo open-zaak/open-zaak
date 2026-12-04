@@ -14,6 +14,7 @@ from vng_api_common.models import APIMixin as _APIMixin
 from .expansion import (
     EXPAND_QUERY_PARAM,
     ExpandJSONRenderer,
+    ExpandLoader,
     fields_at_path,
     limit_serializer_fields,
 )
@@ -179,6 +180,23 @@ class ExpandMixin:
         if self.action in EXPAND_SUPPORTED_ACTIONS:
             return [ExpandJSONRenderer()]
         return super().get_renderers()
+
+    def get_serializer(self, *args, **kwargs):
+        serializer = super().get_serializer(*args, **kwargs)
+        request = getattr(self, "request", None)
+        if (
+            request is not None
+            and getattr(serializer, "instance", None) is not None
+            and getattr(self, "action", None) in EXPAND_SUPPORTED_ACTIONS
+            and (self.has_expand(request) or self.get_requested_inclusions(request))
+        ):
+            inclusion_loader = ExpandLoader(
+                get_allowed_paths(request, view=self),
+                inclusion_viewsets=self.inclusion_viewsets,
+            )
+            self._expand_inclusions = inclusion_loader.inclusions_dict(serializer)
+
+        return serializer
 
     def include_allowed(self):
         return self.action in EXPAND_SUPPORTED_ACTIONS

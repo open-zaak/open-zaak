@@ -4,6 +4,7 @@ from typing import Sequence
 from urllib.parse import urlparse
 
 from django.core.exceptions import (
+    FieldDoesNotExist,
     ImproperlyConfigured,
     ValidationError as DjangoValidationError,
 )
@@ -12,6 +13,7 @@ from django.utils.module_loading import import_string
 from django.utils.translation import gettext_lazy as _
 
 import structlog
+from django_loose_fk.fields import FkOrURLField
 from rest_framework import exceptions, permissions
 from rest_framework.request import Request
 from rest_framework.serializers import ValidationError, as_serializer_error
@@ -303,6 +305,119 @@ class AuthScopesRequired(permissions.BasePermission):
 
         scopes_required = get_required_scopes(request, view)
         return request.jwt_auth.has_auth(scopes_required, component=component)
+
+
+def _expand_permission_classes(viewset_class) -> list:
+    """
+    Field-checking ``AuthRequired`` permission classes configured on
+    ``viewset_class``, skipping classes that check multiple objects at once
+    (``MultipleObjectsAuthRequired``, used for composite actions, not single
+    resources reached through ``expand``).
+    """
+    return [
+        permission_class
+        for permission_class in getattr(viewset_class, "permission_classes", ())
+        if (
+            issubclass(permission_class, AuthRequired)
+            and not issubclass(permission_class, MultipleObjectsAuthRequired)
+            and permission_class.permission_fields
+        )
+    ]
+
+
+def _authorization_field_value(main_object, name: str, request):
+    """
+    Read one ``permission_fields`` entry directly off ``main_object``, the
+    same value ``has_auth`` is checked against, instead of invoking its full
+    serializer (as ``AuthRequired.format_data`` does) just to read it. The
+    object embedded under ``_expand`` is already being serialized in full by
+    the expand mechanism itself; serializing it again here would redo that
+    work (and any queries it triggers) a second time for every object expand
+    touches.
+
+    A loose-fk field (e.g. ``zaaktype``) needs special handling: reading it
+    the normal way resolves the related object, which for an *external*
+    reference means an actual HTTP fetch of that remote resource -- wasted
+    work (and a new failure mode) when only its URL is needed here. Read
+    that URL directly off the field's own local/external storage attributes
+    instead, exactly as ``ExpandLoader._loose_fk_field_inclusions`` already
+    does for the same reason.
+    """
+    try:
+        model_field = main_object._meta.get_field(name)
+    except FieldDoesNotExist:
+        model_field = None
+
+    if isinstance(model_field, FkOrURLField):
+        url_value = getattr(main_object, model_field.url_field, None)
+        if url_value:
+            return url_value
+        local_pk = getattr(main_object, f"{model_field.fk_field}_id", None)
+        if local_pk is None:
+            return None
+        local_object = getattr(main_object, model_field.fk_field)
+        return local_object.get_absolute_api_url(request=request)
+
+    value = getattr(main_object, name, None)
+    get_url = getattr(value, "get_absolute_api_url", None)
+    return get_url(request=request) if callable(get_url) else value
+
+
+def _authorization_field_values(main_object, permission_fields, request) -> dict:
+    return {
+        name: _authorization_field_value(main_object, name, request)
+        for name in permission_fields
+    }
+
+
+def has_expand_object_permission(request: Request, viewset_class, obj) -> bool:
+    """
+    Check whether ``request``'s token may read ``obj`` directly, using the
+    same object-level authorization (zaaktype/informatieobjecttype/besluittype
+    plus vertrouwelijkheidaanduiding) that ``viewset_class`` enforces on its
+    own detail endpoint.
+
+    This is used by the ``expand`` mechanism: every object embedded under
+    ``_expand`` must independently pass the authorization check its own
+    resource normally requires, the same as the list filter and the detail
+    endpoint's object permission check already enforce. Without this, a
+    client could read zaken/informatieobjecten/besluiten outside its
+    authorizations simply by reaching them through a related zaak it may
+    read directly (see security-issues#13).
+    """
+    view = viewset_class()
+    view.request = request
+    view.action = "retrieve"
+    view.format_kwarg = None
+
+    for permission_class in _expand_permission_classes(viewset_class):
+        permission = permission_class()
+        main_resource = permission.get_main_resource(permission.main_resource)
+
+        if main_resource is viewset_class:
+            main_object = obj
+        else:
+            permission_main_object = getattr(
+                viewset_class, "permission_main_object", None
+            )
+            main_object = (
+                getattr(obj, permission_main_object, None)
+                if permission_main_object
+                else None
+            )
+
+        if main_object is None:
+            continue
+
+        fields = _authorization_field_values(
+            main_object, permission.permission_fields, request
+        )
+        scopes_required = get_required_scopes(request, view)
+        component = permission.get_component(view)
+        if not request.jwt_auth.has_auth(scopes_required, component, **fields):
+            return False
+
+    return True
 
 
 class ExpandAuthRequired(permissions.BasePermission):

@@ -727,7 +727,9 @@ class StatusViewSet(
         Status.objects.select_related(
             "_statustype",
             "zaak",
+            "zaak___zaaktype",
             "gezetdoor",
+            "gezetdoor__zaak___zaaktype",
         )
         .prefetch_related("zaakinformatieobjecten")
         .annotate_with_max_datum_status_gezet()
@@ -974,9 +976,11 @@ class ZaakObjectViewSet(
     Opvragen en bewerken van ZAAKOBJECTen.
     """
 
-    queryset = ZaakObject.objects.select_related("zaak", "_zaakobjecttype").order_by(
-        "-pk"
-    )
+    queryset = ZaakObject.objects.select_related(
+        "zaak",
+        "zaak___zaaktype",
+        "_zaakobjecttype",
+    ).order_by("-pk")
     inclusion_viewsets = {
         "zaak": ("zaak", "openzaak.components.zaken.api.viewsets.ZaakViewSet"),
         "zaak.zaaktype": (
@@ -1131,7 +1135,9 @@ class ZaakInformatieObjectViewSet(
     """
 
     queryset = ZaakInformatieObject.objects.select_related(
-        "zaak", "_informatieobject__latest_version"
+        "zaak",
+        "zaak___zaaktype",
+        "_informatieobject__latest_version",
     ).order_by("-pk")
     inclusion_viewsets = {
         "zaak": ("zaak", "openzaak.components.zaken.api.viewsets.ZaakViewSet"),
@@ -1661,9 +1667,11 @@ class ResultaatViewSet(
     Opvragen en beheren van resultaten.
     """
 
-    queryset = Resultaat.objects.select_related("_resultaattype", "zaak").order_by(
-        "-pk"
-    )
+    queryset = Resultaat.objects.select_related(
+        "_resultaattype",
+        "zaak",
+        "zaak___zaaktype",
+    ).order_by("-pk")
     inclusion_viewsets = {
         "zaak": ("zaak", "openzaak.components.zaken.api.viewsets.ZaakViewSet"),
         "zaak.zaaktype": (

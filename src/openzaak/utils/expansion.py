@@ -11,7 +11,7 @@ from django_loose_fk.virtual_models import ProxyMixin
 from djangorestframework_camel_case.render import CamelCaseJSONRenderer
 from djangorestframework_camel_case.settings import api_settings
 from djangorestframework_camel_case.util import camel_to_underscore
-from rest_framework import serializers
+from rest_framework import exceptions, serializers
 from rest_framework.request import Request
 from rest_framework.serializers import BaseSerializer, Field, Serializer
 from rest_framework_inclusions.core import InclusionLoader
@@ -21,6 +21,7 @@ from rest_framework_inclusions.renderer import (
     should_skip_inclusions,
 )
 
+from openzaak.utils.permissions import has_expand_object_permission
 from openzaak.utils.serializer_fields import FKOrServiceUrlField
 
 logger = structlog.stdlib.get_logger(__name__)
@@ -126,12 +127,25 @@ class ExpandLoader(InclusionLoader):
 
     selected_fields: dict | None = None  # Use for FieldsMixin
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, inclusion_viewsets: dict | None = None, **kwargs):
         super().__init__(*args, **kwargs)
 
+        self._inclusion_viewsets = inclusion_viewsets or {}
         self._seen_external: Dict[str, ProxyMixin] = {}
         self._seen_local: dict[tuple[type[Serializer], int], models.Model] = {}
         self._serialized: dict[tuple[type[Serializer], int, str], dict] = {}
+
+    def _check_expand_permission(
+        self, request: Request, path: Tuple[str, ...], obj: models.Model
+    ) -> None:
+        entry = self._inclusion_viewsets.get(".".join(path))
+        if not entry:
+            return
+
+        viewset_path = entry[1] if isinstance(entry, tuple) else entry
+        viewset_class = import_string(viewset_path)
+        if not has_expand_object_permission(request, viewset_class, obj):
+            raise exceptions.PermissionDenied()
 
     def inclusions_dict(self, serializer: Serializer) -> dict:
         """
@@ -182,6 +196,7 @@ class ExpandLoader(InclusionLoader):
             if isinstance(obj, ProxyMixin):
                 data = obj._initial_data
             else:
+                self._check_expand_permission(request, path, obj)
                 # Reuse the selection and cache key for every object at this path.
                 if path not in selections_by_path:
                     fields = fields_at_path(self.selected_fields, path)
@@ -425,8 +440,13 @@ class ExpandJSONRenderer(InclusionJSONRenderer, CamelCaseJSONRenderer):
         get_inclusions = getattr(view, "get_requested_inclusions", lambda request: ())
 
         if has_expand(request) or get_inclusions(request):
-            inclusion_loader = self.loader_class(get_allowed_paths(request, view=view))
-            inclusions = inclusion_loader.inclusions_dict(serializer)
+            inclusions = getattr(view, "_expand_inclusions", None)
+            if inclusions is None:
+                inclusion_loader = self.loader_class(
+                    get_allowed_paths(request, view=view),
+                    inclusion_viewsets=getattr(view, "inclusion_viewsets", None),
+                )
+                inclusions = inclusion_loader.inclusions_dict(serializer)
 
             if isinstance(serializer_data, list):
                 for record in serializer_data:
