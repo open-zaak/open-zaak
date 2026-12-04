@@ -77,14 +77,10 @@ COMMONGROUND_API_COMMON_GET_DOMAIN = "openzaak.utils.get_openzaak_domain"
 
 # Spec from gemma-zaken.
 GEMMA_ZAKEN = "https://raw.githubusercontent.com/VNG-Realisatie/gemma-zaken/master/docs/standaard/"
-# TODO: deduplicate
-vrl_ref = "4533cc71dcd17e997fce9e31445db852b7540321"
+
 REFERENTIELIJSTEN_API_STANDARD = APIStandard(
-    alias="vrl-0.5.6",
-    oas_url=(
-        "https://raw.githubusercontent.com/"
-        f"vng-Realisatie/vng-referentielijsten/{vrl_ref}/src/openapi.yaml"
-    ),
+    alias="vrl-0.6.0",
+    oas_url=f"{GEMMA_ZAKEN}referentielijsten/openapi.yaml",
     is_standardized=False,
 )
 
@@ -118,23 +114,15 @@ BRC_API_STANDARD = APIStandard(
     oas_url=f"{GEMMA_ZAKEN}besluiten/brc/{brc_ref}/openapi.yaml",
 )
 
-cmc_ref = "20f149a66163047b6ae3719709a600285fbb1c36"
 CMC_API_STANDARD = APIStandard(
     alias="contactmomenten-2021-09-13",
-    oas_url=(
-        "https://raw.githubusercontent.com/"
-        f"vng-Realisatie/contactmomenten-api/{cmc_ref}/src/openapi.yaml"
-    ),
+    oas_url="https://raw.githubusercontent.com/VNG-Realisatie/gemma-zaken/master/api-specificatie/contactmomenten-api/1.0.0-beta/openapi.yaml",
     is_standardized=False,
 )
 
-vrc_ref = "57c83f6799df482f5c7fc70813d59264b9979619"
 VRC_API_STANDARD = APIStandard(
     alias="verzoeken-2021-06-21",
-    oas_url=(
-        "https://raw.githubusercontent.com/"
-        f"vng-Realisatie/verzoeken-api/{vrc_ref}/src/openapi.yaml"
-    ),
+    oas_url="https://raw.githubusercontent.com/VNG-Realisatie/gemma-zaken/master/api-specificatie/verzoeken-api/1.0.0-beta/openapi.yaml",
     is_standardized=False,
 )
 EXTERNAL_API_MAPPING = {
