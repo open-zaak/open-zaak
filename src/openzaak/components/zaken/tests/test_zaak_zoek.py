@@ -22,7 +22,7 @@ from openzaak.tests.utils import JWTAuthMixin
 
 from .constants import POLYGON_AMSTERDAM_CENTRUM
 from .factories import StatusFactory, ZaakFactory
-from .utils import ZAAK_WRITE_KWARGS as POST_KWARGS, get_operation_url
+from .utils import ZAAK_READ_KWARGS, ZAAK_WRITE_KWARGS as POST_KWARGS, get_operation_url
 
 
 @override_settings(ALLOWED_HOSTS=["testserver", "openzaak.nl"])
@@ -122,6 +122,75 @@ class ZaakZoekTests(JWTAuthMixin, TypeCheckMixin, APITestCase):
 
         error = get_validation_errors(response, "nonFieldErrors")
         self.assertEqual(error["code"], "empty_search_body")
+
+    @tag("gh-2675")
+    def test_zoek_combines_query_and_body_expand(self):
+        hoofdzaak = ZaakFactory.create()
+        deelzaak = ZaakFactory.create(hoofdzaak=hoofdzaak)
+
+        response = self.client.post(
+            get_operation_url("zaak__zoek"),
+            {"uuid__in": [hoofdzaak.uuid], "expand": ["deelzaken"]},
+            query_params={"expand": "zaaktype"},
+            **POST_KWARGS,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        (result,) = response.json()["results"]
+        expanded = result["_expand"]
+        zaaktype_response = self.client.get(reverse(hoofdzaak.zaaktype))
+        deelzaak_response = self.client.get(reverse(deelzaak), **ZAAK_READ_KWARGS)
+        self.assertEqual(zaaktype_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(deelzaak_response.status_code, status.HTTP_200_OK)
+
+        expected_zaaktype = zaaktype_response.json()
+        expected_deelzaak = deelzaak_response.json()
+
+        # Remove _expand from detail
+        expected_zaaktype.pop("_expand", None)
+        expected_deelzaak.pop("_expand", None)
+
+        self.assertEqual(expanded["zaaktype"], expected_zaaktype)
+        self.assertEqual(expanded["deelzaken"], [expected_deelzaak])
+
+    def test_zoek_rejects_string_body_expand_with_query_expand(self):
+        hoofdzaak = ZaakFactory.create()
+
+        response = self.client.post(
+            get_operation_url("zaak__zoek"),
+            {"uuid__in": [hoofdzaak.uuid], "expand": "deelzaken"},
+            query_params={"expand": "zaaktype"},
+            **POST_KWARGS,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            get_validation_errors(response, "expand")["code"], "not_a_list"
+        )
+
+    def test_zoek_rejects_invalid_body_expand(self):
+        zaak = ZaakFactory.create()
+        url = get_operation_url("zaak__zoek")
+
+        for expand, error_code in (
+            ("deelzaken", "not_a_list"),
+            (None, "not_a_list"),
+            ({"deelzaken": True}, "not_a_list"),
+            (["deelzaken", 1], "invalid"),
+        ):
+            with self.subTest(expand=expand):
+                response = self.client.post(
+                    url, {"uuid__in": [zaak.uuid], "expand": expand}, **POST_KWARGS
+                )
+
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(
+                    response.json()["type"],
+                    "http://testserver/ref/fouten/ValidationError/",
+                )
+                self.assertEqual(
+                    get_validation_errors(response, "expand")["code"], error_code
+                )
 
     @tag("gh-1198")
     def test_zoek_ordering(self):
