@@ -3,8 +3,10 @@
 
 from django.db.models import Prefetch, QuerySet
 from django.utils.module_loading import import_string
+from django.utils.translation import gettext_lazy as _
 
 from dictdiffer import diff
+from rest_framework.exceptions import ValidationError
 from rest_framework_inclusions.renderer import (
     get_allowed_paths,
 )
@@ -192,11 +194,24 @@ class ExpandMixin:
     def get_requested_inclusions(self, request):
         # Pull expand parameter from request body and/or query_param in case of _zoek operation
         if request.method == "POST":
-            if isinstance(request.data, dict):
-                return ",".join(
-                    request.data.get(self.expand_param, [])
-                    + [request.query_params.get(self.expand_param, "")]
-                )
+            try:
+                if isinstance(request.data, dict):
+                    return ",".join(
+                        request.data.get(self.expand_param, [])
+                        + [request.query_params.get(self.expand_param, "")]
+                    )
+            except (ValueError, TypeError) as exc:
+                raise ValidationError(
+                    {
+                        self.expand_param: _(
+                            "Invalid expand value in the query parameters or request body."
+                        )
+                    },
+                    code="invalid",
+                ) from exc
+
+        # # Only accepts string values (e.g. expand=zaaktype)
+        # # Non-string values will not trigger expansion
         return request.GET.get(self.expand_param)
 
     def get_permissions(self):
