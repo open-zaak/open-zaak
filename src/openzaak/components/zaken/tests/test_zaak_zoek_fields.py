@@ -372,10 +372,14 @@ class ZaakZoekFieldsTests(JWTAuthMixin, APITestCase):
         )
         selected = self.search(["*"])
 
+        self.assertEqual(complete.status_code, status.HTTP_200_OK)
+        self.assertEqual(selected.status_code, status.HTTP_200_OK)
         complete_data = complete.json()
         data = selected.json()
         self.assertEqual(data, complete_data)
-        self.assertIn("omschrijving", complete_data["results"][0])
+        (result,) = complete_data["results"]
+        self.assertIn("omschrijving", result)
+        self.assertEqual(result["_expand"], {})
 
     def test_expanded_url_is_not_added_to_parent(self):
         response = self.search([{"zaaktype": ["url", "omschrijving"]}])
@@ -815,6 +819,7 @@ class ZaakZoekFieldsTests(JWTAuthMixin, APITestCase):
     def test_fields_and_expand_are_mutually_exclusive(self):
         for body, query_params in (
             ({"expand": ["zaaktype"]}, {}),
+            ({"expand": ["deelzaken"]}, {"expand": "zaaktype"}),
             ({}, {"expand": "zaaktype"}),
             ({}, {"expand": ""}),
         ):
