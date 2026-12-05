@@ -25,6 +25,13 @@ Zaakgericht werken is een vorm van procesgericht werken die door de Nederlandse 
 .. _`Zaakgericht werken in het gemeentelijk gegevenslandschap`: https://www.gemmaonline.nl/images/gemmaonline/f/f6/20190620_-_Zaakgericht_werken_in_het_Gemeentelijk_Gegevenslandschap_v101.pdf
 
 
+Informatiemodel
+===============
+
+.. image:: docs/introduction/_assets/open-zaak-sim.png
+   :alt: Open Zaak informatiemodel
+
+
 Duurzaam beheer
 ===============
 

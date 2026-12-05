@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" scale="1" border="0">
+  <diagram id="open-zaak-sim" name="Page-1">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <UserObject label="Zaken" tooltip="" id="region_zaken">
+          <mxCell parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f0f0f0;strokeColor=#999999;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1">
+            <mxGeometry x="40" y="160" width="980" height="420" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Besluiten" tooltip="" id="region_besluiten">
+          <mxCell parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f0f0f0;strokeColor=#999999;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1">
+            <mxGeometry x="1060" y="160" width="280" height="420" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Documenten" tooltip="" id="region_documenten">
+          <mxCell parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f0f0f0;strokeColor=#999999;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1">
+            <mxGeometry x="1380" y="160" width="380" height="420" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Catalogi (typen)" tooltip="" id="region_catalogi">
+          <mxCell parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1">
+            <mxGeometry x="40" y="640" width="1720" height="420" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Autorisaties" tooltip="" id="region_autorisaties">
+          <mxCell parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f0f0f0;strokeColor=#999999;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1">
+            <mxGeometry x="40" y="1090" width="540" height="130" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Zaak" tooltip="identificatie, bronorganisatie, omschrijving, registratiedatum, startdatum, einddatum(_gepland), uiterlijke_einddatum_afdoening, vertrouwelijkheidaanduiding, archiefstatus/-nominatie, zaakgeometrie, producten_of_diensten, verlenging, opschorting; verder: ZaakRelatie, ZaakKenmerk, ZaakContactMoment, ZaakVerzoek, KlantContact, ZaakNotitie" id="zaak">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="400" y="220" width="130" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="ZaakObject" tooltip="object (URL), object_type, relatieomschrijving; inline objectgegevens" id="zaakobject">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="55" y="380" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Rol" tooltip="betrokkene (URL), betrokkene_type, omschrijving_generiek, roltoelichting, indicatie_machtiging; inline betrokkene-identificatie" id="rol">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="185" y="380" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Status" tooltip="datum_status_gezet, statustoelichting, gezetdoor (Rol)" id="status">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="315" y="380" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="ZaakEigenschap" tooltip="naam, waarde" id="zaakeigenschap">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="495" y="380" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Resultaat" tooltip="toelichting" id="resultaat">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="625" y="380" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="ZaakInformatie-&lt;br&gt;Object" tooltip="titel, beschrijving, registratiedatum, vernietigingsdatum" id="zaakinformatieobject">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="755" y="380" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="ZaakBesluit" tooltip="" id="zaakbesluit">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="885" y="380" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Besluit" tooltip="identificatie, verantwoordelijke_organisatie, datum, toelichting, bestuursorgaan, ingangsdatum, vervaldatum, publicatiedatum, uiterlijke_reactiedatum; zaak (0-1)" id="besluit">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="1080" y="220" width="130" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="BesluitInformatie-&lt;br&gt;Object" tooltip="" id="besluitinformatieobject">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="1190" y="380" width="130" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Enkelvoudig-&lt;br&gt;InformatieObject" tooltip="Geversioneerd document: identificatie, bronorganisatie, titel, creatiedatum, vertrouwelijkheidaanduiding, auteur, status, formaat, taal, inhoud, bestandsomvang, ondertekening, integriteit, vergrendeling (lock)" id="eio">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="1400" y="300" width="130" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Gebruiksrechten" tooltip="" id="gebruiksrechten">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="1580" y="200" width="165" height="50" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="ObjectInformatieObject" tooltip="Spiegel van ZaakInformatieObject / BesluitInformatieObject: object (Zaak of Besluit), object_type" id="oio">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="1580" y="280" width="165" height="50" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Verzending" tooltip="betrokkene (URL), aard_relatie, ontvangst-/verzenddatum, adressering" id="verzending">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="1580" y="360" width="165" height="50" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="BestandsDeel" tooltip="Delen van de inhoud bij upload in stukken (volgnummer, omvang)" id="bestandsdeel">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="1580" y="440" width="165" height="50" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="ZaakObjectType" tooltip="" id="zaakobjecttype">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="55" y="700" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="RolType" tooltip="omschrijving, omschrijving_generiek" id="roltype">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="185" y="700" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="StatusType" tooltip="statustype_omschrijving, statustypevolgnummer, checklistitems" id="statustype">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="315" y="700" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Eigenschap" tooltip="eigenschapnaam, definitie, specificatie (formaat, lengte, waardenverzameling)" id="eigenschap">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="495" y="700" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="ResultaatType" tooltip="omschrijving, resultaattypeomschrijving, selectielijstklasse, brondatum_archiefprocedure" id="resultaattype">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="625" y="700" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Catalogus" tooltip="domein, rsin, contactpersoon_beheer, naam, versie" id="catalogus">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="55" y="880" width="130" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="ZaakType" tooltip="identificatie, omschrijving, doel, aanleiding, doorlooptijd_behandeling, vertrouwelijkheidaanduiding, producten_of_diensten, selectielijst_procestype, deelzaaktypen; concept, geldigheid (datum_begin/einde_geldigheid)" id="zaaktype">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="400" y="880" width="130" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="BesluitType" tooltip="" id="besluittype">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="1040" y="880" width="130" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Informatie-&lt;br&gt;ObjectType" tooltip="" id="informatieobjecttype">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="1400" y="880" width="130" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="CatalogusAutorisatie" tooltip="component, scopes, max_vertrouwelijkheidaanduiding" id="catalogusautorisatie">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="55" y="1140" width="150" height="50" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Applicatie" tooltip="client_ids, label, heeft_alle_autorisaties" id="applicatie">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1">
+            <mxGeometry x="250" y="1140" width="130" height="50" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Autorisatie&lt;br&gt;&lt;font style='font-size:9px'&gt;zaaktype / iotype / besluittype&lt;/font&gt;" tooltip="component, scopes, max_vertrouwelijkheidaanduiding en een verwijzing (URL) naar het zaaktype, informatieobjecttype of besluittype" id="autorisatie">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1">
+            <mxGeometry x="425" y="1140" width="140" height="50" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Object&lt;br&gt;(BAG / BGT / Objecten API)" tooltip="" id="object">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+            <mxGeometry x="10" y="40" width="180" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Betrokkene&lt;br&gt;(BRP / HR / Klantinteracties)" tooltip="" id="betrokkene">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+            <mxGeometry x="205" y="40" width="200" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Selectielijst&lt;br&gt;(Referentielijsten API)" tooltip="" id="selectielijst">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+            <mxGeometry x="600" y="40" width="190" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="e1" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.038;exitY=1.0;exitPerimeter=0;entryX=0.792;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaak" target="zaakobject">
+          <mxGeometry relative="1" as="geometry" x="0.6" />
+        </mxCell>
+        <mxCell id="e2" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.154;exitY=1.0;exitPerimeter=0;entryX=0.625;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaak" target="rol">
+          <mxGeometry relative="1" as="geometry" x="0.6" />
+        </mxCell>
+        <mxCell id="e3" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.308;exitY=1.0;exitPerimeter=0;entryX=0.667;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaak" target="status">
+          <mxGeometry relative="1" as="geometry" x="0.4" />
+        </mxCell>
+        <mxCell id="e4" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.692;exitY=1.0;exitPerimeter=0;entryX=0.333;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaak" target="zaakeigenschap">
+          <mxGeometry relative="1" as="geometry" x="0.4" />
+        </mxCell>
+        <mxCell id="e5" value="0-1" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.808;exitY=1.0;exitPerimeter=0;entryX=0.333;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaak" target="resultaat">
+          <mxGeometry relative="1" as="geometry" x="0.6" />
+        </mxCell>
+        <mxCell id="e6" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.885;exitY=1.0;exitPerimeter=0;entryX=0.333;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaak" target="zaakinformatieobject">
+          <mxGeometry relative="1" as="geometry" x="0.6" />
+        </mxCell>
+        <mxCell id="e7" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.962;exitY=1.0;exitPerimeter=0;entryX=0.333;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaak" target="zaakbesluit">
+          <mxGeometry relative="1" as="geometry" x="0.6" />
+        </mxCell>
+        <mxCell id="e8" value="hoofdzaak 0-1" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.231;exitY=0.0;exitPerimeter=0;entryX=0.769;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaak" target="zaak">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="430" y="190" />
+              <mxPoint x="500" y="190" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="besluit" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.667;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaakbesluit" target="besluit">
+          <mxGeometry relative="1" as="geometry" x="-0.2" />
+        </mxCell>
+        <mxCell id="e10" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.769;exitY=1.0;exitPerimeter=0;entryX=0.308;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="besluit" target="besluitinformatieobject">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.75;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="besluitinformatieobject" target="eio">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="informatieobject" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.692;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaakinformatieobject" target="eio">
+          <mxGeometry relative="1" as="geometry" x="-0.55">
+            <Array as="points">
+              <mxPoint x="815" y="610" />
+              <mxPoint x="1490" y="610" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=1.0;exitY=0.167;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="eio" target="gebruiksrechten">
+          <mxGeometry relative="1" as="geometry" x="0.4" />
+        </mxCell>
+        <mxCell id="e14" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=1.0;exitY=0.383;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="eio" target="oio">
+          <mxGeometry relative="1" as="geometry" x="0.4" />
+        </mxCell>
+        <mxCell id="e15" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=1.0;exitY=0.6;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="eio" target="verzending">
+          <mxGeometry relative="1" as="geometry" x="0.4" />
+        </mxCell>
+        <mxCell id="e16" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=1.0;exitY=0.817;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="eio" target="bestandsdeel">
+          <mxGeometry relative="1" as="geometry" x="0.4" />
+        </mxCell>
+        <mxCell id="e20" value="is van soort" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaak" target="zaaktype">
+          <mxGeometry relative="1" as="geometry" x="-0.2" />
+        </mxCell>
+        <mxCell id="e21" value="is van soort" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.875;exitY=1.0;exitPerimeter=0;entryX=0.875;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaakobject" target="zaakobjecttype">
+          <mxGeometry relative="1" as="geometry" x="-0.5" />
+        </mxCell>
+        <mxCell id="e22" value="is van soort" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="rol" target="roltype">
+          <mxGeometry relative="1" as="geometry" x="-0.5" />
+        </mxCell>
+        <mxCell id="e23" value="is van soort" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="status" target="statustype">
+          <mxGeometry relative="1" as="geometry" x="-0.5" />
+        </mxCell>
+        <mxCell id="e24" value="eigenschap" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaakeigenschap" target="eigenschap">
+          <mxGeometry relative="1" as="geometry" x="-0.5" />
+        </mxCell>
+        <mxCell id="e25" value="is van soort" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="resultaat" target="resultaattype">
+          <mxGeometry relative="1" as="geometry" x="-0.5" />
+        </mxCell>
+        <mxCell id="e26" value="is van soort" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.154;exitY=1.0;exitPerimeter=0;entryX=0.462;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="besluit" target="besluittype">
+          <mxGeometry relative="1" as="geometry" x="-0.3" />
+        </mxCell>
+        <mxCell id="e27" value="is van soort" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.231;exitY=1.0;exitPerimeter=0;entryX=0.231;entryY=0.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="eio" target="informatieobjecttype">
+          <mxGeometry relative="1" as="geometry" x="-0.3" />
+        </mxCell>
+        <mxCell id="e30" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.038;exitY=0.0;exitPerimeter=0;entryX=0.5;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaaktype" target="zaakobjecttype">
+          <mxGeometry relative="1" as="geometry" x="0.5" />
+        </mxCell>
+        <mxCell id="e31" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.154;exitY=0.0;exitPerimeter=0;entryX=0.5;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaaktype" target="roltype">
+          <mxGeometry relative="1" as="geometry" x="0.5" />
+        </mxCell>
+        <mxCell id="e32" value="1-*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.308;exitY=0.0;exitPerimeter=0;entryX=0.667;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaaktype" target="statustype">
+          <mxGeometry relative="1" as="geometry" x="0.3" />
+        </mxCell>
+        <mxCell id="e33" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.692;exitY=0.0;exitPerimeter=0;entryX=0.333;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaaktype" target="eigenschap">
+          <mxGeometry relative="1" as="geometry" x="0.3" />
+        </mxCell>
+        <mxCell id="e34" value="1-*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.885;exitY=0.0;exitPerimeter=0;entryX=0.333;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaaktype" target="resultaattype">
+          <mxGeometry relative="1" as="geometry" x="0.5" />
+        </mxCell>
+        <mxCell id="e35" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="catalogus" target="zaaktype">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e36" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaaktype" target="besluittype">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e37" value="* (via ZaakTypeInformatieObjectType)" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.615;exitY=1.0;exitPerimeter=0;entryX=0.308;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaaktype" target="informatieobjecttype">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="480" y="985" />
+              <mxPoint x="1440" y="985" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e38" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.654;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="catalogus" target="besluittype">
+          <mxGeometry relative="1" as="geometry" x="0.9">
+            <Array as="points">
+              <mxPoint x="140" y="1010" />
+              <mxPoint x="1105" y="1010" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e39" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.846;exitY=1.0;exitPerimeter=0;entryX=0.692;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="catalogus" target="informatieobjecttype">
+          <mxGeometry relative="1" as="geometry" x="0.9">
+            <Array as="points">
+              <mxPoint x="165" y="1030" />
+              <mxPoint x="1490" y="1030" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e40" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="applicatie" target="catalogusautorisatie">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e41" value="*" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="applicatie" target="autorisatie">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e42" value="" style="endArrow=open;endFill=1;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.133;exitY=0.0;exitPerimeter=0;entryX=0.154;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="catalogusautorisatie" target="catalogus">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e50" value="object" style="endArrow=block;endFill=0;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.417;exitY=0.0;exitPerimeter=0;entryX=0.528;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaakobject" target="object">
+          <mxGeometry relative="1" as="geometry" x="0.3" />
+        </mxCell>
+        <mxCell id="e51" value="betrokkene" style="endArrow=block;endFill=0;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.25;exitY=0.0;exitPerimeter=0;entryX=0.05;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="rol" target="betrokkene">
+          <mxGeometry relative="1" as="geometry" x="0.3" />
+        </mxCell>
+        <mxCell id="e52" value="selectielijstklasse" style="endArrow=block;endFill=0;endSize=12;html=1;rounded=0;strokeColor=#d79b00;exitX=0.923;exitY=0.0;exitPerimeter=0;entryX=0.263;entryY=1.0;entryPerimeter=0;labelBackgroundColor=default;fontSize=10;" edge="1" parent="1" source="zaak" target="selectielijst">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;Legenda&lt;/b&gt;&lt;br&gt;&lt;span style='background:#ffe6cc'&gt;&amp;nbsp;oranje&amp;nbsp;&lt;/span&gt; objecten binnen Open Zaak&lt;br&gt;&lt;span style='background:#fff2cc'&gt;&amp;nbsp;geel&amp;nbsp;&lt;/span&gt; extern register / API&lt;br&gt;&lt;span style='background:#dae8fc'&gt;&amp;nbsp;blauw vlak&amp;nbsp;&lt;/span&gt; typen (Catalogi API)&lt;br&gt;&lt;span style='background:#f0f0f0'&gt;&amp;nbsp;grijs vlak&amp;nbsp;&lt;/span&gt; component (Zaken, Besluiten, Documenten, ...)&lt;br&gt;→ open pijl: relatie binnen Open Zaak (met kardinaliteit)&lt;br&gt;▷ holle pijl: verwijzing naar extern register (URL)&lt;br&gt;Relaties tussen componenten kunnen ook naar een externe API wijzen" tooltip="" id="legenda">
+          <mxCell parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=10;" vertex="1">
+            <mxGeometry x="1400" y="1090" width="360" height="150" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
