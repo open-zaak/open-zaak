@@ -207,6 +207,7 @@ class ZaakTypeAdmin(
                     "doorlooptijd_behandeling",
                     "servicenorm_behandeling",
                     "verantwoordelijke",
+                    "primair_systeem",
                 ),
             },
         ),

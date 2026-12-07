@@ -17,13 +17,14 @@ from vng_api_common.utils import generate_unique_identification
 from openzaak.client import get_client
 from openzaak.components.autorisaties.models import CatalogusAutorisatie
 from openzaak.utils.fields import DurationField
+from openzaak.utils.help_text import mark_experimental
 from openzaak.utils.mixins import APIMixin
 
 from ..constants import InternExtern
 from ..managers import SyncAutorisatieManager
 from ..query import GeldigheidQuerySet
 from .mixins import ConceptMixin, GeldigheidMixin
-from .validators import validate_uppercase
+from .validators import validate_no_whitespace, validate_uppercase
 
 
 class ZaakType(ETagMixin, APIMixin, ConceptMixin, GeldigheidMixin, models.Model):
@@ -224,6 +225,18 @@ class ZaakType(ETagMixin, APIMixin, ConceptMixin, GeldigheidMixin, models.Model)
         help_text=_(
             "De (soort) organisatorische eenheid of (functie van) medewerker die verantwoordelijk is voor "
             "de uitvoering van zaken van het ZAAKTYPE."
+        ),
+    )
+    primair_systeem = models.CharField(
+        _("primair systeem"),
+        max_length=50,
+        blank=True,
+        validators=[validate_no_whitespace],
+        help_text=mark_experimental(
+            _(
+                "De identificatie van het (G)ZAC-systeem dat zaken van dit ZAAKTYPE "
+                "afhandelt, bijvoorbeeld `gzac-alg`, `gzac-sd1`."
+            )
         ),
     )
 

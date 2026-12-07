@@ -335,6 +335,7 @@ class ZaakTypeSerializer(
             "referentieproces",
             "concept",
             "verantwoordelijke",
+            "primair_systeem",
             "broncatalogus",
             "bronzaaktype",
             # dates

@@ -13879,6 +13879,11 @@ components:
           description: De (soort) organisatorische eenheid of (functie van) medewerker
             die verantwoordelijk is voor de uitvoering van zaken van het ZAAKTYPE.
           maxLength: 50
+        primairSysteem:
+          type: string
+          description: '**EXPERIMENTEEL** De identificatie van het (G)ZAC-systeem
+            dat zaken van dit ZAAKTYPE afhandelt, bijvoorbeeld `gzac-alg`, `gzac-sd1`.'
+          maxLength: 50
         broncatalogus:
           allOf:
           - $ref: '#/components/schemas/BronCatalogusRequest'
@@ -14991,6 +14996,11 @@ components:
           description: De (soort) organisatorische eenheid of (functie van) medewerker
             die verantwoordelijk is voor de uitvoering van zaken van het ZAAKTYPE.
           maxLength: 50
+        primairSysteem:
+          type: string
+          description: '**EXPERIMENTEEL** De identificatie van het (G)ZAC-systeem
+            dat zaken van dit ZAAKTYPE afhandelt, bijvoorbeeld `gzac-alg`, `gzac-sd1`.'
+          maxLength: 50
         broncatalogus:
           allOf:
           - $ref: '#/components/schemas/BronCatalogus'
@@ -15442,6 +15452,11 @@ components:
           minLength: 1
           description: De (soort) organisatorische eenheid of (functie van) medewerker
             die verantwoordelijk is voor de uitvoering van zaken van het ZAAKTYPE.
+          maxLength: 50
+        primairSysteem:
+          type: string
+          description: '**EXPERIMENTEEL** De identificatie van het (G)ZAC-systeem
+            dat zaken van dit ZAAKTYPE afhandelt, bijvoorbeeld `gzac-alg`, `gzac-sd1`.'
           maxLength: 50
         broncatalogus:
           allOf:

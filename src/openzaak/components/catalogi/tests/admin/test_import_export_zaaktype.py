@@ -123,6 +123,7 @@ class ZaakTypeAdminImportExportTests(MockSelectielijst, WebTest):
             catalogus=self.catalogus,
             vertrouwelijkheidaanduiding="openbaar",
             zaaktype_omschrijving="bla",
+            primair_systeem="gzac-sd1",
             selectielijst_procestype=f"{self.base}procestypen/e1b73b12-b2f6-4c4e-8929-94f84dd2a57d",
         )
         self.informatieobjecttype = InformatieObjectTypeFactory.create(
@@ -228,6 +229,7 @@ class ZaakTypeAdminImportExportTests(MockSelectielijst, WebTest):
         self.assertEqual(zaaktype.catalogus, self.catalogus)
         self.assertEqual(zaaktype.selectielijst_procestype_jaar, 2017)
         self.assertTrue(zaaktype.concept)
+        self.assertEqual(zaaktype.primair_systeem, "gzac-sd1")
 
         self.assertEqual(ziot.uuid, UUID("6a500e97-3e1e-4cae-983b-f8d6899271de"))
         self.assertEqual(ziot.zaaktype, zaaktype)

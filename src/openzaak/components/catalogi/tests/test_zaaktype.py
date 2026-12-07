@@ -134,6 +134,7 @@ class ZaakTypeAPITests(TypeCheckMixin, APITestCase):
             "deelzaaktypeIdentificaties": [],
             "zaakobjecttypen": [],
             "verantwoordelijke": zaaktype.verantwoordelijke,
+            "primairSysteem": "",
             "beginObject": "2018-01-01",
             "eindeObject": None,
             "broncatalogus": {"domein": "", "rsin": "", "url": ""},
@@ -333,6 +334,8 @@ class ZaakTypeAPITests(TypeCheckMixin, APITestCase):
             "http://example.com/zaaktype/1",
         )
         self.assertEqual(zaaktype.concept, True)
+        # ``primairSysteem`` is an optional experimental field
+        self.assertEqual(zaaktype.primair_systeem, "")
 
         # ``deelzaaktypen`` is optional on POST (Catalogi API 1.3.3)
         response_data = response.json()
@@ -957,6 +960,50 @@ class ZaakTypeAPITests(TypeCheckMixin, APITestCase):
 
         zaaktype.refresh_from_db()
         self.assertEqual(zaaktype.aanleiding, "aangepast")
+
+    @tag("gh-2509")
+    def test_partial_update_zaaktype_primair_systeem(self):
+        zaaktype = ZaakTypeFactory.create()
+        zaaktype_url = reverse(zaaktype)
+
+        response = self.client.patch(zaaktype_url, {"primairSysteem": "gzac-sd1"})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json()["primairSysteem"], "gzac-sd1")
+
+        zaaktype.refresh_from_db()
+        self.assertEqual(zaaktype.primair_systeem, "gzac-sd1")
+
+    @tag("gh-2509")
+    def test_partial_update_zaaktype_primair_systeem_with_whitespace_fails(self):
+        zaaktype = ZaakTypeFactory.create()
+        zaaktype_url = reverse(zaaktype)
+
+        # leading/trailing whitespace is trimmed by the serializer, so only check
+        # whitespace inside the value
+        for value in ("gzac sd1", "gzac\tsd1", "gzac\nsd1"):
+            with self.subTest(value=value):
+                response = self.client.patch(zaaktype_url, {"primairSysteem": value})
+
+                self.assertEqual(
+                    response.status_code, status.HTTP_400_BAD_REQUEST, response.data
+                )
+                error = get_validation_errors(response, "primairSysteem")
+                self.assertEqual(error["code"], "invalid")
+
+        zaaktype.refresh_from_db()
+        self.assertEqual(zaaktype.primair_systeem, "")
+
+    @tag("gh-2509")
+    def test_partial_update_zaaktype_primair_systeem_too_long_fails(self):
+        zaaktype = ZaakTypeFactory.create()
+        zaaktype_url = reverse(zaaktype)
+
+        response = self.client.patch(zaaktype_url, {"primairSysteem": "a" * 51})
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        error = get_validation_errors(response, "primairSysteem")
+        self.assertEqual(error["code"], "max_length")
 
     def test_partial_update_zaaktype_fail_not_concept(self):
         zaaktype = ZaakTypeFactory.create(concept=False)

@@ -69,6 +69,17 @@ def validate_letters_numbers_underscores_spaces(value):
     return letters_numbers_underscores_spaces_validator(value)
 
 
+no_whitespace_validator = RegexValidator(
+    _lazy_re_compile(r"^\S*\Z"),
+    message=_("Voer een waarde zonder spaties in."),
+    code="invalid",
+)
+
+
+def validate_no_whitespace(value):
+    return no_whitespace_validator(value)
+
+
 @dataclass
 class ConceptStatusValidator:
     app_name: str

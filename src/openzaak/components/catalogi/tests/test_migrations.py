@@ -9,7 +9,7 @@ from factory.django import mute_signals
 
 from openzaak.tests.utils import TestMigrations
 
-from .factories import ZaakTypeFactory
+from .factories import CatalogusFactory, ZaakTypeFactory
 
 
 class MigrateDurationFieldTest(TestMigrations):
@@ -21,13 +21,24 @@ class MigrateDurationFieldTest(TestMigrations):
         StatusType = apps.get_model("catalogi", "StatusType")
         ZaakType = apps.get_model("catalogi", "ZaakType")
 
-        # the factory uses the current models, while the database is at an older
+        # the factories use the current models, while the database is at an older
         # migration state, the ETag signal handlers would query columns that don't
-        # exist yet
+        # exist yet, and inserting a current ZaakType would write columns added by
+        # later migrations. Only use the factory for the values and save them through
+        # the historical model.
         with mute_signals(post_save):
-            zaaktype_pk = ZaakTypeFactory.create().pk
+            catalogus_pk = CatalogusFactory.create().pk
+        zaaktype_values = ZaakTypeFactory.build()
+        zaaktype = ZaakType.objects.create(
+            catalogus_id=catalogus_pk,
+            **{
+                field.attname: getattr(zaaktype_values, field.attname)
+                for field in ZaakType._meta.concrete_fields
+                if field.attname not in ("id", "catalogus_id")
+            },
+        )
         status_type = StatusType.objects.create(
-            zaaktype=ZaakType.objects.get(pk=zaaktype_pk),
+            zaaktype=zaaktype,
             statustypevolgnummer=123,
             doorlooptijd="P5D",
         )

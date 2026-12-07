@@ -3,12 +3,13 @@
 import uuid
 
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase, tag
 
 from vng_api_common.constants import VertrouwelijkheidsAanduiding
 
 from ...admin.forms import ZaakTypeForm
 from ...constants import InternExtern
+from ...models.validators import validate_no_whitespace
 from ...models.zaaktype import ZaakType
 from ..factories import CatalogusFactory, ZaakTypeFactory
 
@@ -211,3 +212,28 @@ class ZaaktypeValidationTests(TestCase):
         )
         instance.clean()
         self.assertEqual(ZaakType.objects.all().count(), 2)
+
+
+@tag("gh-2509")
+class ValidateNoWhitespaceTests(SimpleTestCase):
+    def test_valid_values(self):
+        for value in ("", "gzac-alg", "gzac_sd1", "GZAC.sd2"):
+            with self.subTest(value=value):
+                validate_no_whitespace(value)
+
+    def test_invalid_values(self):
+        # a trailing newline must be rejected as well: with ``$`` instead of ``\Z``
+        # the regex would match right before the final newline
+        for value in (
+            "gzac sd1",
+            "gzac\tsd1",
+            " gzac-sd1",
+            "gzac-sd1 ",
+            "gzac-sd1\n",
+            "\n",
+        ):
+            with self.subTest(value=value):
+                with self.assertRaises(ValidationError) as cm:
+                    validate_no_whitespace(value)
+
+                self.assertEqual(cm.exception.code, "invalid")
