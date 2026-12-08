@@ -964,8 +964,7 @@ class ZaakObjectViewSet(
     CheckQueryParamsMixin,
     NotificationViewSetMixin,
     ListFilterByAuthorizationsMixin,
-    AuditTrailCreateMixin,
-    AuditTrailDestroyMixin,
+    AuditTrailViewsetMixin,
     ClosedZaakMixin,
     BatchedWritesMixin,
     viewsets.ModelViewSet,
@@ -1311,7 +1310,7 @@ class ZaakInformatieObjectViewSet(
 class ZaakEigenschapViewSet(
     CacheQuerysetMixin,  # should be applied before other mixins
     NotificationViewSetMixin,
-    AuditTrailCreateMixin,
+    AuditTrailViewsetMixin,
     NestedViewSetMixin,
     ClosedZaakMixin,
     viewsets.ModelViewSet,
@@ -2292,7 +2291,10 @@ class DeprecatedReserveerZaakNummerViewSet(ReserveerZaakNummerViewSet):
     ),
 )
 class ZaakNotitieViewSet(
-    NotitieViewSetMixin, ListFilterByAuthorizationsMixin, viewsets.ModelViewSet
+    AuditTrailViewsetMixin,
+    NotitieViewSetMixin,
+    ListFilterByAuthorizationsMixin,
+    viewsets.ModelViewSet,
 ):
     queryset = ZaakNotitie.objects.select_related("gerelateerd_aan").order_by("-pk")
 
@@ -2309,6 +2311,8 @@ class ZaakNotitieViewSet(
         "partial_update": SCOPE_ZAKEN_BIJWERKEN,
         "destroy": SCOPE_ZAKEN_BIJWERKEN,
     }
+    audit = AUDIT_ZRC
+    audittrail_main_resource_key = "gerelateerd_aan"
 
 
 #

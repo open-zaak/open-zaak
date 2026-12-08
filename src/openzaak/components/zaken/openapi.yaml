@@ -6272,6 +6272,16 @@ paths:
           - application/json
         description: Content type van de verzoekinhoud.
         required: true
+      - in: header
+        name: X-Audit-Toelichting
+        schema:
+          type: string
+        description: Toelichting waarom een bepaald verzoek wordt gedaan
+      - in: header
+        name: X-NLX-Logrecord-ID
+        schema:
+          type: string
+        description: Identifier of the request, traceable throughout the network
       tags:
       - zaaknotities
       requestBody:
@@ -6564,6 +6574,16 @@ paths:
           - application/json
         description: Content type van de verzoekinhoud.
         required: true
+      - in: header
+        name: X-Audit-Toelichting
+        schema:
+          type: string
+        description: Toelichting waarom een bepaald verzoek wordt gedaan
+      - in: header
+        name: X-NLX-Logrecord-ID
+        schema:
+          type: string
+        description: Identifier of the request, traceable throughout the network
       - in: path
         name: uuid
         schema:
@@ -6731,6 +6751,16 @@ paths:
           - application/json
         description: Content type van de verzoekinhoud.
         required: true
+      - in: header
+        name: X-Audit-Toelichting
+        schema:
+          type: string
+        description: Toelichting waarom een bepaald verzoek wordt gedaan
+      - in: header
+        name: X-NLX-Logrecord-ID
+        schema:
+          type: string
+        description: Identifier of the request, traceable throughout the network
       - in: path
         name: uuid
         schema:
@@ -6886,6 +6916,16 @@ paths:
       description: Verwijder een ZAAKNOTITIE.
       summary: Verwijder een ZAAKNOTITIE.
       parameters:
+      - in: header
+        name: X-Audit-Toelichting
+        schema:
+          type: string
+        description: Toelichting waarom een bepaald verzoek wordt gedaan
+      - in: header
+        name: X-NLX-Logrecord-ID
+        schema:
+          type: string
+        description: Identifier of the request, traceable throughout the network
       - in: path
         name: uuid
         schema:
@@ -7737,6 +7777,16 @@ paths:
           - application/json
         description: Content type van de verzoekinhoud.
         required: true
+      - in: header
+        name: X-Audit-Toelichting
+        schema:
+          type: string
+        description: Toelichting waarom een bepaald verzoek wordt gedaan
+      - in: header
+        name: X-NLX-Logrecord-ID
+        schema:
+          type: string
+        description: Identifier of the request, traceable throughout the network
       - in: path
         name: uuid
         schema:
@@ -7904,6 +7954,16 @@ paths:
           - application/json
         description: Content type van de verzoekinhoud.
         required: true
+      - in: header
+        name: X-Audit-Toelichting
+        schema:
+          type: string
+        description: Toelichting waarom een bepaald verzoek wordt gedaan
+      - in: header
+        name: X-NLX-Logrecord-ID
+        schema:
+          type: string
+        description: Identifier of the request, traceable throughout the network
       - in: path
         name: uuid
         schema:
@@ -12022,6 +12082,16 @@ paths:
           - application/json
         description: Content type van de verzoekinhoud.
         required: true
+      - in: header
+        name: X-Audit-Toelichting
+        schema:
+          type: string
+        description: Toelichting waarom een bepaald verzoek wordt gedaan
+      - in: header
+        name: X-NLX-Logrecord-ID
+        schema:
+          type: string
+        description: Identifier of the request, traceable throughout the network
       - in: path
         name: uuid
         schema:
@@ -12201,6 +12271,16 @@ paths:
           - application/json
         description: Content type van de verzoekinhoud.
         required: true
+      - in: header
+        name: X-Audit-Toelichting
+        schema:
+          type: string
+        description: Toelichting waarom een bepaald verzoek wordt gedaan
+      - in: header
+        name: X-NLX-Logrecord-ID
+        schema:
+          type: string
+        description: Identifier of the request, traceable throughout the network
       - in: path
         name: uuid
         schema:
@@ -12368,6 +12448,16 @@ paths:
       description: Verwijder een ZAAKEIGENSCHAP.
       summary: Verwijder een ZAAKEIGENSCHAP.
       parameters:
+      - in: header
+        name: X-Audit-Toelichting
+        schema:
+          type: string
+        description: Toelichting waarom een bepaald verzoek wordt gedaan
+      - in: header
+        name: X-NLX-Logrecord-ID
+        schema:
+          type: string
+        description: Identifier of the request, traceable throughout the network
       - in: path
         name: uuid
         schema:

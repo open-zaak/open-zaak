@@ -35,7 +35,13 @@ from openzaak.components.documenten.tests.factories import (
 from openzaak.tests.utils import JWTAuthMixin
 
 from ..models import Resultaat, Rol, Zaak, ZaakInformatieObject, ZaakObject
-from .factories import RolFactory, ZaakFactory, ZaakObjectFactory
+from .factories import (
+    RolFactory,
+    ZaakEigenschapFactory,
+    ZaakFactory,
+    ZaakNotitieFactory,
+    ZaakObjectFactory,
+)
 from .test_rol import BETROKKENE
 from .utils import ZAAK_WRITE_KWARGS
 
@@ -822,6 +828,147 @@ class AuditTrailTests(JWTAuthMixin, APITestCase):
         audittrail = AuditTrail.objects.get()
         self.assertEqual(audittrail.hoofd_object, f"http://testserver{zaak_url}")
         self.assertEqual(audittrail.resource_url, f"http://testserver{zaakobject_url}")
+
+    def _zaakeigenschap_case(self):
+        zaakeigenschap = ZaakEigenschapFactory.create(
+            waarde="old", eigenschap__specificatie_van_eigenschap__lengte=30
+        )
+        url = reverse(zaakeigenschap, kwargs={"zaak_uuid": zaakeigenschap.zaak.uuid})
+        zaak_url = f"http://testserver{reverse(zaakeigenschap.zaak)}"
+
+        def get_data(old, value):
+            return {"zaak": zaak_url, "eigenschap": old["eigenschap"], "waarde": value}
+
+        return zaakeigenschap, url, zaak_url, "waarde", get_data
+
+    def _zaakobject_case(self):
+        zaakobject = ZaakObjectFactory.create(
+            relatieomschrijving="old", object_type=ZaakobjectTypes.besluit
+        )
+        url = reverse(zaakobject)
+        zaak_url = f"http://testserver{reverse(zaakobject.zaak)}"
+
+        def get_data(old, value):
+            return {
+                "zaak": old["zaak"],
+                "object": old["object"],
+                "objectType": old["objectType"],
+                "relatieomschrijving": value,
+            }
+
+        return zaakobject, url, zaak_url, "relatieomschrijving", get_data
+
+    def _zaaknotitie_case(self):
+        notitie = ZaakNotitieFactory.create(onderwerp="old")
+        url = reverse("zaaknotitie-detail", kwargs={"uuid": notitie.uuid})
+        zaak_url = f"http://testserver{reverse(notitie.gerelateerd_aan)}"
+
+        def get_data(old, value):
+            return {
+                "onderwerp": value,
+                "tekst": old["tekst"],
+                "gerelateerdAan": zaak_url,
+            }
+
+        return notitie, url, zaak_url, "onderwerp", get_data
+
+    def _audittrail_cases(self):
+        return {
+            "zaakeigenschap": self._zaakeigenschap_case,
+            "zaakobject": self._zaakobject_case,
+            "zaaknotitie": self._zaaknotitie_case,
+        }
+
+    @override_settings(LINK_FETCHER="vng_api_common.mocks.link_fetcher_200")
+    def test_update_audittrails(self):
+        for resource, make_case in self._audittrail_cases().items():
+            for method, action in (("put", "update"), ("patch", "partial_update")):
+                with self.subTest(resource=resource, action=action):
+                    AuditTrail.objects.all().delete()
+                    instance, url, zaak_url, field, get_data = make_case()
+                    old = self.client.get(url).json()
+
+                    response = getattr(self.client, method)(
+                        url,
+                        get_data(old, f"new {action}"),
+                        HTTP_X_AUDIT_TOELICHTING="changed",
+                    )
+
+                    self.assertEqual(response.status_code, status.HTTP_200_OK)
+                    audittrail = AuditTrail.objects.get()
+                    self.assertEqual(audittrail.actie, action)
+                    self.assertEqual(audittrail.resource, resource)
+                    self.assertEqual(audittrail.resultaat, 200)
+                    self.assertEqual(audittrail.hoofd_object, zaak_url)
+                    self.assertEqual(audittrail.resource_url, old["url"])
+                    self.assertEqual(
+                        audittrail.resource_weergave, instance.unique_representation()
+                    )
+                    self.assertEqual(audittrail.toelichting, "changed")
+                    # ``oud`` and ``nieuw`` are stored with snake_case keys
+                    self.assertEqual(audittrail.oud[field], "old")
+                    self.assertEqual(audittrail.nieuw[field], f"new {action}")
+
+    def test_delete_audittrails(self):
+        for resource, make_case in self._audittrail_cases().items():
+            with self.subTest(resource=resource):
+                AuditTrail.objects.all().delete()
+                instance, url, zaak_url, field, _ = make_case()
+                old = self.client.get(url).json()
+
+                response = self.client.delete(url, HTTP_X_AUDIT_TOELICHTING="removed")
+
+                self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+                audittrail = AuditTrail.objects.get()
+                self.assertEqual(audittrail.actie, "destroy")
+                self.assertEqual(audittrail.resource, resource)
+                self.assertEqual(audittrail.hoofd_object, zaak_url)
+                self.assertEqual(audittrail.resource_url, old["url"])
+                self.assertEqual(
+                    audittrail.resource_weergave, instance.unique_representation()
+                )
+                self.assertEqual(audittrail.toelichting, "removed")
+                # the deleted resource, e.g. the text of a notitie, is kept
+                self.assertEqual(audittrail.oud[field], "old")
+                self.assertIsNone(audittrail.nieuw)
+
+    def test_create_zaaknotitie(self):
+        zaak = ZaakFactory.create()
+        zaak_url = f"http://testserver{reverse(zaak)}"
+        data = {
+            "onderwerp": "onderwerp",
+            "tekst": "tekst",
+            "gerelateerdAan": zaak_url,
+        }
+
+        response = self.client.post(
+            reverse("zaaknotitie-list"), data, HTTP_X_AUDIT_TOELICHTING="added"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        audittrail = AuditTrail.objects.get()
+        self.assertEqual(audittrail.actie, "create")
+        self.assertEqual(audittrail.resource, "zaaknotitie")
+        self.assertEqual(audittrail.hoofd_object, zaak_url)
+        self.assertEqual(audittrail.resource_url, response.json()["url"])
+        self.assertEqual(
+            audittrail.resource_weergave,
+            f"({zaak.unique_representation()}) - onderwerp",
+        )
+        self.assertEqual(audittrail.toelichting, "added")
+        self.assertIsNone(audittrail.oud)
+        self.assertEqual(audittrail.nieuw["onderwerp"], "onderwerp")
+
+    def test_zaaknotitie_audittrail_removed_with_zaak(self):
+        notitie = ZaakNotitieFactory.create()
+        zaak_url = reverse(notitie.gerelateerd_aan)
+        self.client.delete(reverse("zaaknotitie-detail", kwargs={"uuid": notitie.uuid}))
+        self.assertEqual(AuditTrail.objects.count(), 1)
+
+        response = self.client.delete(zaak_url, **ZAAK_WRITE_KWARGS)
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(AuditTrail.objects.exists())
 
 
 class ZaakAuditTrailJWTExpiryTests(JWTAuthMixin, APITestCase):

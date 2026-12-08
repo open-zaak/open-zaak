@@ -2031,3 +2031,10 @@ class ZaakNotitie(APIMixin, NotitieBaseClass):
     class Meta:
         verbose_name = _("zaaknotitie")
         verbose_name_plural = _("zaaknotities")
+
+    def unique_representation(self):
+        representation = (
+            f"({self.gerelateerd_aan.unique_representation()}) - {self.onderwerp}"
+        )
+        # AuditTrail.resource_weergave has a max length of 200
+        return representation[:200]
