@@ -6,7 +6,6 @@ import PropTypes from "prop-types";
 import { COMPONENT_CHOICES } from '../../../forms/constants';
 import { CheckboxSelect } from './checkbox-select';
 import { RadioSelect } from './radio-select';
-import { Choice } from "../../../forms/types";
 
 import { ConstantsContext, PrefixContext } from './context';
 
@@ -24,17 +23,11 @@ const COMPONENT_TO_TYPES = {
     brc: ['BESLUITTTYPEN', 'besluittypen'],
 };
 
-const matchesPrefix = (scope, prefixes) => {
-    const matchPrefixes = prefixes.filter(prefix => scope.startsWith(`${prefix}.`));
-    return matchPrefixes.length > 0;
-};
-
 const getAvailableScopeChoices = (component, componentPrefixes, scopeChoices) => {
     const prefixes = componentPrefixes[component] || [];
-    const choices = scopeChoices.filter(
-        ([scope, label]) => matchesPrefix(scope, prefixes)
+    return scopeChoices.filter(([scope]) =>
+        prefixes.some(prefix => scope.startsWith(`${prefix}.`))
     );
-    return choices;
 };
 
 
@@ -49,10 +42,10 @@ const TypeSelector = ({ typeInfo, values = {}, errors = {} }) => {
                 typeOptionsField={typeOptionsField}
                 initialValue={values.related_type_selection}
                 selectedValues={values[typeOptionsField]}
-                externalValues={values[`externe_typen`]}
+                externalValues={values.externe_typen}
                 selectedCatalogi={values.catalogi}
                 errors={errors[typeOptionsField]}
-                errorsExternal={errors[`externe_typen`]}
+                errorsExternal={errors.externe_typen}
             />
         </React.Fragment>
     );
@@ -72,19 +65,19 @@ const FORM_DEFAULT_DATA = {
 };
 
 const AutorisatieForm = ({ index, data = FORM_DEFAULT_DATA }) => {
-    const { values, errors } = data;
+    const initialComponent = data.values.component || '';
+    const [{ selectedComponent, activatedComponents }, setComponent] = useState({
+        selectedComponent: initialComponent,
+        activatedComponents: initialComponent ? [initialComponent] : [],
+    });
+    const [scopesByComponent, setScopesByComponent] = useState(() => ({
+        [initialComponent]: data.values.scopes || [],
+    }));
 
-    const {scopeChoices, componentPrefixes } = useContext(ConstantsContext);
-    const [selectedComponent, setSelectedComponent] = useState(values.component || '');
-    const [availableScopeChoices, setAvailableScopeChoices] = useState(
-        getAvailableScopeChoices(values.component, componentPrefixes, scopeChoices)
+    const { scopeChoices, componentPrefixes } = useContext(ConstantsContext);
+    const availableScopeChoices = getAvailableScopeChoices(
+        selectedComponent, componentPrefixes, scopeChoices
     );
-
-    const showVA = VA_COMPONENTS.includes(selectedComponent);
-
-    // type selection
-    const typeInfo = COMPONENT_TO_TYPES[selectedComponent];
-    const showTypeSelection = typeInfo != null;
 
     const isEven = (index % 2) === 0;
     return (
@@ -96,25 +89,30 @@ const AutorisatieForm = ({ index, data = FORM_DEFAULT_DATA }) => {
                     <RadioSelect
                         choices={COMPONENT_CHOICES}
                         name="component"
-                        initialValue={values.component}
-                        errors={errors.component}
-                        onChange={ (component) => {
-                            setSelectedComponent(component);
-                            const choices = getAvailableScopeChoices(component, componentPrefixes, scopeChoices);
-                            setAvailableScopeChoices(choices);
-                        }}
+                        initialValue={initialComponent}
+                        errors={data.errors.component}
+                        onChange={(component) => setComponent((previous) => ({
+                            selectedComponent: component,
+                            activatedComponents: previous.activatedComponents.includes(component)
+                                ? previous.activatedComponents
+                                : [...previous.activatedComponents, component],
+                        }))}
                     />
                 </div>
 
-                <div className="autorisatie-form__scopes">
+                <div key={`scopes-${selectedComponent}`} className="autorisatie-form__scopes">
                     <h3 className="autorisatie-form__field-title">Selecteer scopes</h3>
                     {
                         availableScopeChoices.length ?
                             (<CheckboxSelect
                                 choices={availableScopeChoices}
                                 name="scopes"
-                                initialValue={values.scopes || []}
-                                errors={errors.scopes}
+                                initialValue={scopesByComponent[selectedComponent] || []}
+                                onChange={(scopes) => setScopesByComponent((previous) => ({
+                                    ...previous,
+                                    [selectedComponent]: scopes,
+                                }))}
+                                errors={selectedComponent === initialComponent ? data.errors.scopes : undefined}
                             />) :
                             <span className="autorisatie-form__select-component">(kies eerst een component)</span>
                     }
@@ -122,34 +120,42 @@ const AutorisatieForm = ({ index, data = FORM_DEFAULT_DATA }) => {
 
                 <div className="autorisatie-form__extra-container">
                     <h3 className="autorisatie-form__field-title">Extra parameters</h3>
-                    <div className="autorisatie-form__extra">
-                        {
-                            (!showTypeSelection && !showVA) ?
-                                <span className="autorisatie-form__select-component">(er zijn geen relevante extra opties)</span> :
-                                null
-                        }
+                    {!COMPONENT_TO_TYPES[selectedComponent] &&
+                        <span className="autorisatie-form__select-component">(er zijn geen relevante extra opties)</span>
+                    }
+                    {activatedComponents.map((component) => {
+                        const typeInfo = COMPONENT_TO_TYPES[component];
+                        if (!typeInfo) return null;
 
-                        {
-                            showTypeSelection ?
-                                (<div className="autorisatie-form__types-selection">
-                                    <TypeSelector
-                                        typeInfo={typeInfo}
-                                        values={values}
-                                        errors={errors}
-                                    />
-                                </div>) : null
-                        }
+                        const active = component === selectedComponent;
+                        const { values, errors } = component === initialComponent
+                            ? data
+                            : FORM_DEFAULT_DATA;
+                        const prefix = active ? `form-${index}` : `form-${index}-${component}`;
 
-                        { showVA ?
-                            (<div className="autorisatie-form__va-selection">
-                                <VertrouwelijkheidAanduiding
-                                    initialValue={values.vertrouwelijkheidaanduiding}
-                                    errors={errors.vertrouwelijkheidaanduiding}
-                                />
-                            </div>) : null
-                        }
-
-                    </div>
+                        return (
+                            <fieldset
+                                key={component}
+                                hidden={!active}
+                                disabled={!active}
+                                className={active ? "autorisatie-form__extra" : undefined}
+                            >
+                                <PrefixContext.Provider value={prefix}>
+                                    <div className="autorisatie-form__types-selection">
+                                        <TypeSelector typeInfo={typeInfo} values={values} errors={errors} />
+                                    </div>
+                                    {VA_COMPONENTS.includes(component) &&
+                                        <div>
+                                            <VertrouwelijkheidAanduiding
+                                                initialValue={values.vertrouwelijkheidaanduiding}
+                                                errors={errors.vertrouwelijkheidaanduiding}
+                                            />
+                                        </div>
+                                    }
+                                </PrefixContext.Provider>
+                            </fieldset>
+                        );
+                    })}
                 </div>
 
             </div>

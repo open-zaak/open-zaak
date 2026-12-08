@@ -11,7 +11,8 @@ import { Choice, Err } from '../../../forms/types';
 
 const getSelected = (selected, value, shouldInclude) => {
     if (!selected.includes(value) && shouldInclude) {
-        selected.push(value);
+        // Copy the array so new rows that share the default scopes start empty
+        return [...selected, value];
     } else if (selected.includes(value) && !shouldInclude) {
         selected = selected.filter(x => x != value);
     }
