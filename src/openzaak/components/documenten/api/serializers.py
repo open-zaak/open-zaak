@@ -6,6 +6,7 @@ Serializers of the Document Registratie Component REST API
 
 import binascii
 import math
+import tempfile
 import uuid
 from base64 import b64decode
 from pathlib import Path
@@ -20,7 +21,9 @@ from django.utils.translation import gettext_lazy as _
 
 import structlog
 from drf_extra_fields.fields import Base64FileField
+from drf_spectacular.utils import extend_schema_field
 from humanize import naturalsize
+from privates.fields import PrivateMediaFileField
 from rest_framework import serializers
 from rest_framework.reverse import reverse
 from storages.backends.azure_storage import AzureStorage
@@ -38,6 +41,9 @@ from openzaak.contrib.verzoeken.validators import verzoek_validator
 from openzaak.utils.serializer_fields import (
     DeprecatedNamespaceLengthHyperlinkedRelatedField,
     LengthHyperlinkedRelatedField,
+    NullableBooleanField,
+    ZoekFieldsSerializer,
+    zoek_fields_schema,
 )
 from openzaak.utils.serializers import (
     ConvenienceSerializer,
@@ -344,8 +350,16 @@ class EnkelvoudigInformatieObjectSerializer(serializers.HyperlinkedModelSerializ
     )
     bestandsdelen = BestandsDeelSerializer(
         many=True,
-        source="get_bestandsdelen",
+        source="canonical.bestandsdelen",
         read_only=True,
+    )
+
+    inhoud_is_vervallen = NullableBooleanField(
+        label=_("inhoud is vervallen"),
+        required=False,
+        help_text=get_help_text(
+            "documenten.EnkelvoudigInformatieObject", "inhoud_is_vervallen"
+        ),
     )
 
     inclusion_serializers = {
@@ -382,6 +396,9 @@ class EnkelvoudigInformatieObjectSerializer(serializers.HyperlinkedModelSerializ
             "locked",
             "bestandsdelen",
             "trefwoorden",
+            "inhoud_is_vervallen",
+            "tonen_aan_initiator",
+            "is_gereed_voor_publicatie",
         )
         extra_kwargs = {
             "taal": {"min_length": 3},
@@ -564,6 +581,11 @@ class EnkelvoudigInformatieObjectSerializer(serializers.HyperlinkedModelSerializ
         return eio
 
     def to_representation(self, instance):
+        if isinstance(instance, EnkelvoudigInformatieObjectCanonical):
+            # Expanded document relations expose the latest document version.
+            instance = instance.latest_version
+            self.instance = instance
+
         # instance is used in by AnyBase64File.to_representation
         if not self.instance:
             self.instance = instance
@@ -589,7 +611,9 @@ class EnkelvoudigInformatieObjectSerializer(serializers.HyperlinkedModelSerializ
         ]
         for field in instance._meta.get_fields():
             # Ignore latest_version_of since it is a reverse relation
-            if field.name == "latest_version_of":
+            # TODO: remove the `field.name.startswith("_")` bit when the django-loose-fk
+            #  library gets removed from the project.
+            if field.name == "latest_version_of" or field.name.startswith("_"):
                 continue
             if field.name not in validated_data_field_names and (
                 self.partial or field.name not in updatable_field_names
@@ -777,7 +801,7 @@ class UnlockEnkelvoudigInformatieObjectSerializer(serializers.ModelSerializer):
     model
     """
 
-    class Meta:
+    class Meta:  # pyright: ignore[reportIncompatibleVariableOverride]
         model = EnkelvoudigInformatieObjectCanonical
         fields = ("lock",)
         extra_kwargs = {"lock": {"required": False, "write_only": True}}
@@ -790,6 +814,10 @@ class UnlockEnkelvoudigInformatieObjectSerializer(serializers.ModelSerializer):
             return valid_attrs
 
         lock = valid_attrs.get("lock", "")
+
+        # even though Meta.model is EIOCanonical, we get passed an EIO to our
+        # constructor
+        assert isinstance(self.instance, EnkelvoudigInformatieObject)
         if lock != self.instance.canonical.lock:
             raise serializers.ValidationError(
                 _("Lock id is not correct"), code="incorrect-lock-id"
@@ -817,6 +845,9 @@ class UnlockEnkelvoudigInformatieObjectSerializer(serializers.ModelSerializer):
         # Because it is a large file upload, the document is immediately locked after
         # creation.
         force_unlock = self.context["force_unlock"]
+        # even though Meta.model is EIOCanonical, we get passed an EIO to our
+        # constructor
+        assert isinstance(self.instance, EnkelvoudigInformatieObject)
         self.instance.canonical.unlock_document(
             doc_uuid=self.context["uuid"],
             lock=self.context["request"].data.get("lock"),
@@ -837,18 +868,19 @@ class UnlockEnkelvoudigInformatieObjectSerializer(serializers.ModelSerializer):
             # create the name of target file using the storage backend to the serializer
             name = create_filename(self.instance.bestandsnaam)
             file_field = self.instance._meta.get_field("inhoud")
+            assert isinstance(file_field, PrivateMediaFileField)
             rel_path = file_field.generate_filename(self.instance, name)
             file_name = Path(rel_path).name
-            # merge files
+            # merge files into a uniquely named file; documents with the same
+            # bestandsnaam may be unlocked concurrently
             file_dir = Path(settings.PRIVATE_MEDIA_ROOT)
-            target_file = merge_files(part_files, file_dir, file_name)
-            # save full file to the instance FileField
-            with open(target_file, "rb") as file_obj:
-                self.instance.inhoud = File(file_obj, name=file_name)
+            file_dir.mkdir(exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=file_dir) as merged:
+                merge_files(part_files, merged)
+                merged.seek(0)
+                # save full file to the instance FileField
+                self.instance.inhoud = File(merged, name=file_name)
                 self.instance.save()
-
-            # Remove the merged file
-            target_file.unlink()
         else:
             self.instance.bestandsomvang = None
             self.instance.save()
@@ -859,7 +891,32 @@ class UnlockEnkelvoudigInformatieObjectSerializer(serializers.ModelSerializer):
         return self.instance
 
 
+@extend_schema_field(
+    zoek_fields_schema(
+        example=[
+            "url",
+            "identificatie",
+            "titel",
+            {"informatieobjecttype": ["omschrijving"]},
+        ]
+    )
+)
+class EIOZoekFieldsSerializer(ZoekFieldsSerializer):
+    parent_serializer_class = EnkelvoudigInformatieObjectSerializer
+
+
 class EIOZoekSerializer(serializers.Serializer):
+    fields = EIOZoekFieldsSerializer(
+        required=False,
+        help_text=_(
+            "De elementen (fields) die worden teruggegeven in de respons"
+            " conform het expand-mechanisme. Het voorbeeld geeft aan hoe het werkt."
+            ' Hierin betekent "*" dat alle elementen van een resource worden teruggegeven.'
+            "\n\nVoor gerelateerde resources uit de Catalogi API is `catalogi.lezen` nodig."
+            '\n\n**Let op:** Het gebruik van het "fields" en "expand" element is'
+            " mutual exclusive. Of je gebruikt de één of de ander maar nooit te gelijk."
+        ),
+    )
     uuid__in = serializers.ListField(
         child=serializers.UUIDField(),
         help_text=_("Array of unieke resource identifiers (UUID4)"),
@@ -913,6 +970,11 @@ class ObjectInformatieObjectSerializer(serializers.HyperlinkedModelSerializer):
             "URL-referentie naar het gerelateerde OBJECT (in deze of een andere API)."
         ),
     )
+
+    inclusion_serializers = {
+        "informatieobject": f"{oz}.documenten.api.serializers.EnkelvoudigInformatieObjectSerializer",
+        "informatieobject.informatieobjecttype": f"{oz}.catalogi.api.serializers.InformatieObjectTypeSerializer",
+    }
 
     class Meta:
         model = ObjectInformatieObject

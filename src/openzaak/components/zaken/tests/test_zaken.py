@@ -22,6 +22,7 @@ from vng_api_common.constants import (
     VertrouwelijkheidsAanduiding,
 )
 from vng_api_common.tests import get_validation_errors, reverse_lazy
+from vng_api_common.validators import URNValidator
 
 from openzaak.components.besluiten.tests.factories import BesluitFactory
 from openzaak.components.catalogi.tests.factories import (
@@ -791,7 +792,7 @@ class ZakenTests(JWTAuthMixin, APITestCase):
         self.assertEqual(ZaakIdentificatie.objects.count(), 1)
 
         zaak_identificatie = ZaakIdentificatie.objects.get()
-        self.assertEqual(zaak_identificatie.identificatie, "A00000006")
+        self.assertEqual(zaak_identificatie.identificatie, "A00000006-01")
 
         zaak_id = response.json()["zaaknummer"]
         zaak_data = {
@@ -918,11 +919,11 @@ class ZakenTests(JWTAuthMixin, APITestCase):
 
             self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-            self.assertEqual(response.data, {"zaaknummer": "A00000006"})
+            self.assertEqual(response.data, {"zaaknummer": "A00000006-01"})
 
             self.assertTrue(
                 ZaakIdentificatie.objects.filter(
-                    identificatie="A00000006", bronorganisatie="517439943"
+                    identificatie="A00000006-01", bronorganisatie="517439943"
                 ).exists()
             )
 
@@ -971,9 +972,9 @@ class ZakenTests(JWTAuthMixin, APITestCase):
             self.assertEqual(len(result), 3)
 
             expected_ids = [
-                "A00000006",
-                "A00000023",
-                "A00000037",
+                "A00000006-01",
+                "A00000023-01",
+                "A00000037-01",
             ]
 
             actual_ids = [item["zaaknummer"] for item in result]
@@ -992,7 +993,7 @@ class ZakenTests(JWTAuthMixin, APITestCase):
             identificatie="ZAAK-2025-0000000010", bronorganisatie="517439943"
         )
         ZaakIdentificatie.objects.create(
-            identificatie="A00000006", bronorganisatie="517439943"
+            identificatie="A00000006-01", bronorganisatie="517439943"
         )
 
         data = {
@@ -1018,8 +1019,8 @@ class ZakenTests(JWTAuthMixin, APITestCase):
 
             self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-            self.assertEqual(response.data[0]["zaaknummer"], "A00000023")
-            self.assertEqual(response.data[1]["zaaknummer"], "A00000037")
+            self.assertEqual(response.data[0]["zaaknummer"], "A00000023-01")
+            self.assertEqual(response.data[1]["zaaknummer"], "A00000037-01")
 
     @tag("gh-2011")
     def test_betalingsindicatie_weergave(self):
@@ -1167,6 +1168,109 @@ class ZakenTests(JWTAuthMixin, APITestCase):
             zaak.uiterlijke_einddatum_afdoening,
             startdatum + relativedelta(days=30),
         )
+
+    @tag("gh-2537")
+    def test_zaak_saves_valid_tsaverwijzing(self):
+        # Create valid URN based on RFC 8141 succeeds
+        valid_urns: list[str | None] = [
+            "urn:example:12345",
+            "urn:example:hello!@world",
+            "urn:example:hello%20world",
+            "urn:example:hello?+resolver?=query#fragment",
+            "urn:example:abc123!@:$&'()*+,;=/path%20value?+resolver/path?=query/value#fragment",
+            None,
+        ]
+        for urn in valid_urns:
+            with self.subTest(urn=urn):
+                zaak = ZaakFactory.create(zaaktype=self.zaaktype, tsaverwijzing=None)
+                detail_url = reverse(zaak)
+
+                response = self.client.patch(
+                    detail_url, {"tsaverwijzing": urn}, **ZAAK_WRITE_KWARGS
+                )
+
+                self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+                self.assertEqual(response.data["tsaverwijzing"], urn)
+                zaak.refresh_from_db()
+                self.assertEqual(zaak.tsaverwijzing, urn)
+
+    @tag("gh-2537")
+    def test_zaak_rejects_invalid_tsaverwijzing(self):
+        invalid_urns: list[str] = [
+            "urn:isbn:9780201038019\n",
+            "urn:isbn:9780201038019\r\n",
+            " urn:isbn:9780201038019",
+            "urn:isbn:9780201038019 ",
+            "http:isbn:hello",
+            "urn:a:12345",
+            "urn::12345",
+            "urn:-isbn:hello",
+            "urn:123456789012345678901234567890123:abc",
+        ]
+        for urn in invalid_urns:
+            with self.subTest(urn=urn):
+                zaak = ZaakFactory.create(zaaktype=self.zaaktype)
+                url = reverse(zaak)
+
+                response = self.client.patch(
+                    url,
+                    {"tsaverwijzing": urn},
+                    **ZAAK_WRITE_KWARGS,
+                )
+
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                error = get_validation_errors(response, "tsaverwijzing")
+
+                assert error is not None
+                self.assertEqual(error["code"], "invalid_urn")
+                self.assertEqual(
+                    error["reason"],
+                    str(URNValidator.message),
+                )
+
+                zaak.refresh_from_db()
+                self.assertIsNone(zaak.tsaverwijzing)
+
+        # Assert other types
+        invalid_other_types: list[bool | int] = [
+            True,
+            False,
+            123,
+            0,
+            -123,
+        ]
+        for urn in invalid_other_types:
+            with self.subTest(urn=urn):
+                zaak = ZaakFactory.create(zaaktype=self.zaaktype)
+                url = reverse(zaak)
+
+                response = self.client.patch(
+                    url,
+                    {"tsaverwijzing": urn},
+                    **ZAAK_WRITE_KWARGS,
+                )
+
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+                error = get_validation_errors(response, "tsaverwijzing")
+
+                assert error is not None
+                if isinstance(urn, bool):
+                    self.assertEqual(error["code"], "invalid")
+                    self.assertEqual(
+                        error["reason"],
+                        "Not a valid string.",
+                    )
+                else:
+                    self.assertEqual(error["code"], "invalid_urn")
+                    self.assertEqual(
+                        error["reason"],
+                        str(URNValidator.message),
+                    )
+
+                zaak.refresh_from_db()
+                self.assertIsNone(zaak.tsaverwijzing)
 
 
 class ZakenFilterTests(JWTAuthMixin, APITestCase):

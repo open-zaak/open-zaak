@@ -49,11 +49,13 @@ class StatusTypeAdmin(
                     "statustype_omschrijving",
                     "statustype_omschrijving_generiek",
                     "statustypevolgnummer",
+                    "referentiecode",
                     "informeren",
                     "statustekst",
                     "toelichting",
                     "datum_begin_geldigheid",
                     "datum_einde_geldigheid",
+                    "doorlooptijd",
                 )
             },
         ),

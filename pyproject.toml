@@ -1,6 +1,6 @@
 [project]
 requires-python = "~= 3.12.12"
-version = "1.30.0"
+version = "1.31.0"
 name = "open-zaak"
 
 # Bumpversion configuration
@@ -8,7 +8,7 @@ name = "open-zaak"
 [tool.bumpversion]
 commit = false
 tag = false
-current_version = "1.30.0"
+current_version = "1.31.0"
 pre_commit_hooks = [
     "npm i",  # ensure that package-lock.json is updated
 ]
@@ -71,7 +71,7 @@ exclude_also = [
     "if settings.DEBUG",
     "if bypass_permissions(request)",
     "if TYPE_CHECKING:",
-    'case _:\n\s*(assert_never|raise)',
+    'case [_\w]+:\n\s*(assert_never|raise)',
 ]
 
 
