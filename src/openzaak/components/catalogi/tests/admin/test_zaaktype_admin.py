@@ -219,6 +219,7 @@ class ZaaktypeAdminTests(
             verantwoordingsrelatie=["bla"],
             selectielijst_procestype="",
             concept=False,
+            primair_systeem="gzac-sd1",
             datum_begin_geldigheid=startdate_old,
         )
         # reverse fk relations
@@ -268,6 +269,7 @@ class ZaaktypeAdminTests(
         self.assertEqual(zaaktype_new.datum_begin_geldigheid, date(2019, 11, 1))
         self.assertEqual(zaaktype_new.versiedatum, date(2019, 11, 1))
         self.assertTrue(zaaktype_new.concept)
+        self.assertEqual(zaaktype_new.primair_systeem, "gzac-sd1")
         # response redirect to correct page
         self.assertEqual(
             post_response.location,
