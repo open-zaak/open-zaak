@@ -562,6 +562,9 @@ class AutorisatiesAdminFormTests(PlaywrightSyncLiveServerTestCase):
         self.assertEqual(page.page_errors(), [])
 
     @tag("gh-2647")
+    @override_settings(
+        SITE_DOMAIN="testserver", ALLOWED_HOSTS=["testserver", "localhost"]
+    )
     def test_zrc_and_drc_components_are_saved_by_scope_and_confidentiality(
         self,
     ):

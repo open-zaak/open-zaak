@@ -4,6 +4,7 @@ from django.test import override_settings, tag
 
 from maykin_2fa.test import disable_admin_mfa
 from playwright.sync_api import expect
+from zgw_consumers.models import Service
 
 from openzaak.accounts.tests.factories import SuperUserFactory
 from openzaak.tests.utils.playwright import PlaywrightSyncLiveServerTestCase
@@ -15,6 +16,7 @@ from openzaak.tests.utils.playwright import PlaywrightSyncLiveServerTestCase
 class ExternalServicesFormTests(PlaywrightSyncLiveServerTestCase):
     @tag("gh-2647")
     def test_add_service_without_initial_data(self):
+        Service.objects.all().delete()
         user = SuperUserFactory.create()
         context = self.browser.new_context(
             storage_state=self.get_user_login_state(user)

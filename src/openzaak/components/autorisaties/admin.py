@@ -115,7 +115,9 @@ class ApplicatieAdmin(admin.ModelAdmin):
         super().save_related(request, form, formsets, change)
 
     def response_change(self, request, obj):
-        if "_autorisaties" in request.POST and not request._applicatie_changed:  # pyright: ignore[reportAttributeAccessIssue]
+        if "_autorisaties" in request.POST and not getattr(
+            request, "_applicatie_changed", True
+        ):
             return self.response_post_save_change(request, obj)
         return super().response_change(request, obj)
 
