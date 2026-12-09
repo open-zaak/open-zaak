@@ -21,6 +21,7 @@ from openzaak.components.autorisaties.models import CatalogusAutorisatie
 from openzaak.components.autorisaties.tests.factories import (
     ApplicatieFactory,
     AutorisatieFactory,
+    CatalogusAutorisatieFactory,
 )
 from openzaak.components.besluiten.api.scopes import (
     SCOPE_BESLUITEN_ALLES_LEZEN,
@@ -682,3 +683,395 @@ class AutorisatiesAdminFormTests(PlaywrightSyncLiveServerTestCase):
         expect(zrc_forms).to_have_count(1)
         expect(zrc_forms.locator('input[name$="-zaaktypen"]:checked')).to_have_count(2)
         self.assertEqual(page.page_errors(), [])
+
+    @tag("gh-2647")
+    def test_invalid_component_change_keeps_selected_component_and_scope(self):
+        # The form keeps the new component and scope visible after a validation error
+        context = self.browser.new_context(storage_state=self.login_state)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        catalogus_autorisatie = CatalogusAutorisatieFactory.create(
+            component=ComponentTypes.zrc,
+            scopes=[str(SCOPE_ZAKEN_ALLES_LEZEN)],
+            max_vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
+        )
+        AutorisatieFactory.create(
+            applicatie=catalogus_autorisatie.applicatie,
+            component=ComponentTypes.ztc,
+            scopes=[str(SCOPE_CATALOGI_READ)],
+        )
+        authorization_url = self.live_reverse(
+            "admin:authorizations_applicatie_autorisaties",
+            args=(catalogus_autorisatie.applicatie_id,),
+        )
+        page.goto(authorization_url)
+
+        forms = page.locator(".autorisatie-form")
+        component_field = page.locator('input[value="zrc"]:checked').get_attribute(
+            "name"
+        )
+        form = forms.filter(has=page.locator(f'input[name="{component_field}"]'))
+        other_form = forms.filter(has=page.locator('input[value="ztc"]:checked'))
+        other_scope = other_form.locator(f'input[value="{SCOPE_CATALOGI_WRITE}"]')
+        other_scope.check()
+
+        # Leave the required document component settings blank to trigger validation
+        documenten_api = form.get_by_label("Documenten API", exact=True)
+        documenten_scope = form.locator(
+            f'input[value="{SCOPE_DOCUMENTEN_ALLES_LEZEN}"]'
+        )
+        documenten_api.check()
+        documenten_scope.check()
+
+        with page.expect_response(
+            lambda response: response.url == authorization_url
+            and response.request.method == "POST"
+        ) as save_response:
+            page.locator('input[name="_save"]').click()
+
+        self.assertEqual(save_response.value.status, 200)
+        expect(page.locator(".errornote")).to_contain_text(
+            _("Please correct the error(s) below.")
+        )
+        expect(form.locator(".errorlist").first).to_be_visible()
+        expect(other_scope).to_be_checked()
+        expect(documenten_api).to_be_checked()
+        expect(documenten_scope).to_be_checked()
+
+        # The invalid submission leaves the saved zaken component authorization untouched
+        self.assertCountEqual(
+            CatalogusAutorisatie.objects.filter(
+                applicatie_id=catalogus_autorisatie.applicatie_id
+            ).values_list("pk", "component", "scopes"),
+            [
+                (
+                    catalogus_autorisatie.pk,
+                    ComponentTypes.zrc,
+                    [str(SCOPE_ZAKEN_ALLES_LEZEN)],
+                )
+            ],
+        )
+
+        page.goto(authorization_url)
+        expect(page.locator(".errornote")).to_have_count(0)
+        expect(form.get_by_label("Zaken API", exact=True)).to_be_checked()
+        expect(
+            form.locator(f'input[value="{SCOPE_ZAKEN_ALLES_LEZEN}"]')
+        ).to_be_checked()
+        expect(form.locator('input[value="select_catalogus"]')).to_be_checked()
+        expect(
+            form.locator(
+                f'input[name$="-catalogi"][value="{catalogus_autorisatie.catalogus_id}"]'
+            )
+        ).to_be_checked()
+        expect(
+            form.locator(f'input[value="{VertrouwelijkheidsAanduiding.openbaar}"]')
+        ).to_be_checked()
+        expect(other_scope).not_to_be_checked()
+
+    @tag("gh-2647")
+    def test_failed_save_preserves_unsaved_authorization_edits(
+        self,
+    ):
+        # A failed save keeps the submitted values so the user can correct the errors
+        context = self.browser.new_context(storage_state=self.login_state)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        catalogus_autorisatie = CatalogusAutorisatieFactory.create(
+            component=ComponentTypes.zrc,
+            scopes=[str(SCOPE_ZAKEN_ALLES_LEZEN)],
+            max_vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
+        )
+        AutorisatieFactory.create(
+            applicatie=catalogus_autorisatie.applicatie,
+            component=ComponentTypes.ztc,
+            scopes=[str(SCOPE_CATALOGI_READ)],
+        )
+        authorization_url = self.live_reverse(
+            "admin:authorizations_applicatie_autorisaties",
+            args=(catalogus_autorisatie.applicatie_id,),
+        )
+        page.goto(authorization_url)
+
+        forms = page.locator(".autorisatie-form")
+        form = forms.filter(has=page.locator('input[value="zrc"]:checked'))
+        other_form = forms.filter(has=page.locator('input[value="ztc"]:checked'))
+        other_scope = other_form.locator(f'input[value="{SCOPE_CATALOGI_WRITE}"]')
+        other_scope.check()
+
+        manual_selection = form.locator('input[value="manual_select"]')
+        external_type = form.locator('input[name$="-externe_typen"]')
+        removal_scope = form.locator(f'input[value="{SCOPE_ZAKEN_ALLES_VERWIJDEREN}"]')
+        confidentiality = form.locator(
+            f'input[value="{VertrouwelijkheidsAanduiding.vertrouwelijk}"]'
+        )
+        manual_selection.check()
+        external_type.fill("not a valid URL")
+        removal_scope.check()
+        confidentiality.check()
+
+        with page.expect_response(
+            lambda response: response.url == authorization_url
+            and response.request.method == "POST"
+        ) as save_response:
+            page.locator('input[name="_save"]').click()
+
+        self.assertEqual(save_response.value.status, 200)
+        expect(page.locator(".errornote")).to_contain_text(
+            _("Please correct the error(s) below.")
+        )
+        expect(form.locator(".errorlist").first).to_be_visible()
+        expect(other_scope).to_be_checked()
+        expect(form.get_by_label("Zaken API", exact=True)).to_be_checked()
+        expect(removal_scope).to_be_checked()
+        expect(manual_selection).to_be_checked()
+        expect(external_type).to_have_value("not a valid URL")
+        expect(confidentiality).to_be_checked()
+
+        self.assertCountEqual(
+            CatalogusAutorisatie.objects.filter(
+                applicatie_id=catalogus_autorisatie.applicatie_id
+            ).values_list("pk", "component", "scopes"),
+            [
+                (
+                    catalogus_autorisatie.pk,
+                    ComponentTypes.zrc,
+                    [str(SCOPE_ZAKEN_ALLES_LEZEN)],
+                )
+            ],
+        )
+
+    @tag("gh-2647")
+    def test_reopening_form_after_failed_save_shows_saved_authorizations(self):
+        # A fresh visit loads the saved values from before the failed submission
+        context = self.browser.new_context(storage_state=self.login_state)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        catalogus_autorisatie = CatalogusAutorisatieFactory.create(
+            component=ComponentTypes.zrc,
+            scopes=[str(SCOPE_ZAKEN_ALLES_LEZEN)],
+            max_vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
+        )
+        AutorisatieFactory.create(
+            applicatie=catalogus_autorisatie.applicatie,
+            component=ComponentTypes.ztc,
+            scopes=[str(SCOPE_CATALOGI_READ)],
+        )
+        authorization_url = self.live_reverse(
+            "admin:authorizations_applicatie_autorisaties",
+            args=(catalogus_autorisatie.applicatie_id,),
+        )
+        page.goto(authorization_url)
+
+        forms = page.locator(".autorisatie-form")
+        form = forms.filter(has=page.locator('input[value="zrc"]:checked'))
+        other_form = forms.filter(has=page.locator('input[value="ztc"]:checked'))
+        other_scope = other_form.locator(f'input[value="{SCOPE_CATALOGI_WRITE}"]')
+        other_scope.check()
+
+        manual_selection = form.locator('input[value="manual_select"]')
+        external_type = form.locator('input[name$="-externe_typen"]')
+        removal_scope = form.locator(f'input[value="{SCOPE_ZAKEN_ALLES_VERWIJDEREN}"]')
+        confidentiality = form.locator(
+            f'input[value="{VertrouwelijkheidsAanduiding.vertrouwelijk}"]'
+        )
+        manual_selection.check()
+        external_type.fill("not a valid URL")
+        removal_scope.check()
+        confidentiality.check()
+
+        page.locator('input[name="_save"]').click()
+        expect(page.locator(".errornote")).to_contain_text(
+            _("Please correct the error(s) below.")
+        )
+
+        page.goto(authorization_url)
+        expect(page.locator(".errornote")).to_have_count(0)
+        expect(form.get_by_label("Zaken API", exact=True)).to_be_checked()
+        expect(
+            form.locator(f'input[value="{SCOPE_ZAKEN_ALLES_LEZEN}"]')
+        ).to_be_checked()
+        expect(form.locator('input[value="select_catalogus"]')).to_be_checked()
+        expect(
+            form.locator(
+                f'input[name$="-catalogi"][value="{catalogus_autorisatie.catalogus_id}"]'
+            )
+        ).to_be_checked()
+        expect(
+            form.locator(f'input[value="{VertrouwelijkheidsAanduiding.openbaar}"]')
+        ).to_be_checked()
+        expect(removal_scope).not_to_be_checked()
+        expect(other_scope).not_to_be_checked()
+
+    @tag("gh-2647")
+    def test_changing_component_deletes_previous_authorization(self):
+        # Changing a different component in the same row replaces the previous component authorization
+        context = self.browser.new_context(storage_state=self.login_state)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        previous = CatalogusAutorisatieFactory.create(
+            component=ComponentTypes.zrc,
+            scopes=[str(SCOPE_ZAKEN_ALLES_LEZEN)],
+            max_vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
+        )
+        applicatie = previous.applicatie
+        authorization_url = self.live_reverse(
+            "admin:authorizations_applicatie_autorisaties", args=(applicatie.pk,)
+        )
+        page.goto(authorization_url)
+
+        form = page.locator(".autorisatie-form").first
+        expect(form.get_by_label("Zaken API", exact=True)).to_be_checked()
+        form.get_by_label("Catalogi API", exact=True).check()
+        form.locator(f'input[value="{SCOPE_CATALOGI_READ}"]').check()
+
+        with page.expect_response(
+            lambda response: response.url == authorization_url
+            and response.request.method == "POST"
+        ) as save_response:
+            page.locator('input[name="_save"]').click()
+
+        self.assertEqual(save_response.value.status, 302)
+        # Saving catalogi component replaces the existing zaken component authorization
+        self.assertFalse(applicatie.catalogusautorisatie_set.exists())
+        self.assertCountEqual(
+            applicatie.autorisaties.values_list("component", "scopes"),
+            [(ComponentTypes.ztc, [str(SCOPE_CATALOGI_READ)])],
+        )
+
+    @tag("gh-2647")
+    def test_restores_settings_when_switching_back_to_a_component(self):
+        # Switching back restores each component’s settings before the form is saved
+        context = self.browser.new_context(storage_state=self.login_state)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        autorisatie = CatalogusAutorisatieFactory.create(
+            component=ComponentTypes.zrc,
+            scopes=[str(SCOPE_ZAKEN_ALLES_LEZEN)],
+            max_vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
+        )
+        documenten_catalogus = CatalogusFactory.create()
+        authorization_url = self.live_reverse(
+            "admin:authorizations_applicatie_autorisaties",
+            args=(autorisatie.applicatie_id,),
+        )
+        page.goto(authorization_url)
+
+        form = page.locator(".autorisatie-form").first
+        zaken = form.get_by_label("Zaken API", exact=True)
+        documenten = form.get_by_label("Documenten API", exact=True)
+        zaken_scope = form.locator(f'input[value="{SCOPE_ZAKEN_ALLES_LEZEN}"]')
+        documenten_scope = form.locator(
+            f'input[value="{SCOPE_DOCUMENTEN_ALLES_LEZEN}"]'
+        )
+        extra = form.locator("fieldset:enabled")
+        type_selection = extra.locator('input[name$="-related_type_selection"]:checked')
+        confidentiality = extra.locator(
+            'input[name$="-vertrouwelijkheidaanduiding"]:checked'
+        )
+
+        expect(zaken).to_be_checked()
+        expect(zaken_scope).to_be_checked()
+        expect(type_selection).to_have_value("select_catalogus")
+        expect(confidentiality).to_have_value(VertrouwelijkheidsAanduiding.openbaar)
+
+        # Select settings for document component while keeping the catalogus autorisatie of zaken component settings
+        documenten.check()
+        expect(documenten).to_be_checked()
+        expect(type_selection).to_have_count(0)
+        expect(confidentiality).to_have_count(0)
+        expect(documenten_scope).not_to_be_checked()
+        documenten_scope.check()
+
+        extra.locator('input[value="select_catalogus"]').check()
+        documenten_catalogus_choice = extra.locator(
+            f'input[name$="-catalogi"][value="{documenten_catalogus.pk}"]'
+        )
+        documenten_catalogus_choice.check()
+        extra.locator(
+            f'input[value="{VertrouwelijkheidsAanduiding.vertrouwelijk}"]'
+        ).check()
+
+        # Each component restores its own settings when selected again
+        zaken.check()
+        expect(zaken).to_be_checked()
+        expect(zaken_scope).to_be_checked()
+        expect(type_selection).to_have_value("select_catalogus")
+        expect(confidentiality).to_have_value(VertrouwelijkheidsAanduiding.openbaar)
+        expect(
+            extra.locator(
+                f'input[name$="-catalogi"][value="{autorisatie.catalogus_id}"]'
+            )
+        ).to_be_checked()
+
+        documenten.check()
+        expect(documenten_scope).to_be_checked()
+        expect(type_selection).to_have_value("select_catalogus")
+        expect(documenten_catalogus_choice).to_be_checked()
+        expect(confidentiality).to_have_value(
+            VertrouwelijkheidsAanduiding.vertrouwelijk
+        )
+
+        # Saving the settings for the active component
+        with page.expect_response(
+            lambda response: response.url == authorization_url
+            and response.request.method == "POST"
+        ) as save_response:
+            page.locator('input[name="_save"]').click()
+
+        self.assertEqual(save_response.value.status, 302)
+        expect(page).to_have_url(
+            self.live_reverse(
+                "admin:authorizations_applicatie_change",
+                args=(autorisatie.applicatie_id,),
+            )
+        )
+        self.assertCountEqual(
+            CatalogusAutorisatie.objects.filter(
+                applicatie_id=autorisatie.applicatie_id
+            ).values_list(
+                "component", "scopes", "catalogus_id", "max_vertrouwelijkheidaanduiding"
+            ),
+            [
+                (
+                    ComponentTypes.drc,
+                    [str(SCOPE_DOCUMENTEN_ALLES_LEZEN)],
+                    documenten_catalogus.pk,
+                    VertrouwelijkheidsAanduiding.vertrouwelijk,
+                )
+            ],
+        )
+
+    @tag("gh-2647")
+    def test_new_authorization_row_starts_with_unchecked_scopes(self):
+        # A checked scope in an added row must stay unchecked in the next row
+        context = self.browser.new_context(storage_state=self.login_state)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        applicatie = ApplicatieFactory.create()
+        page.goto(
+            self.live_reverse(
+                "admin:authorizations_applicatie_autorisaties", args=(applicatie.pk,)
+            )
+        )
+
+        forms = page.locator(".autorisatie-form")
+        add_authorization = page.get_by_role("link", name="Nog Autorisaties toevoegen")
+        scope_selector = f'input[type="checkbox"][value="{SCOPE_CATALOGI_READ}"]'
+
+        add_authorization.click()
+        expect(forms).to_have_count(2)
+        first_added_row = forms.nth(1)
+        first_added_row.get_by_label("Catalogi API", exact=True).check()
+        checked_scope = first_added_row.locator(scope_selector)
+        checked_scope.check()
+
+        add_authorization.click()
+        expect(forms).to_have_count(3)
+        new_row = forms.nth(2)
+        new_row.get_by_label("Catalogi API", exact=True).check()
+
+        new_scope = new_row.locator(scope_selector)
+        expect(new_scope).to_be_visible()
+        expect(new_scope).not_to_be_checked()
+        expect(checked_scope).to_be_checked()
