@@ -119,17 +119,17 @@ jobs:
 
       - name: Publish coverage report
         # TODO find a better way to upload this only once
-        if: ${{ matrix.postgres == '17' && matrix.postgis == '3.5' && matrix.use_pooling == false  }}
+        if: ${{ matrix.postgres == '17' && matrix.postgis == '3.6' && matrix.use_pooling == false  }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
 
       - name: install playwright
-        if: ${{ matrix.postgres == '17' && matrix.postgis == '3.5' && matrix.use_pooling == false  }}
+        if: ${{ matrix.postgres == '17' && matrix.postgis == '3.6' && matrix.use_pooling == false }}
         run: playwright install --with-deps chromium
 
       - name: Run playwright tests
-        if: ${{ matrix.postgres == '17' && matrix.postgis == '3.5' && matrix.use_pooling == false  }}
+        if: ${{ matrix.postgres == '17' && matrix.postgis == '3.6' && matrix.use_pooling == false }}
         run: src/manage.py test src --tag playwright
 
   performance-tests:
@@ -143,7 +143,7 @@ jobs:
 
     services:
       postgres:
-        image: postgis/postgis:17-3.5
+        image: postgis/postgis:17-3.6
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
