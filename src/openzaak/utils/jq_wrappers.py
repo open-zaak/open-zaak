@@ -49,7 +49,9 @@ def validate_jq(expression: str, timeout: float = 1) -> None:
     try:
         result = subprocess.run(
             [jq_binary_path, "-c", expression],
-            input="null",
+            # without any input jq only compiles the expression and doesn't execute
+            # it, so runtime errors and non-terminating expressions are not an issue
+            stdin=subprocess.DEVNULL,
             text=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
@@ -63,7 +65,7 @@ def validate_jq(expression: str, timeout: float = 1) -> None:
     except OSError as exc:
         raise JQExecutionError("could not execute jq") from exc
 
-    if result.returncode != 0:
+    if result.returncode == 3:
         raise JQInvalidExpressionError(f"invalid jq expression: {result.stderr[:4000]}")
 
 
