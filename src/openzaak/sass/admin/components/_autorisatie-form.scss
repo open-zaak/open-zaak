@@ -42,6 +42,10 @@
     justify-content: flex-start;
     align-items: flex-start;
     width: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   & &__types-selection {

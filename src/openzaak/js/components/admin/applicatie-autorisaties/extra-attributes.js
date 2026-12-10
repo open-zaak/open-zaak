@@ -11,8 +11,13 @@ import { RadioSelect } from './radio-select';
 import { Err, Pk } from '../../../forms/types';
 
 
-const TypeOptions = (props) => {
-    const { typeOptionsField, typeOptions, display, selectedValues, onChange } = props;
+const TypeOptions = ({
+    typeOptionsField,
+    typeOptions,
+    display,
+    selectedValues = [],
+    onChange,
+}) => {
     const choices = typeOptions.map(
         ({id, str}) => [id.toString(), str]
     );
@@ -55,10 +60,6 @@ TypeOptions.propTypes = {
     display: PropTypes.string.isRequired,
     selectedValues: PropTypes.arrayOf(Pk),
     onChange: PropTypes.func,
-};
-
-TypeOptions.defaultProps = {
-    selectedValues: [],
 };
 
 const AddExternalType = (props) => {
@@ -133,8 +134,13 @@ const ExternalTypes = (props) => {
 };
 
 
-const CatalogusTypeOptions = (props) => {
-    const { typeOptionsField, selectedValues, externalValues, onChange, errorsExternal } = props;
+const CatalogusTypeOptions = ({
+    typeOptionsField,
+    selectedValues = [],
+    externalValues,
+    onChange,
+    errorsExternal,
+}) => {
     const catalogi = useContext(CatalogiContext);
     return (
         <Fragment>
@@ -159,22 +165,17 @@ CatalogusTypeOptions.propTypes = {
     onChange: PropTypes.func,
 };
 
-CatalogusTypeOptions.defaultProps = {
-    selectedValues: [],
-};
 
-
-const TypesSelection = (props) => {
-    const {
-        verboseNamePlural,
-        typeOptionsField,
-        initialValue,
-        selectedCatalogi,
-        selectedValues,
-        externalValues,
-        errors,
-        errorsExternal
-    } = props;
+const TypesSelection = ({
+    verboseNamePlural,
+    typeOptionsField,
+    initialValue = '',
+    selectedCatalogi,
+    selectedValues = [],
+    externalValues,
+    errors = [],
+    errorsExternal,
+}) => {
     const { relatedTypeSelectionMethods } = useContext(ConstantsContext);
     const [ showTypeOptions, setShowTypeOptions ] = useState(initialValue === 'manual_select');
     const [ showCatalogusOptions, setShowCatalogusOptions ] = useState(initialValue === 'select_catalogus');
@@ -234,12 +235,6 @@ TypesSelection.propTypes = {
     initialValue: PropTypes.string,
     selectedValues: PropTypes.arrayOf(Pk),
     errors: PropTypes.arrayOf(Err),
-};
-
-TypesSelection.defaultProps = {
-    initialValue: '',
-    selectedValues: [],
-    errors: [],
 };
 
 
