@@ -6,8 +6,10 @@ Guarantee that the proper authorization amchinery is in place.
 
 from django.test import override_settings, tag
 
+from hypothesis import given, strategies as st
+from hypothesis.extra.django import TestCase as HypothesisTestCase
 from rest_framework import status
-from rest_framework.test import APITestCase
+from rest_framework.test import APIClient, APITestCase
 from vng_api_common.authorizations.models import Autorisatie
 from vng_api_common.constants import ComponentTypes, VertrouwelijkheidsAanduiding
 from vng_api_common.tests import AuthCheckMixin, reverse
@@ -645,3 +647,36 @@ class ExternalBesluittypeScopeTests(JWTAuthMixin, APITestCase):
         self.assertEqual(
             response2.status_code, status.HTTP_403_FORBIDDEN, response2.data
         )
+
+
+@tag("gh-2611")
+class BesluitPermissionHypothesisTests(JWTAuthMixin, HypothesisTestCase):
+    client_class = APIClient
+    scopes = [SCOPE_BESLUITEN_ALLES_LEZEN]
+    component = ComponentTypes.brc
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.besluittype = BesluitTypeFactory.create()
+        super().setUpTestData()
+
+    def setUp(self):
+        pass
+
+    def setup_example(self):
+        # Run setup example because we need to create a new zaak for each example
+        super().setup_example()
+        super().setUp()
+
+    @given(external_type=st.booleans())
+    def test_retrieve_checks_besluittype(self, external_type):
+        besluit = BesluitFactory.create(
+            besluittype=BESLUITTYPE_EXTERNAL if external_type else self.besluittype,
+        )
+
+        response = self.client.get(reverse(besluit))
+
+        expected_status = (
+            status.HTTP_403_FORBIDDEN if external_type else status.HTTP_200_OK
+        )
+        self.assertEqual(response.status_code, expected_status)
