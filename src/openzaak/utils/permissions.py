@@ -408,6 +408,11 @@ def has_expand_object_permission(request: Request, viewset_class, obj) -> bool:
         fields = _authorization_field_values(
             main_object, permission.permission_fields, request
         )
+        # ``has_auth`` doesn't filter on a field that is None, so it would
+        # match an Autorisatie for any type or vertrouwelijkheidaanduiding
+        if any(value is None for value in fields.values()):
+            return False
+
         scopes_required = get_required_scopes(request, view)
         component = permission.get_component(view)
         if not request.jwt_auth.has_auth(scopes_required, component, **fields):

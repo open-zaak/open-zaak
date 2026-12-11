@@ -840,19 +840,20 @@ class ExternalDocumentExpandTests(JWTAuthMixin, APITestCase):
         fetcher.cache.clear()
         self.addCleanup(fetcher.cache.clear)
 
-    def _expand_external_document(self, informatieobjecttype):
+    def _expand_external_document(self, informatieobjecttype: str | None):
         document = f"{EXTERNAL_DRC}enkelvoudiginformatieobjecten/{uuid.uuid4()}"
+        data = get_eio_response(
+            document,
+            informatieobjecttype=informatieobjecttype,
+            vertrouwelijkheidaanduiding=VA.openbaar,
+            titel=MARKER,
+        )
+        if informatieobjecttype is None:
+            # loose-fk refuses null, but a response can leave the field out
+            del data["informatieobjecttype"]
         with requests_mock.Mocker() as m:
             mock_drc_oas_get(m)
-            m.get(
-                document,
-                json=get_eio_response(
-                    document,
-                    informatieobjecttype=_absolute(informatieobjecttype),
-                    vertrouwelijkheidaanduiding=VA.openbaar,
-                    titel=MARKER,
-                ),
-            )
+            m.get(document, json=data)
             ZaakInformatieObjectFactory.create(
                 zaak=self.zaak, informatieobject=document
             )
@@ -865,7 +866,17 @@ class ExternalDocumentExpandTests(JWTAuthMixin, APITestCase):
             )
 
     def test_external_document_of_unreadable_type_denied(self):
-        response = self._expand_external_document(self.iotype_unreadable)
+        response = self._expand_external_document(_absolute(self.iotype_unreadable))
+
+        self.assertEqual(
+            response.status_code, status.HTTP_403_FORBIDDEN, response.content
+        )
+        self.assertNotIn(MARKER, response.content.decode())
+
+    def test_external_document_without_informatieobjecttype_denied(self):
+        # ``has_auth`` doesn't filter on a field that is None, so a type that
+        # can't be read would match the Autorisatie for any type
+        response = self._expand_external_document(None)
 
         self.assertEqual(
             response.status_code, status.HTTP_403_FORBIDDEN, response.content
@@ -873,7 +884,7 @@ class ExternalDocumentExpandTests(JWTAuthMixin, APITestCase):
         self.assertNotIn(MARKER, response.content.decode())
 
     def test_external_document_of_readable_type_expanded(self):
-        response = self._expand_external_document(self.iotype_readable)
+        response = self._expand_external_document(_absolute(self.iotype_readable))
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.content)
         zio = response.json()["_expand"]["zaakinformatieobjecten"][0]
