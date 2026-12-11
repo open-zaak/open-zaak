@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2019 - 2020 Dimpact
+from django.db import connection
 from django.test import override_settings, tag
+from django.test.utils import CaptureQueriesContext
 
 import requests_mock
 from freezegun import freeze_time
@@ -912,7 +914,11 @@ class RollenExpandTests(JWTAuthMixin, APITestCase):
         super().setUpTestData()
 
     def test_rol_include_all_resources_with_query_count(self):
-        """Return zaak, zaaktype, roltype, statussen and statustype together."""
+        """
+        Return zaak, zaaktype, roltype, statussen and statustype together, in a
+        number of queries that doesn't grow with the rollen.
+        """
+        expand = "zaak,zaak.zaaktype,roltype,statussen,statussen.statustype"
 
         rol_data = self.client.get(reverse(self.rol)).json()
         zaak_data = self.client.get(reverse(self.zaak), **ZAAK_READ_KWARGS).json()
@@ -939,16 +945,28 @@ class RollenExpandTests(JWTAuthMixin, APITestCase):
             },
         }
 
-        with self.assertNumQueries(39):
-            response = self.client.get(
-                self.url,
-                {"expand": "zaak,zaak.zaaktype,roltype,statussen,statussen.statustype"},
-                **ZAAK_READ_KWARGS,
-            )
-            data = response.json()["results"]
+        with CaptureQueriesContext(connection) as one_rol:
+            response = self.client.get(self.url, {"expand": expand}, **ZAAK_READ_KWARGS)
 
-            self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
-            self.assertEqual(data, [expected])
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(response.json()["results"], [expected])
+
+        # each with its own statustype: a shared one is serialized only once,
+        # which hides most of the queries per row
+        for _ in range(2):
+            rol = RolFactory.create(zaak=self.zaak, roltype=self.roltype)
+            StatusFactory.create(
+                zaak=self.zaak,
+                statustype=StatusTypeFactory.create(zaaktype=self.zaaktype),
+                gezetdoor=rol,
+            )
+
+        with CaptureQueriesContext(connection) as three_rollen:
+            response = self.client.get(self.url, {"expand": expand}, **ZAAK_READ_KWARGS)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(len(response.json()["results"]), 3)
+        self.assertEqual(len(three_rollen), len(one_rol))
 
     def test_rol_include_each_resource(self):
         """Request each direct relation without including the others."""
