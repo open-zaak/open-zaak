@@ -22,7 +22,8 @@ import requests_mock
 from hypothesis import assume, example, given, settings, strategies as st
 from hypothesis.extra.django import TestCase as HypothesisTestCase
 from rest_framework import status
-from rest_framework.test import APIClient, APITestCase
+from rest_framework.request import Request
+from rest_framework.test import APIClient, APIRequestFactory, APITestCase
 from vng_api_common.authorizations.models import Applicatie, Autorisatie
 from vng_api_common.authorizations.utils import generate_jwt
 from vng_api_common.constants import (
@@ -36,6 +37,7 @@ from vng_api_common.tests import reverse
 from zgw_consumers.constants import APITypes, AuthTypes
 from zgw_consumers.test.factories import ServiceFactory
 
+from openzaak.components.autorisaties.middleware import JWTAuth
 from openzaak.components.autorisaties.models import CatalogusAutorisatie
 from openzaak.components.besluiten.api.scopes import SCOPE_BESLUITEN_ALLES_LEZEN
 from openzaak.components.besluiten.tests.factories import BesluitFactory
@@ -54,12 +56,15 @@ from openzaak.components.documenten.tests.factories import (
 )
 from openzaak.tests.utils import get_eio_response, mock_drc_oas_get
 from openzaak.tests.utils.auth import JWTAuthMixin
+from openzaak.utils.permissions import has_expand_object_permission
 
 from ..api.scopes import SCOPE_ZAKEN_ALLES_LEZEN
+from ..api.viewsets import ZaakEigenschapViewSet
 from ..models import NatuurlijkPersoon, ZaakBesluit
 from .factories import (
     RolFactory,
     StatusFactory,
+    ZaakEigenschapFactory,
     ZaakFactory,
     ZaakInformatieObjectFactory,
 )
@@ -849,3 +854,58 @@ class ExternalDocumentExpandTests(JWTAuthMixin, APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.content)
         zio = response.json()["_expand"]["zaakinformatieobjecten"][0]
         self.assertEqual(zio["_expand"]["informatieobject"]["titel"], MARKER)
+
+
+@tag("expand-authorization")
+@override_settings(ALLOWED_HOSTS=["testserver"])
+class ExpandObjectPermissionMainObjectTests(JWTAuthMixin, APITestCase):
+    """
+    ``ZaakEigenschapViewSet`` takes its zaak from the URL, so no API path
+    expands an eigenschap of another zaak yet; the check must still find the
+    zaak instead of passing.
+    """
+
+    heeft_alle_autorisaties = False
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        Autorisatie.objects.filter(applicatie=cls.applicatie).delete()
+        zaaktype = ZaakTypeFactory.create(concept=False)
+        cls.readable_zaak = ZaakFactory.create(
+            zaaktype=zaaktype, vertrouwelijkheidaanduiding=VA.openbaar
+        )
+        cls.unreadable_zaak = ZaakFactory.create(
+            vertrouwelijkheidaanduiding=VA.openbaar
+        )
+        Autorisatie.objects.create(
+            applicatie=cls.applicatie,
+            component=ComponentTypes.zrc,
+            scopes=[SCOPE_ZAKEN_ALLES_LEZEN],
+            zaaktype=_absolute(zaaktype),
+            max_vertrouwelijkheidaanduiding=VA.zeer_geheim,
+        )
+
+    def _request(self) -> Request:
+        request = Request(APIRequestFactory().get("/"))
+        token = generate_jwt(self.client_id, self.secret, "user", "User")
+        request.jwt_auth = JWTAuth(token.split(" ", 1)[1])
+        return request
+
+    def test_eigenschap_of_unreadable_zaak_denied(self):
+        eigenschap = ZaakEigenschapFactory.create(zaak=self.unreadable_zaak)
+
+        self.assertFalse(
+            has_expand_object_permission(
+                self._request(), ZaakEigenschapViewSet, eigenschap
+            )
+        )
+
+    def test_eigenschap_of_readable_zaak_allowed(self):
+        eigenschap = ZaakEigenschapFactory.create(zaak=self.readable_zaak)
+
+        self.assertTrue(
+            has_expand_object_permission(
+                self._request(), ZaakEigenschapViewSet, eigenschap
+            )
+        )

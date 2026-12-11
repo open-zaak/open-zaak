@@ -401,17 +401,9 @@ def has_expand_object_permission(request: Request, viewset_class, obj) -> bool:
         if main_resource is viewset_class:
             main_object = obj
         else:
-            permission_main_object = getattr(
-                viewset_class, "permission_main_object", None
+            main_object = permission.get_main_object(
+                obj, viewset_class.permission_main_object
             )
-            main_object = (
-                getattr(obj, permission_main_object, None)
-                if permission_main_object
-                else None
-            )
-
-        if main_object is None:
-            continue
 
         fields = _authorization_field_values(
             main_object, permission.permission_fields, request

@@ -1331,6 +1331,7 @@ class ZaakEigenschapViewSet(
     )
     serializer_class = ZaakEigenschapSerializer
     permission_classes = (ZaakNestedAuthRequired,)
+    permission_main_object = "zaak"
     lookup_field = "uuid"
     required_scopes = {
         "list": SCOPE_ZAKEN_ALLES_LEZEN,
