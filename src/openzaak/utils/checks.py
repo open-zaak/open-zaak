@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2019 - 2020 Dimpact
 
+from collections.abc import Iterator, Sequence
+
 from django.conf import settings
-from django.core.checks import Error, Warning, register
+from django.core.checks import CheckMessage, Error, Tags, Warning, register
 from django.http.request import validate_host
+from django.urls import URLPattern, URLResolver, get_resolver
+from django.utils.module_loading import import_string
 
 from furl.furl import furl
 
@@ -81,4 +85,62 @@ def check_zaak_identificatie_generator(app_configs, **kwargs):
             )
         )
 
+    return errors
+
+
+def _served_viewsets(
+    patterns: Sequence[URLPattern | URLResolver],
+) -> Iterator[type]:
+    for pattern in patterns:
+        if isinstance(pattern, URLResolver):
+            yield from _served_viewsets(pattern.url_patterns)
+        elif (viewset := getattr(pattern.callback, "cls", None)) is not None:
+            yield viewset
+
+
+@register(Tags.urls)
+def check_expand_inclusion_viewsets(app_configs, **kwargs) -> list[CheckMessage]:
+    """
+    ``expand`` authorizes an embedded object with the viewset its path maps to
+    in ``inclusion_viewsets``, and denies an object at a path without one.
+    """
+    from .expansion import split_inclusion_viewset
+    from .mixins import ExpandMixin
+
+    errors: list[CheckMessage] = []
+    viewsets = {
+        viewset
+        for viewset in _served_viewsets(get_resolver().url_patterns)
+        if issubclass(viewset, ExpandMixin)
+    }
+    for viewset in sorted(viewsets, key=lambda viewset: viewset.__qualname__):
+        serializer_class = getattr(viewset, "serializer_class", None)
+        paths = getattr(serializer_class, "inclusion_serializers", {})
+        entries = viewset.inclusion_viewsets or {}
+        for path in paths:
+            if path not in entries:
+                errors.append(
+                    Error(
+                        f"{viewset.__qualname__} offers `expand={path}` without "
+                        "an `inclusion_viewsets` entry, so expanding it is "
+                        "always denied.",
+                        hint="Add the viewset of the objects at that path; use "
+                        "`(None, viewset)` to skip its prefetch.",
+                        obj=viewset,
+                        id="openzaak.expand.E001",
+                    )
+                )
+        for path, entry in entries.items():
+            _, viewset_path = split_inclusion_viewset(path, entry)
+            try:
+                import_string(viewset_path)
+            except ImportError:
+                errors.append(
+                    Error(
+                        f"{viewset.__qualname__}.inclusion_viewsets[{path!r}] "
+                        f"names {viewset_path}, which can't be imported.",
+                        obj=viewset,
+                        id="openzaak.expand.E002",
+                    )
+                )
     return errors

@@ -1549,6 +1549,10 @@ class RolViewSet(
             "statussen",
             "openzaak.components.zaken.api.viewsets.StatusViewSet",
         ),
+        "statussen.statustype": (
+            "statussen___statustype",
+            "openzaak.components.catalogi.api.viewsets.StatusTypeViewSet",
+        ),
     }
     serializer_class = RolSerializer
     lookup_field = "uuid"

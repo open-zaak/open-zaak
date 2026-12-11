@@ -14,6 +14,7 @@ the token's authorizations, the whole request is denied with a 403.
 """
 
 import uuid
+from unittest.mock import patch
 from urllib.parse import urlparse
 
 from django.db import connection
@@ -58,10 +59,11 @@ from openzaak.components.documenten.tests.factories import (
 )
 from openzaak.tests.utils import get_eio_response, mock_drc_oas_get
 from openzaak.tests.utils.auth import JWTAuthMixin
+from openzaak.utils.checks import check_expand_inclusion_viewsets
 from openzaak.utils.permissions import has_expand_object_permission
 
 from ..api.scopes import SCOPE_ZAKEN_ALLES_LEZEN
-from ..api.viewsets import ZaakEigenschapViewSet
+from ..api.viewsets import RolViewSet, ZaakEigenschapViewSet
 from ..models import NatuurlijkPersoon, ZaakBesluit
 from .factories import (
     RolFactory,
@@ -1161,4 +1163,67 @@ class ExpandObjectPermissionMainObjectTests(JWTAuthMixin, APITestCase):
             has_expand_object_permission(
                 self._request(), ZaakEigenschapViewSet, eigenschap
             )
+        )
+
+
+def _without(path: str) -> dict:
+    return {
+        name: entry
+        for name, entry in RolViewSet.inclusion_viewsets.items()
+        if name != path
+    }
+
+
+@tag("expand-authorization")
+class InclusionViewsetsTests(JWTAuthMixin, APITestCase):
+    """
+    ``expand`` authorizes an embedded object with the viewset of its path in
+    ``inclusion_viewsets``: a path without one is denied, and the system check
+    reports it.
+    """
+
+    heeft_alle_autorisaties = True
+
+    def test_check_reports_path_without_entry(self):
+        with patch.object(
+            RolViewSet, "inclusion_viewsets", _without("statussen.statustype")
+        ):
+            errors = check_expand_inclusion_viewsets(None)
+
+        self.assertEqual(
+            [(error.id, error.obj) for error in errors],
+            [("openzaak.expand.E001", RolViewSet)],
+        )
+        self.assertIn("statussen.statustype", errors[0].msg)
+
+    def test_check_reports_unimportable_viewset(self):
+        entries = {
+            **RolViewSet.inclusion_viewsets,
+            "roltype": ("_roltype", "openzaak.components.no.such.ViewSet"),
+        }
+        with patch.object(RolViewSet, "inclusion_viewsets", entries):
+            errors = check_expand_inclusion_viewsets(None)
+
+        self.assertEqual(
+            [(error.id, error.obj) for error in errors],
+            [("openzaak.expand.E002", RolViewSet)],
+        )
+
+    def test_expand_path_without_entry_denied(self):
+        rol = RolFactory.create()
+        StatusFactory.create(
+            zaak=rol.zaak, statustype__zaaktype=rol.zaak.zaaktype, gezetdoor=rol
+        )
+
+        with patch.object(
+            RolViewSet, "inclusion_viewsets", _without("statussen.statustype")
+        ):
+            response = self.client.get(
+                reverse("rol-list"),
+                {"expand": "statussen,statussen.statustype"},
+                **ZAAK_READ_KWARGS,
+            )
+
+        self.assertEqual(
+            response.status_code, status.HTTP_403_FORBIDDEN, response.content
         )

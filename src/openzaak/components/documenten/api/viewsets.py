@@ -258,6 +258,12 @@ class EnkelvoudigInformatieObjectViewSet(
         "canonical", "_informatieobjecttype"
     ).prefetch_related("canonical__bestandsdelen")
     lookup_field = "uuid"
+    inclusion_viewsets = {
+        "informatieobjecttype": (
+            "_informatieobjecttype",
+            "openzaak.components.catalogi.api.viewsets.informatieobjecttype.InformatieObjectTypeViewSet",
+        ),
+    }
     serializer_class = EnkelvoudigInformatieObjectSerializer
     search_input_serializer_class = EIOZoekSerializer
     filter_backends = (Backend,)
@@ -739,6 +745,18 @@ class GebruiksrechtenViewSet(
         )
         .all()
     )
+    # Permission checks only: a prefetch would replace the queryset's
+    # select_related up to the catalogus, which then costs a query per row.
+    inclusion_viewsets = {
+        "informatieobject": (
+            None,
+            "openzaak.components.documenten.api.viewsets.EnkelvoudigInformatieObjectViewSet",
+        ),
+        "informatieobject.informatieobjecttype": (
+            None,
+            "openzaak.components.catalogi.api.viewsets.informatieobjecttype.InformatieObjectTypeViewSet",
+        ),
+    }
     serializer_class = GebruiksrechtenSerializer
     lookup_field = "uuid"
     notifications_kanaal = KANAAL_DOCUMENTEN
@@ -897,6 +915,18 @@ class ObjectInformatieObjectViewSet(
         )
         .all()
     )
+    # Permission checks only: a prefetch would replace the queryset's
+    # select_related up to the catalogus, which then costs a query per row.
+    inclusion_viewsets = {
+        "informatieobject": (
+            None,
+            "openzaak.components.documenten.api.viewsets.EnkelvoudigInformatieObjectViewSet",
+        ),
+        "informatieobject.informatieobjecttype": (
+            None,
+            "openzaak.components.catalogi.api.viewsets.informatieobjecttype.InformatieObjectTypeViewSet",
+        ),
+    }
     serializer_class = ObjectInformatieObjectSerializer
     lookup_field = "uuid"
     permission_classes = (InformationObjectAuthRequired,)
@@ -1050,6 +1080,16 @@ class VerzendingViewSet(
     """Opvragen en bewerken van VERZENDINGen."""
 
     queryset = Verzending.objects.select_related("informatieobject").order_by("-pk")
+    inclusion_viewsets = {
+        "informatieobject": (
+            "informatieobject__latest_version",
+            "openzaak.components.documenten.api.viewsets.EnkelvoudigInformatieObjectViewSet",
+        ),
+        "informatieobject.informatieobjecttype": (
+            "informatieobject__latest_version___informatieobjecttype",
+            "openzaak.components.catalogi.api.viewsets.informatieobjecttype.InformatieObjectTypeViewSet",
+        ),
+    }
     serializer_class = VerzendingSerializer
     pagination_class = ExactPagination
     lookup_field = "uuid"

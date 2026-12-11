@@ -115,6 +115,23 @@ class InclusionTree:
         return result
 
 
+type InclusionViewset = str | tuple[str | None, str]
+"""
+An ``inclusion_viewsets`` entry: the viewset of the objects at an expand path.
+Its object permissions authorize every object embedded at that path. A
+``(lookup, viewset)`` pair prefetches ``lookup`` with the viewset's queryset; a
+``None`` lookup checks permissions only, where that prefetch doesn't fit. A
+bare viewset prefetches the expand path itself.
+"""
+
+
+def split_inclusion_viewset(
+    path: str, entry: InclusionViewset
+) -> tuple[str | None, str]:
+    """The prefetch lookup (None for none) and viewset of an entry."""
+    return entry if isinstance(entry, tuple) else (path, entry)
+
+
 class ExpandLoader(InclusionLoader):
     """
     ExpandLoader is hugely inspired by 'InclusionLoader' from 'djangorestframework-inclusions'
@@ -127,7 +144,12 @@ class ExpandLoader(InclusionLoader):
 
     selected_fields: dict | None = None  # Use for FieldsMixin
 
-    def __init__(self, *args, inclusion_viewsets: dict | None = None, **kwargs):
+    def __init__(
+        self,
+        *args,
+        inclusion_viewsets: dict[str, InclusionViewset] | None = None,
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
 
         self._inclusion_viewsets = inclusion_viewsets or {}
@@ -138,11 +160,15 @@ class ExpandLoader(InclusionLoader):
     def _check_expand_permission(
         self, request: Request, path: Tuple[str, ...], obj: models.Model
     ) -> None:
-        entry = self._inclusion_viewsets.get(".".join(path))
+        name = ".".join(path)
+        entry = self._inclusion_viewsets.get(name)
         if not entry:
-            return
+            # nothing to authorize the object with: deny, and see the
+            # ``inclusion_viewsets`` system check
+            logger.error("expand_path_without_inclusion_viewset", path=name)
+            raise exceptions.PermissionDenied()
 
-        viewset_path = entry[1] if isinstance(entry, tuple) else entry
+        _, viewset_path = split_inclusion_viewset(name, entry)
         viewset_class = import_string(viewset_path)
         if not has_expand_object_permission(request, viewset_class, obj):
             raise exceptions.PermissionDenied()

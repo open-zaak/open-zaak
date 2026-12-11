@@ -939,7 +939,7 @@ class RollenExpandTests(JWTAuthMixin, APITestCase):
             },
         }
 
-        with self.assertNumQueries(41):
+        with self.assertNumQueries(39):
             response = self.client.get(
                 self.url,
                 {"expand": "zaak,zaak.zaaktype,roltype,statussen,statussen.statustype"},
