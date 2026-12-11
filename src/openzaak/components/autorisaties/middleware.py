@@ -12,6 +12,7 @@ from vng_api_common.authorizations.middleware import (
     JWTAuth as _JWTAuth,
 )
 from vng_api_common.authorizations.models import Autorisatie
+from vng_api_common.scopes import Scope
 
 from openzaak.components.autorisaties.models import CatalogusAutorisatie
 from openzaak.utils.constants import COMPONENT_MAPPING
@@ -21,6 +22,10 @@ loader = get_loader_class()()
 
 class JWTAuth(_JWTAuth):
     component = None
+
+    def __init__(self, encoded: str | None = None):
+        super().__init__(encoded)
+        self._has_auth_results: dict[tuple[object, ...], bool] = {}
 
     @property
     def applicaties(self) -> Union[models.QuerySet, List, None]:
@@ -78,9 +83,23 @@ class JWTAuth(_JWTAuth):
     def has_auth(
         self, scopes: List[str], component: str | None = None, **fields
     ) -> bool:
+        """
+        Memoised per request: the autorisaties don't change during one, and
+        ``expand`` asks the same question for every object of a type.
+
+        The key holds the ``Scope`` itself, which compares by identity: a
+        combined scope that's built anew on every call (``a | b``) misses the
+        cache, but two different scopes never share an entry.
+        """
         if scopes is None:
             return False
 
+        key = (scopes, component, frozenset(fields.items()))
+        if key not in self._has_auth_results:
+            self._has_auth_results[key] = self._has_auth(scopes, component, **fields)
+        return self._has_auth_results[key]
+
+    def _has_auth(self, scopes: Scope, component: str | None, **fields) -> bool:
         if not self.applicaties:
             return False
 

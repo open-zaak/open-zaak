@@ -16,7 +16,9 @@ the token's authorizations, the whole request is denied with a 403.
 import uuid
 from urllib.parse import urlparse
 
+from django.db import connection
 from django.test import override_settings, tag
+from django.test.utils import CaptureQueriesContext
 
 import requests_mock
 from hypothesis import assume, example, given, settings, strategies as st
@@ -854,6 +856,94 @@ class ExternalDocumentExpandTests(JWTAuthMixin, APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.content)
         zio = response.json()["_expand"]["zaakinformatieobjecten"][0]
         self.assertEqual(zio["_expand"]["informatieobject"]["titel"], MARKER)
+
+
+@tag("expand-authorization")
+@override_settings(ALLOWED_HOSTS=["testserver"])
+class ExpandAuthorizationQueryCountTests(JWTAuthMixin, APITestCase):
+    """
+    The queries of ``zaak-list?expand=...`` are ``a + b * zaken``; checking
+    every embedded object must keep ``b`` at 0, so two sizes decide it.
+    """
+
+    heeft_alle_autorisaties = False
+    expand = (
+        "status,rollen,zaakinformatieobjecten,zaakinformatieobjecten.informatieobject"
+    )
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        Autorisatie.objects.filter(applicatie=cls.applicatie).delete()
+        cls.catalogus = CatalogusFactory.create()
+        cls.zaaktype = ZaakTypeFactory.create(concept=False, catalogus=cls.catalogus)
+        cls.iotype = InformatieObjectTypeFactory.create(
+            concept=False, catalogus=cls.catalogus
+        )
+
+    def _create_zaken(self, n):
+        for _ in range(n):
+            zaak = ZaakFactory.create(
+                zaaktype=self.zaaktype, vertrouwelijkheidaanduiding=VA.openbaar
+            )
+            for _ in range(2):
+                StatusFactory.create(zaak=zaak, statustype__zaaktype=self.zaaktype)
+                RolFactory.create(zaak=zaak, roltype__zaaktype=self.zaaktype)
+                document = EnkelvoudigInformatieObjectFactory.create(
+                    informatieobjecttype=self.iotype,
+                    vertrouwelijkheidaanduiding=VA.openbaar,
+                )
+                ZaakInformatieObjectFactory.create(
+                    zaak=zaak, informatieobject=document.canonical
+                )
+
+    def _queries(self, zaken):
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get(
+                reverse("zaak-list"), {"expand": self.expand}, **ZAAK_READ_KWARGS
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.content)
+        self.assertEqual(response.json()["count"], zaken)
+        return len(queries)
+
+    def _assert_flat(self):
+        self._create_zaken(2)
+        with_two = self._queries(2)
+        self._create_zaken(2)
+        self.assertEqual(self._queries(4), with_two)
+
+    def test_autorisatie_per_type(self):
+        Autorisatie.objects.create(
+            applicatie=self.applicatie,
+            component=ComponentTypes.zrc,
+            scopes=[SCOPE_ZAKEN_ALLES_LEZEN],
+            zaaktype=_absolute(self.zaaktype),
+            max_vertrouwelijkheidaanduiding=VA.zeer_geheim,
+        )
+        Autorisatie.objects.create(
+            applicatie=self.applicatie,
+            component=ComponentTypes.drc,
+            scopes=[SCOPE_DOCUMENTEN_ALLES_LEZEN],
+            informatieobjecttype=_absolute(self.iotype),
+            max_vertrouwelijkheidaanduiding=VA.zeer_geheim,
+        )
+
+        self._assert_flat()
+
+    def test_catalogus_autorisatie(self):
+        for component, scope in (
+            (ComponentTypes.zrc, SCOPE_ZAKEN_ALLES_LEZEN),
+            (ComponentTypes.drc, SCOPE_DOCUMENTEN_ALLES_LEZEN),
+        ):
+            CatalogusAutorisatie.objects.create(
+                applicatie=self.applicatie,
+                catalogus=self.catalogus,
+                component=component,
+                scopes=[scope],
+                max_vertrouwelijkheidaanduiding=VA.zeer_geheim,
+            )
+
+        self._assert_flat()
 
 
 @tag("expand-authorization")
