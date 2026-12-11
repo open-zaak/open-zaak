@@ -893,6 +893,136 @@ class ExternalDocumentExpandTests(JWTAuthMixin, APITestCase):
 
 @tag("expand-authorization")
 @override_settings(ALLOWED_HOSTS=["testserver"])
+class AlleenIsGereedVoorPublicatieExpandTests(JWTAuthMixin, HypothesisTestCase):
+    """
+    An applicatie with ``alleen_is_gereed_voor_publicatie`` reads only
+    documents whose ``is_gereed_voor_publicatie`` is True: expand must not
+    embed the others. These endpoints reach a document without the list
+    filter on the flag.
+    """
+
+    client_class = APIClient
+    heeft_alle_autorisaties = False
+    expand = {
+        "zio_detail": "informatieobject",
+        "status_detail": "zaakinformatieobjecten,zaakinformatieobjecten.informatieobject",
+        "status_list": "zaakinformatieobjecten,zaakinformatieobjecten.informatieobject",
+    }
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        Autorisatie.objects.filter(applicatie=cls.applicatie).delete()
+        ServiceFactory.create(
+            api_type=APITypes.drc,
+            api_root=EXTERNAL_DRC,
+            auth_type=AuthTypes.no_auth,
+        )
+        catalogus = CatalogusFactory.create()
+        cls.zaaktype = ZaakTypeFactory.create(concept=False, catalogus=catalogus)
+        cls.iotype = InformatieObjectTypeFactory.create(
+            concept=False, catalogus=catalogus
+        )
+        Autorisatie.objects.create(
+            applicatie=cls.applicatie,
+            component=ComponentTypes.zrc,
+            scopes=[SCOPE_ZAKEN_ALLES_LEZEN],
+            zaaktype=_absolute(cls.zaaktype),
+            max_vertrouwelijkheidaanduiding=VA.zeer_geheim,
+        )
+        Autorisatie.objects.create(
+            applicatie=cls.applicatie,
+            component=ComponentTypes.drc,
+            scopes=[SCOPE_DOCUMENTEN_ALLES_LEZEN],
+            informatieobjecttype=_absolute(cls.iotype),
+            max_vertrouwelijkheidaanduiding=VA.zeer_geheim,
+        )
+
+    def setUp(self):
+        if not hasattr(self, "client"):
+            self.client = self.client_class()
+        super().setUp()
+        fetcher.cache.clear()
+        self.addCleanup(fetcher.cache.clear)
+
+    def setup_example(self):
+        super().setup_example()
+        token = generate_jwt(
+            self.client_id, self.secret, self.user_id, self.user_representation
+        )
+        self.client.credentials(HTTP_AUTHORIZATION=token)
+
+    def _create_zio(self, m: requests_mock.Mocker, external: bool, gereed):
+        """A ZIO of a new zaak, linked to a status of that zaak."""
+        zaak = ZaakFactory.create(
+            zaaktype=self.zaaktype, vertrouwelijkheidaanduiding=VA.openbaar
+        )
+        status_ = StatusFactory.create(zaak=zaak, statustype__zaaktype=self.zaaktype)
+        if external:
+            document = f"{EXTERNAL_DRC}enkelvoudiginformatieobjecten/{uuid.uuid4()}"
+            m.get(
+                document,
+                json=get_eio_response(
+                    document,
+                    informatieobjecttype=_absolute(self.iotype),
+                    vertrouwelijkheidaanduiding=VA.openbaar,
+                    titel=MARKER,
+                    isGereedVoorPublicatie=gereed,
+                ),
+            )
+            return ZaakInformatieObjectFactory.create(
+                zaak=zaak, status=status_, informatieobject=document
+            )
+        document = EnkelvoudigInformatieObjectFactory.create(
+            informatieobjecttype=self.iotype,
+            vertrouwelijkheidaanduiding=VA.openbaar,
+            titel=MARKER,
+            is_gereed_voor_publicatie=gereed,
+        )
+        return ZaakInformatieObjectFactory.create(
+            zaak=zaak, status=status_, informatieobject=document.canonical
+        )
+
+    @settings(max_examples=100, deadline=None)
+    @given(
+        alleen_is_gereed=st.booleans(),
+        is_gereed=st.sampled_from([True, False, None]),
+        external=st.booleans(),
+        endpoint=st.sampled_from(["zio_detail", "status_detail", "status_list"]),
+    )
+    def test_expand_embeds_only_documents_gereed_voor_publicatie(
+        self, alleen_is_gereed, is_gereed, external, endpoint
+    ):
+        Applicatie.objects.filter(pk=self.applicatie.pk).update(
+            alleen_is_gereed_voor_publicatie=alleen_is_gereed
+        )
+
+        with requests_mock.Mocker() as m:
+            mock_drc_oas_get(m)
+            zio = self._create_zio(m, external, is_gereed)
+            url = {
+                "zio_detail": reverse(zio),
+                "status_detail": reverse(zio.status),
+                "status_list": reverse("status-list"),
+            }[endpoint]
+            response = self.client.get(url, {"expand": self.expand[endpoint]})
+
+        if alleen_is_gereed and is_gereed is not True:
+            self.assertEqual(
+                response.status_code, status.HTTP_403_FORBIDDEN, response.content
+            )
+            self.assertEqual(response.json()["code"], "permission_denied")
+            self.assertNotIn(MARKER, response.content.decode())
+            return
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.content)
+        data = response.json()
+        results = data["results"] if endpoint == "status_list" else [data]
+        self.assertIn(MARKER, [item.get("titel") for item in _iter_expanded(results)])
+
+
+@tag("expand-authorization")
+@override_settings(ALLOWED_HOSTS=["testserver"])
 class ExpandAuthorizationQueryCountTests(JWTAuthMixin, APITestCase):
     """
     The queries of ``zaak-list?expand=...`` are ``a + b * zaken``; checking

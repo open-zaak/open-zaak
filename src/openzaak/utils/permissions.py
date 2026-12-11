@@ -8,7 +8,7 @@ from django.core.exceptions import (
     ImproperlyConfigured,
     ValidationError as DjangoValidationError,
 )
-from django.db.models import ObjectDoesNotExist
+from django.db.models import Model, ObjectDoesNotExist
 from django.utils.module_loading import import_string
 from django.utils.translation import gettext_lazy as _
 
@@ -63,6 +63,14 @@ class AuthRequired(permissions.BasePermission):
     def has_handler(self, request, view):
         if not hasattr(view, request.method.lower()):
             view.http_method_not_allowed(request)
+
+    def has_main_object_permission(self, request: Request, main_object: Model) -> bool:
+        """
+        Checks on the main object beyond its ``permission_fields``. The
+        resource's own endpoints and ``expand`` both call this, so an embedded
+        object passes the same checks as a direct read.
+        """
+        return True
 
     def validate_create(
         self,
@@ -198,7 +206,9 @@ class AuthRequired(permissions.BasePermission):
 
         main_object_data = self.format_data(main_object, request, main_resource)
         fields = self.get_fields(main_object_data, self.permission_fields)
-        return request.jwt_auth.has_auth(scopes_required, component, **fields)
+        return request.jwt_auth.has_auth(
+            scopes_required, component, **fields
+        ) and self.has_main_object_permission(request, main_object)
 
 
 class MultipleObjectsAuthRequired(AuthRequired):
@@ -430,6 +440,9 @@ def has_expand_object_permission(request: Request, viewset_class, obj) -> bool:
         scopes_required = get_required_scopes(request, view)
         component = permission.get_component(view)
         if not request.jwt_auth.has_auth(scopes_required, component, **fields):
+            return False
+
+        if not permission.has_main_object_permission(request, main_object):
             return False
 
     return True
