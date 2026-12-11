@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy as _
 
 import structlog
 from django_loose_fk.fields import FkOrURLField
+from django_loose_fk.virtual_models import ProxyMixin
 from rest_framework import exceptions, permissions
 from rest_framework.request import Request
 from rest_framework.serializers import ValidationError, as_serializer_error
@@ -343,6 +344,9 @@ def _authorization_field_value(main_object, name: str, request):
     instead, exactly as ``ExpandLoader._loose_fk_field_inclusions`` already
     does for the same reason.
     """
+    if isinstance(main_object, ProxyMixin):
+        return main_object._initial_data.get(name)
+
     try:
         model_field = main_object._meta.get_field(name)
     except FieldDoesNotExist:

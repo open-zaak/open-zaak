@@ -13,10 +13,12 @@ apply the same check to every object it embeds under ``_expand``
 the token's authorizations, the whole request is denied with a 403.
 """
 
+import uuid
 from urllib.parse import urlparse
 
 from django.test import override_settings, tag
 
+import requests_mock
 from hypothesis import assume, example, given, settings, strategies as st
 from hypothesis.extra.django import TestCase as HypothesisTestCase
 from rest_framework import status
@@ -29,7 +31,10 @@ from vng_api_common.constants import (
     VertrouwelijkheidsAanduiding,
 )
 from vng_api_common.models import JWTSecret
+from vng_api_common.oas import fetcher
 from vng_api_common.tests import reverse
+from zgw_consumers.constants import APITypes, AuthTypes
+from zgw_consumers.test.factories import ServiceFactory
 
 from openzaak.components.autorisaties.models import CatalogusAutorisatie
 from openzaak.components.besluiten.api.scopes import SCOPE_BESLUITEN_ALLES_LEZEN
@@ -47,6 +52,7 @@ from openzaak.components.documenten.api.scopes import SCOPE_DOCUMENTEN_ALLES_LEZ
 from openzaak.components.documenten.tests.factories import (
     EnkelvoudigInformatieObjectFactory,
 )
+from openzaak.tests.utils import get_eio_response, mock_drc_oas_get
 from openzaak.tests.utils.auth import JWTAuthMixin
 
 from ..api.scopes import SCOPE_ZAKEN_ALLES_LEZEN
@@ -750,3 +756,96 @@ class EmptyAuthorizationFilterTests(JWTAuthMixin, APITestCase):
             zio["_expand"]["informatieobject"]["identificatie"],
             self.document.identificatie,
         )
+
+
+EXTERNAL_DRC = "https://external.documenten.nl/api/v1/"
+
+
+@tag("expand-authorization")
+@override_settings(ALLOWED_HOSTS=["testserver"])
+class ExternalDocumentExpandTests(JWTAuthMixin, APITestCase):
+    """
+    Open Zaak fetches an external document with its own credentials: expand
+    must not hand it to a token that may not read it.
+    """
+
+    heeft_alle_autorisaties = False
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        Autorisatie.objects.filter(applicatie=cls.applicatie).delete()
+        ServiceFactory.create(
+            api_type=APITypes.drc,
+            api_root=EXTERNAL_DRC,
+            auth_type=AuthTypes.no_auth,
+        )
+        catalogus = CatalogusFactory.create()
+        zaaktype = ZaakTypeFactory.create(concept=False, catalogus=catalogus)
+        cls.iotype_readable = InformatieObjectTypeFactory.create(
+            concept=False, catalogus=catalogus
+        )
+        cls.iotype_unreadable = InformatieObjectTypeFactory.create(
+            concept=False, catalogus=catalogus
+        )
+        cls.zaak = ZaakFactory.create(
+            zaaktype=zaaktype, vertrouwelijkheidaanduiding=VA.openbaar
+        )
+        Autorisatie.objects.create(
+            applicatie=cls.applicatie,
+            component=ComponentTypes.zrc,
+            scopes=[SCOPE_ZAKEN_ALLES_LEZEN],
+            zaaktype=_absolute(zaaktype),
+            max_vertrouwelijkheidaanduiding=VA.zeer_geheim,
+        )
+        Autorisatie.objects.create(
+            applicatie=cls.applicatie,
+            component=ComponentTypes.drc,
+            scopes=[SCOPE_DOCUMENTEN_ALLES_LEZEN],
+            informatieobjecttype=_absolute(cls.iotype_readable),
+            max_vertrouwelijkheidaanduiding=VA.zeer_geheim,
+        )
+
+    def setUp(self):
+        super().setUp()
+        fetcher.cache.clear()
+        self.addCleanup(fetcher.cache.clear)
+
+    def _expand_external_document(self, informatieobjecttype):
+        document = f"{EXTERNAL_DRC}enkelvoudiginformatieobjecten/{uuid.uuid4()}"
+        with requests_mock.Mocker() as m:
+            mock_drc_oas_get(m)
+            m.get(
+                document,
+                json=get_eio_response(
+                    document,
+                    informatieobjecttype=_absolute(informatieobjecttype),
+                    vertrouwelijkheidaanduiding=VA.openbaar,
+                    titel=MARKER,
+                ),
+            )
+            ZaakInformatieObjectFactory.create(
+                zaak=self.zaak, informatieobject=document
+            )
+            return self.client.get(
+                reverse(self.zaak),
+                {
+                    "expand": "zaakinformatieobjecten,zaakinformatieobjecten.informatieobject"
+                },
+                **ZAAK_READ_KWARGS,
+            )
+
+    def test_external_document_of_unreadable_type_denied(self):
+        response = self._expand_external_document(self.iotype_unreadable)
+
+        self.assertEqual(
+            response.status_code, status.HTTP_403_FORBIDDEN, response.content
+        )
+        self.assertNotIn(MARKER, response.content.decode())
+
+    def test_external_document_of_readable_type_expanded(self):
+        response = self._expand_external_document(self.iotype_readable)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.content)
+        zio = response.json()["_expand"]["zaakinformatieobjecten"][0]
+        self.assertEqual(zio["_expand"]["informatieobject"]["titel"], MARKER)

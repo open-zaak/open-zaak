@@ -193,10 +193,10 @@ class ExpandLoader(InclusionLoader):
         selections_by_path = {}
 
         for obj, inclusion_serializer, parent, path, many in entries:
+            self._check_expand_permission(request, path, obj)
             if isinstance(obj, ProxyMixin):
                 data = obj._initial_data
             else:
-                self._check_expand_permission(request, path, obj)
                 # Reuse the selection and cache key for every object at this path.
                 if path not in selections_by_path:
                     fields = fields_at_path(self.selected_fields, path)
