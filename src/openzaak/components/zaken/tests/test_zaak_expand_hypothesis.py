@@ -197,9 +197,21 @@ class ZakenExpandObjectAuthorizationTests(JWTAuthMixin, HypothesisTestCase):
             return self.client.get(
                 reverse("zaak-list"), {"expand": ",".join(expand)}, **ZAAK_READ_KWARGS
             )
+        uuids = [str(hoofdzaak.uuid), str(deelzaak.uuid)]
+        if endpoint == "zoek_fields":
+            # same paths as ``expand``, but as a nested ``fields`` selection
+            direction = expand[0]
+            selection = ["url", "toelichting"]
+            if f"{direction}.rollen" in expand:
+                selection.append({"rollen": ["url"]})
+            return self.client.post(
+                reverse("zaak--zoek"),
+                {"uuid__in": uuids, "fields": ["url", {direction: selection}]},
+                **ZAAK_WRITE_KWARGS,
+            )
         return self.client.post(
             reverse("zaak--zoek"),
-            {"uuid__in": [str(hoofdzaak.uuid), str(deelzaak.uuid)], "expand": expand},
+            {"uuid__in": uuids, "expand": expand},
             **ZAAK_WRITE_KWARGS,
         )
 
@@ -223,9 +235,19 @@ class ZakenExpandObjectAuthorizationTests(JWTAuthMixin, HypothesisTestCase):
         auth_b=auth_strategy,
         va_hoofd=va_strategy,
         va_deel=va_strategy,
-        endpoint=st.sampled_from(["detail", "list", "zoek"]),
+        endpoint=st.sampled_from(["detail", "list", "zoek", "zoek_fields"]),
         direction=st.sampled_from(["deelzaken", "hoofdzaak"]),
         with_rollen=st.booleans(),
+    )
+    # the same leak through a nested ``fields`` selection
+    @example(
+        auth_a=VA.openbaar,
+        auth_b=None,
+        va_hoofd=VA.openbaar,
+        va_deel=VA.geheim,
+        endpoint="zoek_fields",
+        direction="deelzaken",
+        with_rollen=True,
     )
     # token for A/openbaar, deelzaak B/geheim
     @example(
@@ -289,7 +311,7 @@ class ZakenExpandObjectAuthorizationTests(JWTAuthMixin, HypothesisTestCase):
             zaak = hoofdzaak if result["url"] == _absolute(hoofdzaak) else deelzaak
             rel = related_of(zaak)
             expanded_urls = {
-                obj["url"] for obj in _as_list(result["_expand"].get(direction))
+                obj["url"] for obj in _as_list(result.get("_expand", {}).get(direction))
             }
             if rel is not None:
                 self.assertIn(_absolute(rel), expanded_urls)
