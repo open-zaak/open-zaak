@@ -85,6 +85,20 @@ class AuthRequired(permissions.BasePermission):
                 )
                 serializer.is_valid(raise_exception=True)
 
+                # Left out, the vertrouwelijkheidaanduiding becomes the type's
+                # default on create: check that one, since has_auth doesn't
+                # filter on None.
+                on_create = getattr(
+                    serializer, "vertrouwelijkheidaanduiding_on_create", None
+                )
+                if on_create and (
+                    "vertrouwelijkheidaanduiding" in fields
+                    and fields["vertrouwelijkheidaanduiding"] is None
+                ):
+                    fields["vertrouwelijkheidaanduiding"] = on_create(
+                        serializer.validated_data
+                    )
+
         else:
             resource = None
             try:
