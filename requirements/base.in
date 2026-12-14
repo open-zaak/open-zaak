@@ -24,6 +24,7 @@ django-storages[azure,s3]
 # Admin and UI libraries
 django-sniplates
 django-better-admin-arrayfield
+django-jsonsuit
 
 # API libraries
 drf-extra-fields
