@@ -81,6 +81,7 @@ __all__ = [
     "ZaakBesluit",
     "ZaakContactMoment",
     "ZaakVerzoek",
+    "ZaakDetail",
     "ZaakNotitie",
 ]
 
@@ -2031,3 +2032,28 @@ class ZaakNotitie(APIMixin, NotitieBaseClass):
     class Meta:
         verbose_name = _("zaaknotitie")
         verbose_name_plural = _("zaaknotities")
+
+
+class ZaakDetail(models.Model):
+    zaak = models.OneToOneField(
+        Zaak,
+        on_delete=models.CASCADE,
+        help_text="URL-referentie naar de ZAAK.",
+        related_name="detail",
+    )
+    detail = models.JSONField(
+        help_text=mark_experimental(
+            _(
+                "Een verzameling gegevens die tijdens de behandeling aan het dossier "
+                "is toegevoegd ten behoeve van besluitvorming en conform de Archiefwet "
+                "wordt opgeslagen. Het JSON-object wordt gevalideerd tegen "
+                "het zaakdetailschema van de gekoppelde geregistreerde zaaktype. "
+                "Lezen vereist de scope zaken.zaakdetail.lezen."
+            )
+        ),
+        verbose_name="zaakdetail",
+    )
+
+    class Meta:
+        verbose_name = "zaakdetail"
+        verbose_name_plural = "zaakdetails"
