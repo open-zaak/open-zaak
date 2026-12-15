@@ -350,12 +350,6 @@ class DeprecatedNamespaceHyperlinkIdentityField(
 class DeprecatedNamespaceHyperlinkedRelatedField(
     DeprecatedNamespaceMixin, serializers.HyperlinkedRelatedField
 ):
-    def run_validation(self, data=serializers.empty):
-        if data == "":
-            return None
-
-        return super().run_validation(data)
-
     _ALLOW_INCORRECT_MATCHES_FOR = [
         "zaken:besluit-detail",
         "zaken:besluitinformatieobject-detail",
@@ -393,3 +387,18 @@ class DeprecatedNamespaceCachedHyperlinkedRelatedField(
     DeprecatedNamespaceHyperlinkedRelatedField, CachedHyperlinkedRelatedField
 ):
     pass
+
+
+class DeprecatedBesluitZaakNamespaceLengthHyperlinkedRelatedField(
+    DeprecatedNamespaceLengthHyperlinkedRelatedField
+):
+    """
+    Per the BRC API spec ``zaak`` is not nullable: an empty string clears the zaak
+    (and ``ConvertNoneMixin`` renders an empty zaak as an empty string).
+    """
+
+    def run_validation(self, data=serializers.empty):
+        if data == "":
+            return None
+
+        return super().run_validation(data)
