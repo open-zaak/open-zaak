@@ -17,6 +17,7 @@ from openzaak.components.documenten.api.fields import EnkelvoudigInformatieObjec
 from openzaak.components.zaken.models.zaken import Zaak
 from openzaak.utils.api import create_remote_oio
 from openzaak.utils.serializer_fields import (
+    DeprecatedBesluitZaakNamespaceLengthHyperlinkedRelatedField,
     DeprecatedNamespaceLengthHyperlinkedRelatedField,
 )
 from openzaak.utils.serializers import (
@@ -44,7 +45,7 @@ class BesluitSerializer(
     vervalreden_weergave = serializers.CharField(
         source="get_vervalreden_display", read_only=True
     )
-    zaak = DeprecatedNamespaceLengthHyperlinkedRelatedField(
+    zaak = DeprecatedBesluitZaakNamespaceLengthHyperlinkedRelatedField(
         queryset=Zaak.objects.all(),
         lookup_field="uuid",
         view_name="zaken:zaak-detail",

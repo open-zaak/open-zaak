@@ -246,6 +246,28 @@ class StatusValidationTests(JWTAuthMixin, APITestCase):
         error = get_validation_errors(response, "statustype")
         self.assertEqual(error["code"], "does_not_exist")
 
+    def test_statustype_empty_string(self):
+        """
+        An empty statustype should be a regular validation error, not a server error.
+        """
+        zaak = ZaakFactory.create(zaaktype=self.zaaktype)
+        zaak_url = reverse(zaak)
+        list_url = reverse("zaken:status-list")
+
+        response = self.client.post(
+            list_url,
+            {
+                "zaak": zaak_url,
+                "statustype": "",
+                "datumStatusGezet": isodatetime(2018, 10, 1, 10, 00, 00),
+            },
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+        error = get_validation_errors(response, "statustype")
+        self.assertEqual(error["code"], "null")
+
     def test_statustype_zaaktype_mismatch(self):
         zaak = ZaakFactory.create()
         zaak_url = reverse(zaak)
@@ -685,6 +707,30 @@ class RolValidationTests(JWTAuthMixin, APITestCase):
 
         validation_error = get_validation_errors(response, "nonFieldErrors")
         self.assertEqual(validation_error["code"], "zaak-archiefstatus-invalid")
+
+    def test_roltype_empty_string(self):
+        """
+        An empty roltype should be a regular validation error, not a server error.
+        """
+        zaak = ZaakFactory.create()
+
+        url = reverse("zaken:rol-list")
+
+        response = self.client.post(
+            url,
+            {
+                "zaak": f"http://testserver{reverse(zaak)}",
+                "roltype": "",
+                "betrokkene": "http://www.example.org/api/betrokkene/8768c581-2817-4fe5-933d-37af92d819dd",
+                "betrokkene_type": RolTypes.natuurlijk_persoon,
+                "roltoelichting": "test",
+            },
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+        validation_error = get_validation_errors(response, "roltype")
+        self.assertEqual(validation_error["code"], "null")
 
 
 class ZaakContactMomentValidationTests(JWTAuthMixin, APITestCase):
