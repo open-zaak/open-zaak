@@ -1227,3 +1227,13 @@ class InclusionViewsetsTests(JWTAuthMixin, APITestCase):
         self.assertEqual(
             response.status_code, status.HTTP_403_FORBIDDEN, response.content
         )
+
+    def test_check_reports_viewset_without_permission_main_object(self):
+        with patch.object(ZaakEigenschapViewSet, "permission_main_object", None):
+            errors = check_expand_inclusion_viewsets(None)
+
+        self.assertEqual(
+            [(error.id, error.obj) for error in errors],
+            [("openzaak.expand.E003", ZaakEigenschapViewSet)],
+        )
+        self.assertIn("ZaakViewSet:eigenschappen", errors[0].msg)

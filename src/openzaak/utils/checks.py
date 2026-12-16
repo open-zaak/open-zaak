@@ -102,12 +102,16 @@ def _served_viewsets(
 def check_expand_inclusion_viewsets(app_configs, **kwargs) -> list[CheckMessage]:
     """
     ``expand`` authorizes an embedded object with the viewset its path maps to
-    in ``inclusion_viewsets``, and denies an object at a path without one.
+    in ``inclusion_viewsets``, and denies an object at a path without one. A
+    viewset whose permission checks another resource (a status's zaak) finds
+    it through ``permission_main_object``.
     """
     from .expansion import split_inclusion_viewset
     from .mixins import ExpandMixin
+    from .permissions import _expand_permission_classes
 
     errors: list[CheckMessage] = []
+    expanded_at: dict[type, list[str]] = {}
     viewsets = {
         viewset
         for viewset in _served_viewsets(get_resolver().url_patterns)
@@ -133,7 +137,7 @@ def check_expand_inclusion_viewsets(app_configs, **kwargs) -> list[CheckMessage]
         for path, entry in entries.items():
             _, viewset_path = split_inclusion_viewset(path, entry)
             try:
-                import_string(viewset_path)
+                target = import_string(viewset_path)
             except ImportError:
                 errors.append(
                     Error(
@@ -143,4 +147,35 @@ def check_expand_inclusion_viewsets(app_configs, **kwargs) -> list[CheckMessage]
                         id="openzaak.expand.E002",
                     )
                 )
+            else:
+                expanded_at.setdefault(target, []).append(
+                    f"{viewset.__qualname__}:{path}"
+                )
+    for target, paths in sorted(
+        expanded_at.items(), key=lambda item: item[0].__qualname__
+    ):
+        if getattr(target, "permission_main_object", None) is not None:
+            continue
+        # ``has_expand_object_permission`` reads ``permission_main_object``
+        # when a permission class checks another resource, as a status's zaak
+        permissions = [
+            permission_class()
+            for permission_class in _expand_permission_classes(target)
+        ]
+        if any(
+            permission.get_main_resource(permission.main_resource) is not target
+            for permission in permissions
+        ):
+            errors.append(
+                Error(
+                    f"{target.__qualname__} is expanded at {', '.join(paths)} "
+                    "without the `permission_main_object` its permission "
+                    "classes need, so expanding it fails.",
+                    hint="Name the attribute of its objects that holds the main "
+                    "object its permission classes check, e.g. "
+                    '`permission_main_object = "zaak"`.',
+                    obj=target,
+                    id="openzaak.expand.E003",
+                )
+            )
     return errors
