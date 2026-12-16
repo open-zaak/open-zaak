@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2019 - 2020 Dimpact
+import json
 from datetime import date
 from unittest.mock import patch
 
@@ -103,7 +104,7 @@ class ZaaktypeAdminTests(
             "https://selectielijst.openzaak.nl/api/v1/procestypen/e1b73b12-b2f6-4c4e-8929-94f84dd2a57d",
         )
 
-    def test_submit_zaaktype_required_fields(self, m):
+    def _get_zaaktype_add_form(self, m):
         catalogus = CatalogusFactory.create()
         url = reverse("admin:catalogi_zaaktype_add")
         mock_selectielijst_oas_get(m)
@@ -127,6 +128,10 @@ class ZaaktypeAdminTests(
         form["datum_begin_geldigheid"] = "21-11-2019"
         form["verantwoordelijke"] = "063308836"
 
+        return form
+
+    def test_submit_zaaktype_required_fields(self, m):
+        form = self._get_zaaktype_add_form(m)
         response = form.submit()
 
         # redirect on successful create, 200 on validation errors, 500 on db errors
@@ -842,6 +847,74 @@ class ZaaktypeAdminTests(
 
         zaaktype.refresh_from_db()
         self.assertEqual(zaaktype.servicenorm_behandeling, None)
+
+    @tag("gh-2355")
+    def test_create_zaaktype_with_zaakdetailschema(self, m):
+        schema = {
+            "type": "object",
+            "properties": {"naam": {"type": "string"}},
+            "additionalProperties": False,
+        }
+        form = self._get_zaaktype_add_form(m)
+        form["zaakdetailschema"] = json.dumps(schema)
+
+        response = form.submit()
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(ZaakType.objects.get().zaakdetailschema, schema)
+
+    @tag("gh-2355")
+    def test_create_zaaktype_with_invalid_zaakdetailschema(self, m):
+        form = self._get_zaaktype_add_form(m)
+        for value in ("{", "{}", '{"additionalProperties": true}'):
+            with self.subTest(value=value):
+                form["zaakdetailschema"] = value
+
+                response = form.submit()
+
+                self.assertEqual(response.status_code, 200)
+                errors = response.context["adminform"].form.errors
+                self.assertEqual(list(errors), ["zaakdetailschema"])
+                self.assertFalse(ZaakType.objects.exists())
+
+    @tag("gh-2355")
+    def test_published_zaakdetailschema_is_readonly(self, m):
+        mock_selectielijst_oas_get(m)
+        mock_resource_list(m, "procestypen")
+        schema = {"type": "object", "additionalProperties": False}
+        zaaktype = ZaakTypeFactory.create(concept=False, zaakdetailschema=schema)
+        url = reverse("admin:catalogi_zaaktype_change", args=[zaaktype.pk])
+
+        response = self.app.get(url)
+
+        form = response.context["adminform"].form
+        self.assertTrue(form.fields["zaakdetailschema"].disabled)
+        self.assertNotIn("zaakdetailschema", response.forms["zaaktype_form"].fields)
+        code = response.html.select_one('[data-jsonsuit="zaakdetailschema"] code')
+        self.assertEqual(json.loads(code["data-raw"]), schema)
+
+    @tag("gh-2355")
+    def test_update_draft_zaakdetailschema(self, m):
+        mock_selectielijst_oas_get(m)
+        mock_resource_list(m, "procestypen")
+        schema = {"type": "object", "additionalProperties": False}
+        zaaktype = ZaakTypeFactory.create(
+            concept=True,
+            zaakdetailschema=schema,
+            verlenging_mogelijk=False,
+            vertrouwelijkheidaanduiding="openbaar",
+        )
+        url = reverse("admin:catalogi_zaaktype_change", args=[zaaktype.pk])
+        form = self.app.get(url).forms["zaaktype_form"]
+        self.assertEqual(json.loads(form["zaakdetailschema"].value), schema)
+        updated = {**schema, "properties": {"naam": {"type": "string"}}}
+        form["zaakdetailschema"] = json.dumps(updated)
+
+        response = form.submit()
+
+        self.assertEqual(response.status_code, 302)
+        zaaktype.refresh_from_db()
+        self.assertEqual(zaaktype.zaakdetailschema, updated)
 
 
 @disable_admin_mfa()
