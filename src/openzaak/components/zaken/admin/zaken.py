@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2019 - 2022 Dimpact
-import json
-
 from django import forms
 from django.contrib import admin
 from django.contrib.gis.admin import GISModelAdmin
@@ -10,14 +8,13 @@ from django.db.models import CharField, F, Prefetch
 from django.db.models.functions import Concat
 from django.utils.translation import gettext_lazy as _
 
-from jsonsuit.widgets import ReadonlyJSONSuit
-
 from openzaak.forms.widgets import JSONSuitWidget
 from openzaak.utils.admin import (
     AuditTrailAdminMixin,
     EditInlineAdminMixin,
     ListObjectActionsAdminMixin,
     UUIDAdminMixin,
+    ZaakDetailDisplayMixin,
     link_to_related_objects,
 )
 from openzaak.utils.jsonschema_validators import validate_zaakdetail
@@ -713,12 +710,14 @@ class ZaakDetailForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Preserve the original value as a fallback for invalid JSON
         if "detail" in self.fields:
             self.fields["detail"].widget.initial = self.initial.get("detail")
 
     def clean(self):
         cleaned_data = super().clean()
         zaak = cleaned_data.get("zaak")
+
         if zaak is not None and "detail" in cleaned_data:
             if zaak.is_closed:
                 raise forms.ValidationError(
@@ -734,22 +733,36 @@ class ZaakDetailForm(forms.ModelForm):
 
 
 @admin.register(ZaakDetail)
-class ZaakDetailAdmin(admin.ModelAdmin):
-    list_display = ["zaak__identificatie", "zaak___zaaktype__identificatie"]
+class ZaakDetailAdmin(ZaakDetailDisplayMixin, admin.ModelAdmin):
+    list_display = [
+        "zaak",
+        "zaak___zaaktype",
+        "zaak_is_closed",
+    ]
     list_select_related = ["zaak"]
     search_fields = ("zaak__identificatie", "zaak___zaaktype__identificatie")
     raw_id_fields = ["zaak"]
     form = ZaakDetailForm
+    actions = None
 
     def has_change_permission(self, request, obj=None):
-        if obj is not None and obj.zaak.is_closed:
+        if obj is not None and (obj.zaak.is_closed or not obj.zaak.zaaktype.concept):
             return False
         return super().has_change_permission(request, obj)
 
     def has_delete_permission(self, request, obj=None):
-        if obj is not None and obj.zaak.is_closed:
+        if obj is not None and (obj.zaak.is_closed or not obj.zaak.zaaktype.concept):
             return False
         return super().has_delete_permission(request, obj)
+
+    def get_fields(self, request, obj=None):
+        if obj is not None and not self.has_change_permission(request, obj):
+            return ("zaak", "formatted_detail")
+        return ("zaak", "detail")
+
+    @admin.display(boolean=True, description=_("Zaak afgesloten"))
+    def zaak_is_closed(self, obj: ZaakDetail) -> bool:
+        return obj.zaak.is_closed
 
 
 # inline classes for Zaak
@@ -843,7 +856,7 @@ class ZaakNotitieInline(EditInlineAdminMixin, admin.TabularInline):
     fk_name = "gerelateerd_aan"
 
 
-class ZaakDetailInline(admin.TabularInline):
+class ZaakDetailInline(ZaakDetailDisplayMixin, admin.TabularInline):
     model = ZaakDetail
     form = ZaakDetailForm
     verbose_name_plural = _("zaakdetail")
@@ -852,18 +865,9 @@ class ZaakDetailInline(admin.TabularInline):
     can_delete = False
     show_change_link = True
 
-    readonly_fields = ("formatted_detail",)
-    readonly_widget = ReadonlyJSONSuit()
-
     def get_formset(self, request, obj=None, **kwargs):
         kwargs["validate_max"] = True
         return super().get_formset(request, obj, **kwargs)
-
-    @property
-    def media(self):
-        # Django can't discover the widget's CSS and JavaScript automatically
-        # because formatted_detail() renders it outside a form field
-        return super().media + self.readonly_widget.media
 
     @staticmethod
     def _has_saved_detail(obj: Zaak | None) -> bool:
@@ -885,10 +889,6 @@ class ZaakDetailInline(admin.TabularInline):
         if self._has_saved_detail(obj):
             return ("formatted_detail",)
         return ("detail",)
-
-    @admin.display(description=_("Zaakdetail"))
-    def formatted_detail(self, obj: ZaakDetail) -> str:
-        return self.readonly_widget.render("detail", json.dumps(obj.detail))
 
 
 class ZaakForm(forms.ModelForm):

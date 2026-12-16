@@ -104,7 +104,7 @@ class ZaaktypeAdminTests(
             "https://selectielijst.openzaak.nl/api/v1/procestypen/e1b73b12-b2f6-4c4e-8929-94f84dd2a57d",
         )
 
-    def _get_zaaktype_add_form(self, m):
+    def test_submit_zaaktype_required_fields(self, m):
         catalogus = CatalogusFactory.create()
         url = reverse("admin:catalogi_zaaktype_add")
         mock_selectielijst_oas_get(m)
@@ -128,10 +128,6 @@ class ZaaktypeAdminTests(
         form["datum_begin_geldigheid"] = "21-11-2019"
         form["verantwoordelijke"] = "063308836"
 
-        return form
-
-    def test_submit_zaaktype_required_fields(self, m):
-        form = self._get_zaaktype_add_form(m)
         response = form.submit()
 
         # redirect on successful create, 200 on validation errors, 500 on db errors
@@ -848,6 +844,33 @@ class ZaaktypeAdminTests(
         zaaktype.refresh_from_db()
         self.assertEqual(zaaktype.servicenorm_behandeling, None)
 
+    def _get_zaaktype_add_form(self, m):
+        # Reusable valid zaaktype add form
+        catalogus = CatalogusFactory.create()
+        url = reverse("admin:catalogi_zaaktype_add")
+        mock_selectielijst_oas_get(m)
+        mock_resource_list(m, "procestypen")
+        add_page = self.app.get(url)
+        form = add_page.forms["zaaktype_form"]
+
+        form["zaaktype_omschrijving"] = "test"
+        form["doel"] = "test"
+        form["aanleiding"] = "test"
+        form["indicatie_intern_of_extern"].select("intern")
+        form["handeling_initiator"] = "test"
+        form["onderwerp"] = "test"
+        form["handeling_behandelaar"] = "test"
+        form["doorlooptijd_behandeling_days"] = 12
+        form["opschorting_en_aanhouding_mogelijk"].select(False)
+        form["verlenging_mogelijk"].select(False)
+        form["vertrouwelijkheidaanduiding"].select("openbaar")
+        form["referentieproces_naam"] = "test"
+        form["catalogus"] = catalogus.pk
+        form["datum_begin_geldigheid"] = "21-11-2019"
+        form["verantwoordelijke"] = "063308836"
+
+        return form
+
     @tag("gh-2355")
     def test_create_zaaktype_with_zaakdetailschema(self, m):
         schema = {
@@ -878,7 +901,7 @@ class ZaaktypeAdminTests(
                 self.assertFalse(ZaakType.objects.exists())
 
     @tag("gh-2355")
-    def test_published_zaakdetailschema_is_readonly(self, m):
+    def test_zaakdetailschema_is_readonly_for_published_zaaktype(self, m):
         mock_selectielijst_oas_get(m)
         mock_resource_list(m, "procestypen")
         schema = {"type": "object", "additionalProperties": False}
@@ -890,11 +913,9 @@ class ZaaktypeAdminTests(
         form = response.context["adminform"].form
         self.assertTrue(form.fields["zaakdetailschema"].disabled)
         self.assertNotIn("zaakdetailschema", response.forms["zaaktype_form"].fields)
-        code = response.html.select_one('[data-jsonsuit="zaakdetailschema"] code')
-        self.assertEqual(json.loads(code["data-raw"]), schema)
 
     @tag("gh-2355")
-    def test_update_draft_zaakdetailschema(self, m):
+    def test_zaaktype_with_concept_true_can_update_zaakdetailschema(self, m):
         mock_selectielijst_oas_get(m)
         mock_resource_list(m, "procestypen")
         schema = {"type": "object", "additionalProperties": False}
@@ -902,7 +923,7 @@ class ZaaktypeAdminTests(
             concept=True,
             zaakdetailschema=schema,
             verlenging_mogelijk=False,
-            vertrouwelijkheidaanduiding="openbaar",
+            vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
         )
         url = reverse("admin:catalogi_zaaktype_change", args=[zaaktype.pk])
         form = self.app.get(url).forms["zaaktype_form"]

@@ -15,6 +15,11 @@ ZAKEN_API_VERSION = "1.7.0"
 # differently
 ETAG_REPRESENTATION_VERSION = __version__
 
+# These JSON objects have user-defined keys, including within nested mappings
+JSON_CAMEL_CASE = {
+    "JSON_UNDERSCOREIZE": {"ignore_fields": ("zaakdetail", "zaakdetailschema")}
+}
+
 REST_FRAMEWORK = BASE_REST_FRAMEWORK.copy()
 REST_FRAMEWORK["PAGE_SIZE"] = 100
 REST_FRAMEWORK["EXCEPTION_HANDLER"] = (

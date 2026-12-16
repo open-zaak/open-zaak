@@ -9,10 +9,13 @@ from django.utils.translation import gettext_lazy as _
 from django_loose_fk.drf import FKOrURLField, FKOrURLValidator
 from djangorestframework_camel_case.settings import api_settings
 from djangorestframework_camel_case.util import camel_to_underscore
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 from vng_api_common.validators import URLValidator
+
+from openzaak.utils.jsonschema_validators import validate_zaakdetail_schema
 
 
 @extend_schema_field({"type": "boolean", "nullable": True, "default": None})
@@ -269,3 +272,39 @@ class ZoekFieldsSerializer(serializers.ListField):
             else:
                 left.setdefault(name, value)
         return left
+
+
+@extend_schema_field(OpenApiTypes.OBJECT)
+class JSONObjectField(serializers.JSONField):
+    default_error_messages = {
+        "not_an_object": _("De waarde moet een JSON-object zijn.")
+    }
+
+    def to_internal_value(self, data):
+        value = super().to_internal_value(data)
+        if not isinstance(value, dict):
+            self.fail("not_an_object")
+        return value
+
+
+@extend_schema_field(
+    {
+        "type": "object",
+        "required": ["additionalProperties"],
+        "properties": {
+            "additionalProperties": {"type": "boolean", "enum": [False]},
+        },
+        "example": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "naam": {"type": "string"},
+                "geboortedatum": {"type": "string", "format": "date"},
+            },
+            "required": ["naam"],
+        },
+    }
+)
+class ZaakDetailSchemaField(JSONObjectField):
+    # DRF doesn't inherit model validators for explicitly declared serializer fields.
+    default_validators = [validate_zaakdetail_schema]

@@ -456,7 +456,7 @@ class ZaakDetailAdminTests(AdminTestMixin, WebTest):
     def setUpTestData(cls):
         super().setUpTestData()
         cls.zaaktype = ZaakTypeFactory.create(
-            concept=False,
+            concept=True,
             zaakdetailschema={
                 "type": "object",
                 "properties": {"naam": {"type": "string"}},
@@ -475,7 +475,13 @@ class ZaakDetailAdminTests(AdminTestMixin, WebTest):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(ZaakDetail.objects.get(zaak=self.zaak).detail, data)
-        saved_form = self.app.get(self.zaak_url).forms["zaak_form"]
+        response = self.app.get(self.zaak_url)
+        saved_form = response.forms["zaak_form"]
+        self.assertNotIn("detail-0-detail", saved_form.fields)
+        widget = response.html.select_one(
+            '.jsonsuit.readonly[data-jsonsuit="detail"] code'
+        )
+        self.assertEqual(json.loads(widget["data-raw"]), data)
         self.assertEqual(saved_form["detail-INITIAL_FORMS"].value, "1")
         self.assertEqual(saved_form["detail-TOTAL_FORMS"].value, "1")
         self.assertNotIn("detail-1-detail", saved_form.fields)
@@ -603,14 +609,19 @@ class ZaakDetailAdminTests(AdminTestMixin, WebTest):
         self.assertEqual([error.code for error in errors], ["zaak-closed"])
         self.assertFalse(ZaakDetail.objects.filter(zaak=zaak).exists())
 
-    def test_closed_zaakdetail_is_read_only(self):
-        zaak = ZaakFactory.create(zaaktype=self.zaaktype, closed=True)
+    def _assert_zaakdetail_is_read_only(self, zaak):
         detail = ZaakDetail.objects.create(zaak=zaak, detail={"naam": "Ada"})
         change_url = reverse("admin:zaken_zaakdetail_change", args=[detail.pk])
         delete_url = reverse("admin:zaken_zaakdetail_delete", args=[detail.pk])
 
         response = self.app.get(change_url)
-        self.assertContains(response, "Ada")
+        self.assertContains(response, "jsonsuit/js/readonly-jsonsuit.js")
+        self.assertContains(response, "jsonsuit/css/jsonsuit.css")
+        widget = response.html.select_one('.jsonsuit.readonly[data-jsonsuit="detail"]')
+        self.assertIsNotNone(widget)
+        self.assertEqual(
+            json.loads(widget.select_one("code")["data-raw"]), detail.detail
+        )
         self.assertNotIn("detail", response.forms["zaakdetail_form"].fields)
         response = self.client.post(
             change_url, {"zaak": zaak.pk, "detail": '{"naam": "Grace"}'}
@@ -620,3 +631,11 @@ class ZaakDetailAdminTests(AdminTestMixin, WebTest):
         self.assertEqual(response.status_code, 403)
         detail.refresh_from_db()
         self.assertEqual(detail.detail, {"naam": "Ada"})
+
+    def test_cannot_edit_or_delete_zaakdetail_of_closed_zaak(self):
+        zaak = ZaakFactory.create(zaaktype=self.zaaktype, closed=True)
+        self._assert_zaakdetail_is_read_only(zaak)
+
+    def test_cannot_edit_or_delete_zaakdetail_for_published_zaak(self):
+        zaak = ZaakFactory.create(zaaktype=ZaakTypeFactory.create(concept=False))
+        self._assert_zaakdetail_is_read_only(zaak)

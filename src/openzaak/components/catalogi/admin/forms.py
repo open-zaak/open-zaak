@@ -91,7 +91,7 @@ class ZaakTypeForm(forms.ModelForm):
             rel=ManyToManyRel(
                 field=ZaakType._meta.get_field("besluittypen"),
                 to=BesluitType,
-                through=ZaakType._meta.get_field("besluittypen").through,
+                through=BesluitType.zaaktypen.through,
             ),
             admin_site=admin.site,
         ),
@@ -151,7 +151,7 @@ class ZaakTypeForm(forms.ModelForm):
                     rel=ManyToManyRel(
                         field=ZaakType._meta.get_field("besluittypen"),
                         to=BesluitType,
-                        through=ZaakType._meta.get_field("besluittypen").through,
+                        through=BesluitType.zaaktypen.through,
                     ),
                     admin_site=admin.site,
                 )

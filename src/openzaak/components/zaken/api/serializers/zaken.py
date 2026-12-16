@@ -68,8 +68,10 @@ from openzaak.utils.api import (
 from openzaak.utils.auth import get_auth
 from openzaak.utils.exceptions import DetermineProcessEndDateException
 from openzaak.utils.help_text import mark_experimental
+from openzaak.utils.jsonschema_validators import validate_zaakdetail_for_zaaktype
 from openzaak.utils.serializer_fields import (
     FKOrServiceUrlField,
+    JSONObjectField,
     ZoekFieldsSerializer,
     zoek_fields_schema,
 )
@@ -103,6 +105,7 @@ from ...models import (
     Zaak,
     ZaakBesluit,
     ZaakContactMoment,
+    ZaakDetail,
     ZaakEigenschap,
     ZaakIdentificatie,
     ZaakInformatieObject,
@@ -112,6 +115,7 @@ from ...models import (
     ZaakVerzoek,
 )
 from ...models.identification_classes import get_base_identification_class
+from ..exceptions import ZaakClosed
 from ..validators import (
     DateNotInFutureValidator,
     DeelzaakReopenValidator,
@@ -303,6 +307,23 @@ class ProcessobjectSerializer(GegevensGroepSerializer):
         gegevensgroep = "processobject"
 
 
+class ZaakDetailSerializer(serializers.ModelSerializer):
+    zaakdetail = JSONObjectField(
+        source="detail", help_text=get_help_text("zaken.ZaakDetail", "detail")
+    )
+
+    class Meta:
+        model = ZaakDetail
+        fields = ("zaakdetail",)
+
+    def validate(self, attrs):
+        if "detail" in attrs:
+            validate_zaakdetail_for_zaaktype(
+                attrs["detail"], self.context["zaak"].zaaktype
+            )
+        return attrs
+
+
 @extend_schema_serializer(deprecate_fields="relevante_andere_zaken")
 class ZaakSerializer(
     NestedGegevensGroepMixin,
@@ -432,6 +453,13 @@ class ZaakSerializer(
             "bepalend is voor de start van de archiefactietermijn."
         ),
     )
+    zaakdetail = JSONObjectField(
+        required=False,
+        allow_null=True,
+        write_only=True,
+        help_text=get_help_text("zaken.ZaakDetail", "detail")
+        + _(" Het zaakdetail van een afgesloten zaak is alleen-lezen."),
+    )
 
     inclusion_serializers = {
         # 1 level
@@ -494,6 +522,7 @@ class ZaakSerializer(
             "communicatiekanaal",
             "communicatiekanaal_naam",
             "tsaverwijzing",
+            "zaakdetail",
             # TODO: add shape validator once we know the shape
             "producten_of_diensten",
             "vertrouwelijkheidaanduiding",
@@ -650,6 +679,13 @@ class ZaakSerializer(
         zaaktype = attrs.get("zaaktype", default_zaaktype)
         assert zaaktype, "Should not have passed validation - a zaaktype is needed"
 
+        if "zaakdetail" in attrs:
+            # Explicit null deletes the detail, so it is also a write.
+            if self.instance is not None and self.instance.is_closed:
+                raise ZaakClosed()
+            if attrs["zaakdetail"] is not None:
+                validate_zaakdetail_for_zaaktype(attrs["zaakdetail"], zaaktype)
+
         producten_of_diensten = attrs.get("producten_of_diensten")
         if producten_of_diensten:
             if not set(producten_of_diensten).issubset(
@@ -666,6 +702,17 @@ class ZaakSerializer(
                 )
 
         return attrs
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        # Omitting zaakdetail preserves the existing detail, an explicit null deletes it.
+        detail = validated_data.pop("zaakdetail", serializers.empty)
+        zaak = super().update(instance, validated_data)
+        if detail is None:
+            ZaakDetail.objects.filter(zaak=zaak).delete()
+        elif detail is not serializers.empty:
+            ZaakDetail.objects.update_or_create(zaak=zaak, defaults={"detail": detail})
+        return zaak
 
     def create(self, validated_data: dict):
         # set the derived value from ZTC
@@ -706,7 +753,11 @@ class ZaakSerializer(
         # the nested relations, and their reverse relations, would each invalidate
         # the zaak's ETag on their own
         with batched_invalidation(savepoint=False):
+            # ZaakDetail is stored separately and requires a saved Zaak
+            detail = validated_data.pop("zaakdetail", None)
             obj = super().create(validated_data)
+            if detail is not None:
+                ZaakDetail.objects.create(zaak=obj, detail=detail)
 
         # ⚡️ - a just created zaak cannot have a result, so we can avoid this DB query
         # by caching it as absent. Assigning None to a reverse one-to-one descriptor

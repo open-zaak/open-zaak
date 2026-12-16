@@ -2,11 +2,13 @@
 # Copyright (C) 2019 - 2020 Dimpact
 
 import structlog
-from drf_spectacular.utils import extend_schema, extend_schema_view
+from drf_spectacular.utils import extend_schema, extend_schema_view, inline_serializer
 from notifications_api_common.viewsets import NotificationViewSetMixin
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.response import Response
 from vng_api_common.caching import conditional_retrieve
+from vng_api_common.serializers import FoutSerializer
 from vng_api_common.viewsets import CheckQueryParamsMixin
 
 from openzaak.utils.expansion import EXPAND_QUERY_PARAM
@@ -14,6 +16,7 @@ from openzaak.utils.mixins import CacheQuerysetMixin, ExpandMixin
 from openzaak.utils.pagination import ExactPagination
 from openzaak.utils.permissions import AuthRequired
 from openzaak.utils.schema import COMMON_ERROR_RESPONSES, VALIDATION_ERROR_RESPONSES
+from openzaak.utils.serializer_fields import ZaakDetailSchemaField
 
 from ...models import (
     ZaakType,
@@ -26,7 +29,10 @@ from ..scopes import (
     SCOPE_CATALOGI_READ,
     SCOPE_CATALOGI_WRITE,
 )
-from ..serializers import ZaakTypePublishSerializer, ZaakTypeSerializer
+from ..serializers import (
+    ZaakTypePublishSerializer,
+    ZaakTypeSerializer,
+)
 from .mixins import (
     ConceptDestroyMixin,
     ConceptFilterMixin,
@@ -166,6 +172,7 @@ class ZaakTypeViewSet(
     required_scopes = {
         "list": SCOPE_CATALOGI_READ,
         "retrieve": SCOPE_CATALOGI_READ,
+        "zaakdetailschema": SCOPE_CATALOGI_READ,
         "create": SCOPE_CATALOGI_WRITE,
         "update": SCOPE_CATALOGI_WRITE | SCOPE_CATALOGI_FORCED_WRITE,
         "partial_update": SCOPE_CATALOGI_WRITE | SCOPE_CATALOGI_FORCED_WRITE,
@@ -227,6 +234,23 @@ class ZaakTypeViewSet(
             client_id=self.request.jwt_auth.client_id,
             uuid=uuid,
         )
+
+    @extend_schema(
+        summary="Het zaakdetailschema van deze zaaktypeversie opvragen.",
+        description="Geeft het JSON-schema terug, of null als er geen schema is ingesteld.",
+        responses={
+            status.HTTP_200_OK: inline_serializer(
+                name="ZaakDetailSchema",
+                fields={"zaakdetailschema": ZaakDetailSchemaField(allow_null=True)},
+            ),
+            status.HTTP_404_NOT_FOUND: FoutSerializer,
+            **COMMON_ERROR_RESPONSES,
+        },
+    )
+    @action(detail=True, methods=["get"])
+    def zaakdetailschema(self, request, *args, **kwargs):
+        zaaktype = self.get_object()
+        return Response({"zaakdetailschema": zaaktype.zaakdetailschema})
 
     @extend_schema(
         summary="Publiceer het concept ZAAKTYPE.",
