@@ -17,7 +17,6 @@ from rest_framework.serializers import BaseSerializer, Field, Serializer
 from rest_framework_inclusions.core import InclusionLoader
 from rest_framework_inclusions.renderer import (
     InclusionJSONRenderer,
-    get_allowed_paths,
     should_skip_inclusions,
 )
 
@@ -415,11 +414,9 @@ class ExpandLoader(InclusionLoader):
 
 class ExpandJSONRenderer(InclusionJSONRenderer, CamelCaseJSONRenderer):
     """
-    Ensure that the InclusionJSONRenderer produces camelCase and properly loads loose fk
-    objects
+    Ensure that the InclusionJSONRenderer produces camelCase, and adds the
+    inclusions ``ExpandMixin`` loaded in the view under ``_expand``
     """
-
-    loader_class = ExpandLoader
 
     def _render_inclusions(self, data, renderer_context):
         renderer_context = renderer_context or {}
@@ -466,13 +463,10 @@ class ExpandJSONRenderer(InclusionJSONRenderer, CamelCaseJSONRenderer):
         get_inclusions = getattr(view, "get_requested_inclusions", lambda request: ())
 
         if has_expand(request) or get_inclusions(request):
-            inclusions = getattr(view, "_expand_inclusions", None)
-            if inclusions is None:
-                inclusion_loader = self.loader_class(
-                    get_allowed_paths(request, view=view),
-                    inclusion_viewsets=getattr(view, "inclusion_viewsets", None),
-                )
-                inclusions = inclusion_loader.inclusions_dict(serializer)
+            # built and authorized inside the view by ExpandMixin.get_serializer,
+            # where a denial is a 403; anything raised here is a 500
+            assert view is not None
+            inclusions = view._expand_inclusions
 
             if isinstance(serializer_data, list):
                 for record in serializer_data:
