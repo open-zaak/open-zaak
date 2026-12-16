@@ -30,7 +30,7 @@ from openzaak.components.zaken.models.betrokkenen import (
 )
 from openzaak.tests.utils.admin import AdminTestMixin
 
-from ...models import ZaakBesluit
+from ...models import ZaakBesluit, ZaakDetail
 from ..factories import (
     ResultaatFactory,
     RolFactory,
@@ -447,3 +447,195 @@ class ZaakAdminTests(AdminTestMixin, WebTest):
 
                 zaak.refresh_from_db()
                 self.assertIsNone(zaak.tsaverwijzing)
+
+
+@tag("gh-2355")
+@disable_admin_mfa()
+class ZaakDetailAdminTests(AdminTestMixin, WebTest):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.zaaktype = ZaakTypeFactory.create(
+            concept=True,
+            zaakdetailschema={
+                "type": "object",
+                "properties": {"naam": {"type": "string"}},
+                "additionalProperties": False,
+            },
+        )
+        cls.zaak = ZaakFactory.create(zaaktype=cls.zaaktype)
+        cls.zaak_url = reverse("admin:zaken_zaak_change", args=[cls.zaak.pk])
+
+    def test_adding_detail_hides_second_inline(self):
+        form = self.app.get(self.zaak_url).forms["zaak_form"]
+        data = {"naam": "Ada"}
+        form["detail-0-detail"] = json.dumps(data)
+
+        response = form.submit()
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(ZaakDetail.objects.get(zaak=self.zaak).detail, data)
+        response = self.app.get(self.zaak_url)
+        saved_form = response.forms["zaak_form"]
+        self.assertNotIn("detail-0-detail", saved_form.fields)
+        widget = response.html.select_one(
+            '.jsonsuit.readonly[data-jsonsuit="detail"] code'
+        )
+        self.assertEqual(json.loads(widget["data-raw"]), data)
+        self.assertEqual(saved_form["detail-INITIAL_FORMS"].value, "1")
+        self.assertEqual(saved_form["detail-TOTAL_FORMS"].value, "1")
+        self.assertNotIn("detail-1-detail", saved_form.fields)
+
+    def test_reject_multiple_zaakdetails(self):
+        for names in (("Ada", "Grace"), ("Ada", "Grace", "Linus")):
+            with self.subTest(count=len(names)):
+                form = self.app.get(self.zaak_url).forms["zaak_form"]
+                # Submit extra rows directly, bypassing the admin's JavaScript limit
+                form["detail-TOTAL_FORMS"] = str(len(names))
+                form["detail-0-detail"] = json.dumps({"naam": names[0]})
+                fields = form.submit_fields()
+                for index, name in enumerate(names[1:], start=1):
+                    fields.append(
+                        (f"detail-{index}-detail", json.dumps({"naam": name}))
+                    )
+
+                response = self.app.post(self.zaak_url, fields)
+
+                self.assertEqual(response.status_code, 200)
+                formset = response.context["inline_admin_formsets"][0].formset
+                errors = formset.non_form_errors().as_data()
+                self.assertEqual([error.code for error in errors], ["too_many_forms"])
+                self.assertFalse(ZaakDetail.objects.filter(zaak=self.zaak).exists())
+
+    def test_zaakdetail_inline_rejects_additional_properties(self):
+        form = self.app.get(self.zaak_url).forms["zaak_form"]
+        form["detail-0-detail"] = json.dumps({"extra": True})
+
+        response = form.submit()
+
+        self.assertEqual(response.status_code, 200)
+        formset = response.context["inline_admin_formsets"][0].formset
+        self.assertEqual(
+            formset.forms[0].errors["detail"],
+            ["Het zaakdetail voldoet niet aan het zaakdetailschema."],
+        )
+        self.assertFalse(ZaakDetail.objects.filter(zaak=self.zaak).exists())
+
+    def test_cannot_change_zaaktype_with_existing_zaakdetail(self):
+        ZaakDetail.objects.create(zaak=self.zaak, detail={})
+        form = self.app.get(self.zaak_url).forms["zaak_form"]
+        form["_zaaktype"] = ZaakTypeFactory.create().pk
+
+        response = form.submit()
+
+        self.assertEqual(response.status_code, 200)
+        errors = response.context["adminform"].form.non_field_errors()
+        self.assertEqual(
+            errors,
+            ["Het zaaktype van een zaak met een zaakdetail kan niet worden gewijzigd."],
+        )
+        self.zaak.refresh_from_db()
+        self.assertEqual(self.zaak.zaaktype, self.zaaktype)
+
+    def test_add_zaakdetail(self):
+        url = reverse("admin:zaken_zaakdetail_add")
+        form = self.app.get(url).forms["zaakdetail_form"]
+        form["zaak"] = self.zaak.pk
+        form["detail"] = json.dumps({"naam": "Ada"})
+
+        response = form.submit()
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(ZaakDetail.objects.get(zaak=self.zaak).detail, {"naam": "Ada"})
+
+    def test_edit_zaakdetail_with_jsonsuit(self):
+        detail = ZaakDetail.objects.create(zaak=self.zaak, detail={"naam": "Ada"})
+        url = reverse("admin:zaken_zaakdetail_change", args=[detail.pk])
+
+        response = self.app.get(url)
+
+        editor = response.html.select_one('.jsonsuit.editable[data-jsonsuit="detail"]')
+        self.assertEqual(editor.select_one("textarea")["id"], "id_detail")
+        self.assertContains(response, "jsonsuit/js/jsonsuit.js")
+        form = response.forms["zaakdetail_form"]
+        self.assertEqual(json.loads(form["detail"].value), detail.detail)
+        form["detail"] = json.dumps({"naam": "Renée"})
+
+        response = form.submit()
+
+        self.assertEqual(response.status_code, 302)
+        detail.refresh_from_db()
+        self.assertEqual(detail.detail, {"naam": "Renée"})
+
+    def test_malformed_json_restores_saved_detail_in_editor(self):
+        detail = ZaakDetail.objects.create(zaak=self.zaak, detail={"naam": "Ada"})
+        url = reverse("admin:zaken_zaakdetail_change", args=[detail.pk])
+        form = self.app.get(url).forms["zaakdetail_form"]
+        form["detail"] = "{"
+
+        response = form.submit()
+
+        self.assertIn("detail", response.context["adminform"].form.errors)
+        editor = response.forms["zaakdetail_form"]["detail"]
+        self.assertEqual(json.loads(editor.value), detail.detail)
+
+    def test_update_rejects_detail_incompatible_with_zaaktype(self):
+        detail = ZaakDetail.objects.create(zaak=self.zaak, detail={"naam": "Ada"})
+        url = reverse("admin:zaken_zaakdetail_change", args=[detail.pk])
+        form = self.app.get(url).forms["zaakdetail_form"]
+        form["detail"] = json.dumps({"naam": 123})
+
+        response = form.submit()
+
+        detail.refresh_from_db()
+        self.assertEqual(detail.detail, {"naam": "Ada"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("detail", response.context["adminform"].form.errors)
+
+    def test_cannot_add_zaakdetail_to_closed_zaak(self):
+        zaak = ZaakFactory.create(zaaktype=self.zaaktype, closed=True)
+        response = self.app.get(reverse("admin:zaken_zaak_change", args=[zaak.pk]))
+        self.assertNotIn("detail-0-detail", response.forms["zaak_form"].fields)
+
+        form = self.app.get(reverse("admin:zaken_zaakdetail_add")).forms[
+            "zaakdetail_form"
+        ]
+        form["zaak"] = zaak.pk
+        form["detail"] = json.dumps({"naam": "Ada"})
+        response = form.submit()
+
+        self.assertEqual(response.status_code, 200)
+        errors = response.context["adminform"].form.non_field_errors().as_data()
+        self.assertEqual([error.code for error in errors], ["zaak-closed"])
+        self.assertFalse(ZaakDetail.objects.filter(zaak=zaak).exists())
+
+    def _assert_zaakdetail_is_read_only(self, zaak):
+        detail = ZaakDetail.objects.create(zaak=zaak, detail={"naam": "Ada"})
+        change_url = reverse("admin:zaken_zaakdetail_change", args=[detail.pk])
+        delete_url = reverse("admin:zaken_zaakdetail_delete", args=[detail.pk])
+
+        response = self.app.get(change_url)
+        self.assertContains(response, "jsonsuit/js/readonly-jsonsuit.js")
+        self.assertContains(response, "jsonsuit/css/jsonsuit.css")
+        widget = response.html.select_one('.jsonsuit.readonly[data-jsonsuit="detail"]')
+        self.assertIsNotNone(widget)
+        self.assertEqual(
+            json.loads(widget.select_one("code")["data-raw"]), detail.detail
+        )
+        self.assertNotIn("detail", response.forms["zaakdetail_form"].fields)
+        response = self.client.post(
+            change_url, {"zaak": zaak.pk, "detail": '{"naam": "Grace"}'}
+        )
+        self.assertEqual(response.status_code, 403)
+        response = self.client.post(delete_url, {"post": "yes"})
+        self.assertEqual(response.status_code, 403)
+        detail.refresh_from_db()
+        self.assertEqual(detail.detail, {"naam": "Ada"})
+
+    def test_cannot_edit_or_delete_zaakdetail_of_closed_zaak(self):
+        zaak = ZaakFactory.create(zaaktype=self.zaaktype, closed=True)
+        self._assert_zaakdetail_is_read_only(zaak)
+
+    def test_cannot_edit_or_delete_zaakdetail_for_published_zaak(self):
+        zaak = ZaakFactory.create(zaaktype=ZaakTypeFactory.create(concept=False))
+        self._assert_zaakdetail_is_read_only(zaak)

@@ -11046,6 +11046,145 @@ paths:
               schema:
                 $ref: '#/components/schemas/Fout'
           description: Internal server error
+  /zaaktypen/{uuid}/zaakdetailschema:
+    get:
+      operationId: zaaktype_zaakdetailschema
+      description: Geeft het JSON-schema terug, of null als er geen schema is ingesteld.
+      summary: Het zaakdetailschema van deze zaaktypeversie opvragen.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+          description: Unieke resource identifier (UUID4)
+        required: true
+      tags:
+      - zaaktypen
+      security:
+      - JWT-Claims:
+        - catalogi.lezen
+      responses:
+        '200':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ZaakDetailSchema'
+          description: OK
+        '404':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Not found
+        '401':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Unauthorized
+        '403':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Forbidden
+        '406':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Not acceptable
+        '409':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Conflict
+        '410':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Gone
+        '415':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Unsupported media type
+        '429':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Too many requests
+        '500':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Internal server error
 components:
   schemas:
     AardRelatieEnum:
@@ -13892,6 +14031,31 @@ components:
           allOf:
           - $ref: '#/components/schemas/BronZaaktypeRequest'
           description: Het ZAAKTYPE binnen de CATALOGUS waaraan dit ZAAKTYPE is ontleend.
+        zaakdetailschema:
+          type: object
+          required:
+          - additionalProperties
+          properties:
+            additionalProperties:
+              type: boolean
+              enum:
+              - false
+          example:
+            type: object
+            additionalProperties: false
+            properties:
+              naam:
+                type: string
+              geboortedatum:
+                type: string
+                format: date
+            required:
+            - naam
+          nullable: true
+          description: '**EXPERIMENTEEL** JSON-schema voor het zaakdetail van zaken
+            die bij deze versie van het zaaktype horen. Stel additionalProperties
+            in op false. Gebruik JSON Schema Draft202012. Na publicatie kan het schema
+            alleen via een nieuwe zaaktypeversie worden gewijzigd.'
         beginGeldigheid:
           type: string
           format: date
@@ -14672,6 +14836,32 @@ components:
       - geheim
       - zeer_geheim
       type: string
+    ZaakDetailSchema:
+      type: object
+      properties:
+        zaakdetailschema:
+          type: object
+          required:
+          - additionalProperties
+          properties:
+            additionalProperties:
+              type: boolean
+              enum:
+              - false
+          example:
+            type: object
+            additionalProperties: false
+            properties:
+              naam:
+                type: string
+              geboortedatum:
+                type: string
+                format: date
+            required:
+            - naam
+          nullable: true
+      required:
+      - zaakdetailschema
     ZaakObjectType:
       type: object
       properties:
@@ -15009,6 +15199,31 @@ components:
           allOf:
           - $ref: '#/components/schemas/BronZaaktype'
           description: Het ZAAKTYPE binnen de CATALOGUS waaraan dit ZAAKTYPE is ontleend.
+        zaakdetailschema:
+          type: object
+          required:
+          - additionalProperties
+          properties:
+            additionalProperties:
+              type: boolean
+              enum:
+              - false
+          example:
+            type: object
+            additionalProperties: false
+            properties:
+              naam:
+                type: string
+              geboortedatum:
+                type: string
+                format: date
+            required:
+            - naam
+          nullable: true
+          description: '**EXPERIMENTEEL** JSON-schema voor het zaakdetail van zaken
+            die bij deze versie van het zaaktype horen. Stel additionalProperties
+            in op false. Gebruik JSON Schema Draft202012. Na publicatie kan het schema
+            alleen via een nieuwe zaaktypeversie worden gewijzigd.'
         beginGeldigheid:
           type: string
           format: date
@@ -15466,6 +15681,31 @@ components:
           allOf:
           - $ref: '#/components/schemas/BronZaaktypeRequest'
           description: Het ZAAKTYPE binnen de CATALOGUS waaraan dit ZAAKTYPE is ontleend.
+        zaakdetailschema:
+          type: object
+          required:
+          - additionalProperties
+          properties:
+            additionalProperties:
+              type: boolean
+              enum:
+              - false
+          example:
+            type: object
+            additionalProperties: false
+            properties:
+              naam:
+                type: string
+              geboortedatum:
+                type: string
+                format: date
+            required:
+            - naam
+          nullable: true
+          description: '**EXPERIMENTEEL** JSON-schema voor het zaakdetail van zaken
+            die bij deze versie van het zaaktype horen. Stel additionalProperties
+            in op false. Gebruik JSON Schema Draft202012. Na publicatie kan het schema
+            alleen via een nieuwe zaaktypeversie worden gewijzigd.'
         beginGeldigheid:
           type: string
           format: date

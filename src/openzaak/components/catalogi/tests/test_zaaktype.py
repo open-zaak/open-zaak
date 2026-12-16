@@ -4,13 +4,14 @@ import uuid
 from datetime import date
 
 from django.db import connection
-from django.test import TestCase, override_settings, tag
+from django.test import SimpleTestCase, TestCase, override_settings, tag
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse as django_reverse
 from django.utils.translation import gettext_lazy as _
 
 import requests_mock
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from vng_api_common.authorizations.models import Autorisatie
 from vng_api_common.constants import ComponentTypes, VertrouwelijkheidsAanduiding
 from vng_api_common.tests import (
@@ -25,7 +26,12 @@ from openzaak.selectielijst.tests.mixins import SelectieLijstMixin
 from openzaak.utils import build_absolute_url
 
 from ...autorisaties.tests.factories import ApplicatieFactory, AutorisatieFactory
-from ..api.scopes import SCOPE_CATALOGI_READ, SCOPE_CATALOGI_WRITE
+from ..api.scopes import (
+    SCOPE_CATALOGI_FORCED_WRITE,
+    SCOPE_CATALOGI_READ,
+    SCOPE_CATALOGI_WRITE,
+)
+from ..api.serializers import ZaakDetailSchemaField
 from ..api.validators import (
     ConceptUpdateValidator,
     M2MConceptCreateValidator,
@@ -49,6 +55,23 @@ from .factories import (
     ZaakTypenRelatieFactory,
 )
 from .utils import get_operation_url
+
+
+class ZaakDetailSchemaFieldTests(SimpleTestCase):
+    def test_validates_schema_by_default(self):
+        field = ZaakDetailSchemaField()
+        schema = {"type": "object", "additionalProperties": False}
+        self.assertEqual(field.run_validation(schema), schema)
+
+        for invalid in (
+            {},
+            {"additionalProperties": True},
+            {**schema, "type": "unknown"},
+        ):
+            with self.subTest(schema=invalid):
+                with self.assertRaises(ValidationError) as error:
+                    field.run_validation(invalid)
+                self.assertEqual(error.exception.get_codes(), ["invalid"])
 
 
 @override_settings(ALLOWED_HOSTS=["testserver", "openzaak.nl"])
@@ -133,6 +156,7 @@ class ZaakTypeAPITests(TypeCheckMixin, APITestCase):
             "deelzaaktypen": [],
             "deelzaaktypeIdentificaties": [],
             "zaakobjecttypen": [],
+            "zaakdetailschema": None,
             "verantwoordelijke": zaaktype.verantwoordelijke,
             "primairSysteem": "",
             "beginObject": "2018-01-01",
@@ -2090,6 +2114,103 @@ class ZaakTypeAPITests(TypeCheckMixin, APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.json()["_expand"], {})
+
+    @tag("gh-2355")
+    def test_update_zaakdetailschema(self):
+        zaaktype = ZaakTypeFactory.create(catalogus=self.catalogus)
+        url = reverse(zaaktype)
+        schema = {
+            "type": "object",
+            "properties": {"decision_code": {"type": "string"}},
+            "additionalProperties": False,
+            "required": ["decision_code"],
+        }
+
+        response = self.client.patch(url, {"zaakdetailschema": schema})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json()["zaakdetailschema"], schema)
+        zaaktype.refresh_from_db()
+        self.assertEqual(zaaktype.zaakdetailschema, schema)
+
+        schema_url = reverse(
+            "zaaktype-zaakdetailschema", kwargs={"uuid": zaaktype.uuid}
+        )
+        response = self.client.get(schema_url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json()["zaakdetailschema"], schema)
+
+    @tag("gh-2355")
+    def test_explicit_null_clears_zaakdetailschema_on_draft_zaaktype(self):
+        zaaktype = ZaakTypeFactory.create(
+            catalogus=self.catalogus,
+            concept=True,  # draft
+            zaakdetailschema={"additionalProperties": False},
+        )
+
+        response = self.client.patch(reverse(zaaktype), {"zaakdetailschema": None})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        zaaktype.refresh_from_db()
+        self.assertIsNone(zaaktype.zaakdetailschema)
+
+    @tag("gh-2355")
+    def test_invalid_zaakdetailschema_preserves_existing_schema(self):
+        original = {"additionalProperties": False}
+        zaaktype = ZaakTypeFactory.create(
+            catalogus=self.catalogus, zaakdetailschema=original
+        )
+        url = reverse(zaaktype)
+
+        for schema in (
+            {},
+            {"additionalProperties": True},
+            {"type": "unknown", "additionalProperties": False},
+        ):
+            with self.subTest(schema=schema):
+                response = self.client.patch(url, {"zaakdetailschema": schema})
+
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                error = get_validation_errors(response, "zaakdetailschema")
+                self.assertEqual(error["code"], "invalid")
+                zaaktype.refresh_from_db()
+                self.assertEqual(zaaktype.zaakdetailschema, original)
+
+    @tag("gh-2355")
+    def test_get_zaakdetailschema_requires_catalogi_read_scope(self):
+        zaaktype = ZaakTypeFactory.create(catalogus=self.catalogus, concept=False)
+        url = reverse("zaaktype-zaakdetailschema", kwargs={"uuid": zaaktype.uuid})
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json(), {"zaakdetailschema": None})
+
+        # Add SCOPE_CATALOGI_WRITE returns 403 should be SCOPE_CATALOGI_READ
+        self.autorisatie.scopes = [SCOPE_CATALOGI_WRITE]
+        self.autorisatie.save(update_fields=["scopes"])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    @tag("gh-2355")
+    def test_zaakdetailschema_is_immutable_for_published_zaaktype(self):
+        zaaktype = ZaakTypeFactory.create(
+            catalogus=self.catalogus,
+            concept=False,
+            zaakdetailschema={"additionalProperties": False},
+        )
+        self.autorisatie.scopes = [*self.scopes, SCOPE_CATALOGI_FORCED_WRITE]
+        self.autorisatie.save(update_fields=["scopes"])
+
+        response = self.client.patch(reverse(zaaktype), {"zaakdetailschema": None})
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            get_validation_errors(response, "zaakdetailschema")["code"],
+            "published-schema",
+        )
+        zaaktype.refresh_from_db()
+        self.assertEqual(zaaktype.zaakdetailschema, {"additionalProperties": False})
 
 
 class ZaakTypePublishTests(APITestCase):

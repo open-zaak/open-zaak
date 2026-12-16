@@ -26,6 +26,7 @@ from .viewsets import (
     ZaakBesluitViewSet,
     ZaakBijwerkenViewset,
     ZaakContactMomentViewSet,
+    ZaakDetailViewSet,
     ZaakEigenschapViewSet,
     ZaakInformatieObjectViewSet,
     ZaakNotitieViewSet,
@@ -70,7 +71,17 @@ zaakopschorten_view = ZaakOpschortenViewset.as_view({"post": "post"})
 zaakafsluiten_view = ZaakAfsluitenViewSet.as_view({"post": "post"})
 zaakbijwerken_view = ZaakBijwerkenViewset.as_view({"post": "post"})
 zaakverlengen_view = ZaakVerlengenViewset.as_view({"post": "post"})
-
+zaakdetail_view = ZaakDetailViewSet.as_view(
+    {
+        "get": "retrieve",
+        "post": "create",
+        "put": "update",
+        "patch": "partial_update",
+        "delete": "destroy",
+    },
+    detail=True,
+    basename="zaakdetail",
+)
 
 urlpatterns = [
     re_path(
@@ -134,6 +145,11 @@ urlpatterns = [
                     "zaak_verlengen/<uuid:uuid>",
                     zaakverlengen_view,
                     name="zaakverlengen",
+                ),
+                path(
+                    "zaken/<uuid:uuid>/zaakdetail",
+                    zaakdetail_view,
+                    name="zaakdetail-detail",
                 ),
                 path("", include("vng_api_common.notifications.api.urls")),
             ]

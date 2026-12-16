@@ -30,6 +30,7 @@ from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.permissions import SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework.reverse import reverse
 from rest_framework.settings import api_settings
@@ -42,10 +43,12 @@ from vng_api_common.audittrails.viewsets import (
 from vng_api_common.caching import batched_invalidation, conditional_retrieve
 from vng_api_common.client import to_internal_data
 from vng_api_common.constants import CommonResourceAction
+from vng_api_common.exceptions import Conflict
 from vng_api_common.filters_backend import Backend
 from vng_api_common.geo import GeoMixin
 from vng_api_common.notes.api.viewsets import NotitieViewSetMixin
 from vng_api_common.search import SearchMixin
+from vng_api_common.serializers import FoutSerializer
 from vng_api_common.utils import lookup_kwargs_to_filters
 from vng_api_common.viewsets import CheckQueryParamsMixin, NestedViewSetMixin
 
@@ -91,6 +94,7 @@ from ..models import (
     Zaak,
     ZaakBesluit,
     ZaakContactMoment,
+    ZaakDetail,
     ZaakEigenschap,
     ZaakIdentificatie,
     ZaakInformatieObject,
@@ -109,6 +113,7 @@ from .cloudevents import (
     ZAAK_VERLENGD,
     send_zaak_cloudevent,
 )
+from .exceptions import ZaakClosed
 from .filters import (
     KlantContactFilter,
     ResultaatDetailFilter,
@@ -136,6 +141,7 @@ from .permissions import (
 )
 from .scopes import (
     SCOPE_STATUSSEN_TOEVOEGEN,
+    SCOPE_ZAAKDETAIL_LEZEN,
     SCOPE_ZAKEN_ALLES_LEZEN,
     SCOPE_ZAKEN_ALLES_VERWIJDEREN,
     SCOPE_ZAKEN_BIJWERKEN,
@@ -155,6 +161,7 @@ from .serializers import (
     ZaakBesluitSerializer,
     ZaakBijwerkenSerializer,
     ZaakContactMomentSerializer,
+    ZaakDetailSerializer,
     ZaakEigenschapSerializer,
     ZaakInformatieObjectSerializer,
     ZaakNotitieSerializer,
@@ -598,16 +605,27 @@ class ZaakViewSet(
         """
         zaak = self.get_object()
         zaak_data = self.get_serializer(zaak).data
+        auth_context = {
+            "zaaktype": zaak_data["zaaktype"],
+            "vertrouwelijkheidaanduiding": zaak_data["vertrouwelijkheidaanduiding"],
+            "component": self.queryset.model._meta.app_label,
+        }
 
-        if not self.request.jwt_auth.has_auth(
-            scopes=SCOPE_ZAKEN_GEFORCEERD_BIJWERKEN,
-            zaaktype=zaak_data["zaaktype"],
-            vertrouwelijkheidaanduiding=zaak_data["vertrouwelijkheidaanduiding"],
-            component=self.queryset.model._meta.app_label,
+        if zaak.is_closed and not self.request.jwt_auth.has_auth(
+            scopes=SCOPE_ZAKEN_GEFORCEERD_BIJWERKEN, **auth_context
         ):
-            if zaak.is_closed:
-                msg = "Modifying a closed case with current scope is forbidden"
-                raise PermissionDenied(detail=msg)
+            raise PermissionDenied(
+                "Modifying a closed case with current scope is forbidden"
+            )
+
+        # Explicit null deletes the detail and requires the delete scope
+        if serializer.validated_data.get("zaakdetail", serializers.empty) is None:
+            if not self.request.jwt_auth.has_auth(
+                scopes=SCOPE_ZAKEN_ALLES_VERWIJDEREN, **auth_context
+            ):
+                raise PermissionDenied(
+                    _("Insufficient permissions to delete the zaakdetail.")
+                )
 
         if (
             serializer.partial
@@ -2848,4 +2866,133 @@ class ZaakAfsluitenViewSet(ZaakUpdateActionViewSet):
             audit=AUDIT_ZRC,
             basename="resultaat",
             main_object=serializer.data["zaak"]["url"],
+        )
+
+
+@extend_schema_view(
+    retrieve=extend_schema(
+        summary="Een specifiek ZAAKDETAIL opvragen.",
+        description=mark_experimental("Een specifiek ZAAKDETAIL opvragen."),
+    ),
+    create=extend_schema(
+        summary="Maak een ZAAKDETAIL bij een ZAAK aan.",
+        description=mark_experimental(
+            "Een ZAAK kan maximaal één ZAAKDETAIL hebben. Als er al een "
+            "ZAAKDETAIL bestaat, volgt HTTP 409.\n\n"
+            "Het ZAAKDETAIL van een afgesloten ZAAK is alleen-lezen.\n\n"
+            "**Er wordt gevalideerd op**\n\n"
+            "- Het JSON-object in `zaakdetail` voldoet aan het `zaakdetailschema` "
+            "van de gekoppelde, lokaal geregistreerde zaaktypeversie."
+        ),
+        responses={
+            status.HTTP_201_CREATED: ZaakDetailSerializer,
+            status.HTTP_404_NOT_FOUND: FoutSerializer,
+            **VALIDATION_ERROR_RESPONSES,
+            **COMMON_ERROR_RESPONSES,
+        },
+    ),
+    update=extend_schema(
+        summary="Maak een ZAAKDETAIL aan of vervang het in zijn geheel.",
+        description=mark_experimental(
+            "Het ZAAKDETAIL van een afgesloten ZAAK is alleen-lezen.\n\n"
+            "**Er wordt gevalideerd op**\n\n"
+            "- De ZAAK is gekoppeld aan een lokaal geregistreerd ZAAKTYPE.\n"
+            "- Het JSON-object in `zaakdetail` voldoet aan het `zaakdetailschema` "
+            "van de gekoppelde zaaktypeversie."
+        ),
+        responses={
+            status.HTTP_200_OK: ZaakDetailSerializer,
+            status.HTTP_201_CREATED: ZaakDetailSerializer,
+            status.HTTP_404_NOT_FOUND: FoutSerializer,
+            **VALIDATION_ERROR_RESPONSES,
+            **COMMON_ERROR_RESPONSES,
+        },
+    ),
+    partial_update=extend_schema(
+        summary="Werk een ZAAKDETAIL deels bij.",
+        description=mark_experimental(
+            "Het ZAAKDETAIL van een afgesloten ZAAK is alleen-lezen.\n\n"
+            "**Er wordt gevalideerd op**\n\n"
+            "- `zaakdetail` bevat het volledige JSON-object.\n"
+            "- Het JSON-object voldoet aan het `zaakdetailschema` van de "
+            "gekoppelde zaaktypeversie."
+        ),
+    ),
+    destroy=extend_schema(
+        summary="Verwijder het ZAAKDETAIL van een ZAAK.",
+        description=mark_experimental(
+            "Verwijder het ZAAKDETAIL van een ZAAK. De ZAAK zelf blijft behouden.\n\n"
+            "Het ZAAKDETAIL van een afgesloten ZAAK is alleen-lezen."
+        ),
+    ),
+)
+class ZaakDetailViewSet(
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Het zaakdetail van een ZAAK."""
+
+    queryset = ZaakDetail.objects.all()
+    serializer_class = ZaakDetailSerializer
+    permission_classes = (ZaakNestedAuthRequired,)
+    required_scopes = {
+        "retrieve": SCOPE_ZAAKDETAIL_LEZEN,
+        "create": ZaakViewSet.required_scopes["update"],
+        "update": ZaakViewSet.required_scopes["update"],
+        "partial_update": ZaakViewSet.required_scopes["partial_update"],
+        "destroy": ZaakViewSet.required_scopes["destroy"],
+    }
+    lookup_field = "uuid"
+
+    def _get_zaak(self):
+        if not hasattr(self, "_zaak"):
+            self._zaak = get_object_or_404(Zaak, uuid=self.kwargs["uuid"])
+        return self._zaak
+
+    def get_object(self):
+        return get_object_or_404(self.get_queryset(), zaak=self._get_zaak())
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if not getattr(self, "swagger_fake_view", False):
+            context["zaak"] = self._get_zaak()
+        return context
+
+    def check_permissions(self, request):
+        super().check_permissions(request)
+        if request.method not in SAFE_METHODS and self._get_zaak().is_closed:
+            raise ZaakClosed()
+
+    def create(self, request, *args, **kwargs):
+        zaak = self._get_zaak()
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        # The one-to-one constraint also protects concurrent POST requests.
+        detail, created = self.get_queryset().get_or_create(
+            zaak=zaak, defaults=serializer.validated_data
+        )
+        if not created:
+            raise Conflict(_("Deze ZAAK heeft al een ZAAKDETAIL."))
+
+        return Response(
+            self.get_serializer(detail).data,
+            status=status.HTTP_201_CREATED,
+            headers={"Location": request.build_absolute_uri(request.path)},
+        )
+
+    def update(self, request, *args, **kwargs):
+        zaak = self._get_zaak()
+        partial = kwargs.get("partial", False)
+        instance = self.get_object() if partial else getattr(zaak, "detail", None)
+        # A detail is a single opaque JSON object. Even PATCH must supply it,
+        # otherwise an empty write could disclose the existing data.
+        serializer = self.get_serializer(instance, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(zaak=zaak)
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK if instance else status.HTTP_201_CREATED,
         )
