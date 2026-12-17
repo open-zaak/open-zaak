@@ -652,9 +652,14 @@ class VerzendingFilterTests(JWTAuthMixin, APITestCase):
     def test_permissions_expand(self):
         verzending_url = reverse("verzending-list")
         informatieobjecttype = InformatieObjectTypeFactory.create()
-        VerzendingFactory.create(
+        informatieobjecttype_url = f"http://testserver{reverse(informatieobjecttype)}"
+        verzending = VerzendingFactory.create(
             informatieobject__latest_version__informatieobjecttype=informatieobjecttype,
             informatieobject__latest_version__vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
+        )
+        verzending_detail_url = f"http://testserver{reverse(verzending)}"
+        informatieobject_url = (
+            f"http://testserver{reverse(verzending.get_informatieobject())}"
         )
         # disable all autorisaties
         self.applicatie.heeft_alle_autorisaties = False
@@ -665,15 +670,24 @@ class VerzendingFilterTests(JWTAuthMixin, APITestCase):
             applicatie=self.applicatie,
             component=ComponentTypes.drc,
             scopes=[SCOPE_DOCUMENTEN_ALLES_LEZEN],
-            informatieobjecttype=reverse(informatieobjecttype),
+            informatieobjecttype=informatieobjecttype_url,
             max_vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
         )
 
         response = self.client.get(verzending_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [record["url"] for record in response.json()["results"]],
+            [verzending_detail_url],
+        )
 
         response = self.client.get(verzending_url, {"expand": "informatieobject"})
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        [record] = response.json()["results"]
+        self.assertEqual(record["url"], verzending_detail_url)
+        self.assertEqual(
+            record["_expand"]["informatieobject"]["url"], informatieobject_url
+        )
 
         # Read informatieobjecttype is NOT allowed with SCOPE_DOCUMENTEN_ALLES_LEZEN
         response = self.client.get(reverse("informatieobjecttype-list"))
@@ -698,3 +712,11 @@ class VerzendingFilterTests(JWTAuthMixin, APITestCase):
             {"expand": "informatieobject,informatieobject.informatieobjecttype"},
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        [record] = response.json()["results"]
+        self.assertEqual(record["url"], verzending_detail_url)
+        informatieobject = record["_expand"]["informatieobject"]
+        self.assertEqual(informatieobject["url"], informatieobject_url)
+        self.assertEqual(
+            informatieobject["_expand"]["informatieobjecttype"]["url"],
+            informatieobjecttype_url,
+        )
