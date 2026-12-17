@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-06 10:41+0000\n"
+"POT-Creation-Date: 2026-12-17 09:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -91,15 +91,15 @@ msgstr "Inloggen met organisatieaccount"
 msgid "Gebruik het JWT-token nooit direct in een applicatie."
 msgstr ""
 
-#: openzaak/components/autorisaties/admin.py:133
+#: openzaak/components/autorisaties/admin.py:149
 msgid "Ready?"
 msgstr "Klaar?"
 
-#: openzaak/components/autorisaties/admin.py:139
+#: openzaak/components/autorisaties/admin.py:155
 msgid "Hints"
 msgstr "Hints"
 
-#: openzaak/components/autorisaties/admin.py:146
+#: openzaak/components/autorisaties/admin.py:162
 msgid ""
 "An application must either have 'all permissions' checked, or have explicit "
 "authorizations, but not both."
@@ -107,7 +107,7 @@ msgstr ""
 "Een applicatie moet ofwel 'alle permissies' aangevinkt hebben of er moeten "
 "expliciete autorisaties toegekend zijn. Beide opties tegelijk is niet geldig."
 
-#: openzaak/components/autorisaties/admin.py:152
+#: openzaak/components/autorisaties/admin.py:168
 msgid ""
 "An application must either have 'all permissions' checked, or have explicit "
 "authorizations assigned. Nothing is set now."
@@ -127,7 +127,13 @@ msgstr "Enkel geldig"
 msgid "Invalid only"
 msgstr "Enkel ongeldig"
 
-#: openzaak/components/autorisaties/admin_views.py:311
+#: openzaak/components/autorisaties/admin_views.py:286
+#, python-format
+msgid ""
+"De autorisaties voor applicatie ‘%(applicatie)s’ zijn met succes gewijzigd."
+msgstr ""
+
+#: openzaak/components/autorisaties/admin_views.py:320
 msgid "beheer autorisaties"
 msgstr "beheer autorisaties"
 
@@ -153,44 +159,44 @@ msgstr ""
 msgid "Selecteer catalogus"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:137
-#: openzaak/components/catalogi/models/relatieklassen.py:27
+#: openzaak/components/autorisaties/forms.py:142
+#: openzaak/components/catalogi/models/relatieklassen.py:29
 msgid "zaaktype"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:144
+#: openzaak/components/autorisaties/forms.py:149
 msgid "informatieobjecttype"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:151
+#: openzaak/components/autorisaties/forms.py:156
 #: openzaak/components/catalogi/models/besluittype.py:136
 msgid "besluittype"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:167
+#: openzaak/components/autorisaties/forms.py:172
 #: openzaak/components/autorisaties/models.py:36
 msgid "component"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:169
+#: openzaak/components/autorisaties/forms.py:174
 msgid "Component waarin deze autorisatie van toepassing is."
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:174
+#: openzaak/components/autorisaties/forms.py:179
 #: openzaak/components/autorisaties/models.py:47
 msgid "scopes"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:176
+#: openzaak/components/autorisaties/forms.py:181
 msgid "Scopes die van toepassing zijn binnen deze autorisatie"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:182
+#: openzaak/components/autorisaties/forms.py:187
 #, python-brace-format
 msgid "{verbose_name}"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:185
+#: openzaak/components/autorisaties/forms.py:190
 #, python-brace-format
 msgid ""
 "Kies hoe je gerelateerde typen wil aanduiden. De toegekende scopes zijn "
@@ -198,11 +204,11 @@ msgid ""
 "{verbose_name_plural}"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:194
+#: openzaak/components/autorisaties/forms.py:199
 msgid "maximale vertrouwelijkheidaanduiding"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:197
+#: openzaak/components/autorisaties/forms.py:202
 #, python-brace-format
 msgid ""
 "De maximale vertrouwelijkheidaanduiding waartoe consumers toegang hebben. "
@@ -211,71 +217,73 @@ msgid ""
 "voor de consumer."
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:207
+#: openzaak/components/autorisaties/forms.py:212
 #: openzaak/components/catalogi/models/catalogus.py:116
 msgid "catalogi"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:209
+#: openzaak/components/autorisaties/forms.py:214
 msgid "De catalogi waarvoor deze Autorisatie geldt."
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:215
+#: openzaak/components/autorisaties/forms.py:220
 msgid "zaaktypen"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:217
+#: openzaak/components/autorisaties/forms.py:222
 msgid "De zaaktypen waarop deze autorisatie van toepassing is."
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:222
+#: openzaak/components/autorisaties/forms.py:227
 msgid "informatieobjecttypen"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:225
+#: openzaak/components/autorisaties/forms.py:230
 msgid "De informatieobjecttypen waarop deze autorisatie van toepassing is."
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:231
+#: openzaak/components/autorisaties/forms.py:236
 #: openzaak/components/catalogi/models/besluittype.py:137
 msgid "besluittypen"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:233
+#: openzaak/components/autorisaties/forms.py:238
 msgid "De besluittypen waarop deze autorisatie van toepassing is."
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:293
+#: openzaak/components/autorisaties/forms.py:298
 #, python-brace-format
 msgid ""
 "De volgende scopes zijn geen geldige keuzes voor deze component: {scopes}"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:311
+#: openzaak/components/autorisaties/forms.py:316
+#: openzaak/tests/js/test_autorisaties_admin_form.py:506
 #, python-brace-format
 msgid "Je moet een keuze opgeven voor het veld: {field}"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:331
+#: openzaak/components/autorisaties/forms.py:336
 #, python-brace-format
 msgid "Je moet minimaal 1 {verbose_name} kiezen"
 msgstr ""
 
-#: openzaak/components/autorisaties/forms.py:519
+#: openzaak/components/autorisaties/forms.py:528
 #: openzaak/components/autorisaties/tests/admin/test_autorisaties_admin.py:589
 #: openzaak/components/autorisaties/tests/admin/test_autorisaties_admin.py:1536
 #, python-brace-format
 msgid "{field} may not have overlapping scopes."
 msgstr "{field} mag geen overlappende scopes hebben."
 
-#: openzaak/components/autorisaties/forms.py:527
+#: openzaak/components/autorisaties/forms.py:536
 #: openzaak/components/autorisaties/tests/admin/test_autorisaties_admin.py:611
 #: openzaak/components/autorisaties/tests/admin/test_autorisaties_admin.py:1499
+#: openzaak/tests/js/test_autorisaties_admin_form.py:464
 #, python-brace-format
 msgid "Scopes in {component} may not be duplicated."
 msgstr "De scopes in {component} mogen niet dubbel voorkomen."
 
-#: openzaak/components/autorisaties/forms.py:546
+#: openzaak/components/autorisaties/forms.py:555
 #: openzaak/components/autorisaties/tests/admin/test_autorisaties_admin.py:1415
 #: openzaak/components/autorisaties/tests/admin/test_autorisaties_admin.py:1460
 #, python-brace-format
@@ -321,19 +329,22 @@ msgid "catalogus autorisaties"
 msgstr "catalogus autorisaties"
 
 #: openzaak/components/autorisaties/templates/admin/autorisaties/applicatie_autorisaties.html:11
-#: openzaak/templates/admin/base.html:82
-#: openzaak/templates/admin/catalogi/import_catalogus.html:15
-#: openzaak/templates/admin/catalogi/import_zaaktype.html:15
-#: openzaak/templates/admin/catalogi/publish_zaaktype.html:15
 #: openzaak/config/templates/admin/config_detail.html:10
 #: openzaak/config/templates/admin/config_external.html:10
 #: openzaak/config/templates/admin/config_internal.html:10
 #: openzaak/config/templates/admin/config_nlx.html:10
+#: openzaak/templates/admin/base.html:82
+#: openzaak/templates/admin/catalogi/import_catalogus.html:15
+#: openzaak/templates/admin/catalogi/import_zaaktype.html:15
+#: openzaak/templates/admin/catalogi/publish_zaaktype.html:15
 msgid "Home"
 msgstr ""
 
 #: openzaak/components/autorisaties/templates/admin/autorisaties/applicatie_autorisaties.html:40
 #: openzaak/config/templates/admin/config_external.html:35
+#: openzaak/tests/js/test_autorisaties_admin_form.py:737
+#: openzaak/tests/js/test_autorisaties_admin_form.py:824
+#: openzaak/tests/js/test_autorisaties_admin_form.py:888
 msgid "Please correct the error(s) below."
 msgstr "Corrigeer de fouten hieronder. "
 
@@ -350,44 +361,44 @@ msgstr ""
 
 #: openzaak/components/autorisaties/tests/admin/test_autorisaties_admin.py:638
 #: openzaak/components/autorisaties/tests/admin/test_autorisaties_admin.py:642
-#: openzaak/components/documenten/tests/admin/test_eio.py:229
-#: openzaak/components/documenten/tests/admin/test_eio.py:232
-#: openzaak/components/documenten/tests/admin/test_eio.py:234
-#: openzaak/components/documenten/tests/admin/test_eio.py:235
-#: openzaak/components/documenten/tests/admin/test_eio.py:236
-#: openzaak/components/documenten/tests/admin/test_eio.py:238
-#: openzaak/components/documenten/tests/admin/test_eio.py:240
+#: openzaak/components/documenten/tests/admin/test_eio.py:268
+#: openzaak/components/documenten/tests/admin/test_eio.py:271
+#: openzaak/components/documenten/tests/admin/test_eio.py:273
+#: openzaak/components/documenten/tests/admin/test_eio.py:274
+#: openzaak/components/documenten/tests/admin/test_eio.py:275
+#: openzaak/components/documenten/tests/admin/test_eio.py:277
+#: openzaak/components/documenten/tests/admin/test_eio.py:279
 msgid "This field is required."
 msgstr "Dit veld is verplicht."
 
 #: openzaak/components/besluiten/admin.py:33
-#: openzaak/components/zaken/admin/zaken.py:273
+#: openzaak/components/zaken/admin/zaken.py:275
 msgid ""
 "Je moet een informatieobject opgeven: selecteer een informatieobject of vul "
 "een externe URL in."
 msgstr ""
 
 #: openzaak/components/besluiten/admin.py:40
-#: openzaak/components/documenten/admin.py:54
-#: openzaak/components/documenten/admin.py:115
-#: openzaak/components/documenten/admin.py:171
-#: openzaak/components/documenten/admin.py:568
-#: openzaak/components/zaken/admin/zaken.py:280
+#: openzaak/components/documenten/admin.py:55
+#: openzaak/components/documenten/admin.py:116
+#: openzaak/components/documenten/admin.py:172
+#: openzaak/components/documenten/admin.py:569
+#: openzaak/components/zaken/admin/zaken.py:282
 msgid "Het informatieobject heeft geen versie"
 msgstr ""
 
 #: openzaak/components/besluiten/api/serializers.py:129
 #: openzaak/components/besluiten/api/serializers.py:158
-#: openzaak/components/besluiten/api/serializers.py:222
+#: openzaak/components/besluiten/api/serializers.py:223
 msgid "Could not create remote relation"
 msgstr "Kon externe relatie niet aanmaken"
 
 #: openzaak/components/besluiten/api/serializers.py:149
 #: openzaak/components/besluiten/api/viewsets.py:208
-#: openzaak/components/besluiten/api/viewsets.py:343
-#: openzaak/components/zaken/api/viewsets.py:1032
-#: openzaak/components/zaken/api/viewsets.py:1767
-#: openzaak/components/zaken/api/viewsets.py:1865
+#: openzaak/components/besluiten/api/viewsets.py:344
+#: openzaak/components/zaken/api/viewsets.py:1254
+#: openzaak/components/zaken/api/viewsets.py:2051
+#: openzaak/components/zaken/api/viewsets.py:2155
 msgid "Could not delete remote relation"
 msgstr "Kon externe relatie niet verwijderen"
 
@@ -437,12 +448,12 @@ msgid ""
 msgstr ""
 
 #: openzaak/components/besluiten/models.py:316
-#: openzaak/components/zaken/models/zaken.py:1665
+#: openzaak/components/zaken/models/zaken.py:1670
 msgid "informatieobject relative url"
 msgstr "relatieve informatieobject-url"
 
 #: openzaak/components/besluiten/models.py:327
-#: openzaak/components/zaken/models/zaken.py:1677
+#: openzaak/components/zaken/models/zaken.py:1682
 msgid "URL to the informatieobject in an external API"
 msgstr "URL naar het informatieobject in de externe API"
 
@@ -477,20 +488,21 @@ msgid "Zaaktype object is already published."
 msgstr "Zaaktype object is al gepubliceerd."
 
 #: openzaak/components/catalogi/admin/admin_views.py:276
-#: openzaak/components/catalogi/admin/mixins.py:84
+#: openzaak/components/catalogi/admin/mixins.py:96
+#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:899
 #: openzaak/components/catalogi/tests/admin/test_besluittype_admin.py:290
 #: openzaak/components/catalogi/tests/admin/test_informatieobjecttype_admin.py:250
 msgid "The resource has been published successfully!"
 msgstr "Het publiceren is gelukt!"
 
 #: openzaak/components/catalogi/admin/admin_views.py:307
-#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:321
+#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:323
 #, python-brace-format
 msgid "Auto-published related besluittypen: {besluittypen}"
 msgstr ""
 
 #: openzaak/components/catalogi/admin/admin_views.py:316
-#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:461
+#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:463
 #, python-brace-format
 msgid "Auto-published related informatieobjecttypen: {iots}"
 msgstr ""
@@ -505,14 +517,14 @@ msgstr ""
 #: openzaak/components/catalogi/admin/roltype.py:32
 #: openzaak/components/catalogi/admin/statustype.py:46
 #: openzaak/components/catalogi/admin/zaakobjecttype.py:30
-#: openzaak/components/catalogi/admin/zaaktypen.py:73
-#: openzaak/components/catalogi/admin/zaaktypen.py:181
-#: openzaak/components/documenten/admin.py:204
+#: openzaak/components/catalogi/admin/zaaktypen.py:74
+#: openzaak/components/catalogi/admin/zaaktypen.py:182
+#: openzaak/components/documenten/admin.py:205
 msgid "Algemeen"
 msgstr ""
 
 #: openzaak/components/catalogi/admin/besluittype.py:62
-#: openzaak/components/catalogi/admin/zaaktypen.py:236
+#: openzaak/components/catalogi/admin/zaaktypen.py:238
 msgid "Publicatie"
 msgstr ""
 
@@ -520,12 +532,12 @@ msgstr ""
 #: openzaak/components/catalogi/admin/eigenschap.py:45
 #: openzaak/components/catalogi/admin/informatieobjecttype.py:65
 #: openzaak/components/catalogi/admin/informatieobjecttype.py:154
-#: openzaak/components/catalogi/admin/resultaattype.py:94
+#: openzaak/components/catalogi/admin/resultaattype.py:95
 #: openzaak/components/catalogi/admin/roltype.py:42
-#: openzaak/components/catalogi/admin/statustype.py:61
+#: openzaak/components/catalogi/admin/statustype.py:62
 #: openzaak/components/catalogi/admin/zaakobjecttype.py:41
-#: openzaak/components/catalogi/admin/zaaktypen.py:77
-#: openzaak/components/catalogi/admin/zaaktypen.py:258
+#: openzaak/components/catalogi/admin/zaaktypen.py:78
+#: openzaak/components/catalogi/admin/zaaktypen.py:260
 msgid "Relaties"
 msgstr ""
 
@@ -542,22 +554,22 @@ msgid "geldigheid"
 msgstr ""
 
 #: openzaak/components/catalogi/admin/filters.py:15
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:457
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:465
 msgid "Now"
 msgstr "Nu"
 
 #: openzaak/components/catalogi/admin/filters.py:16
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:465
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:473
 msgid "Past"
 msgstr "Verleden"
 
 #: openzaak/components/catalogi/admin/filters.py:17
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:473
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:481
 msgid "Future"
 msgstr "Toekomst"
 
 #: openzaak/components/catalogi/admin/forms.py:49
-#: openzaak/components/catalogi/admin/resultaattype.py:157
+#: openzaak/components/catalogi/admin/resultaattype.py:158
 #: openzaak/components/catalogi/tests/admin/test_resultaattype_admin.py:416
 msgid ""
 "Please select a Procestype for the related ZaakType to get proper filtering "
@@ -593,13 +605,13 @@ msgid "Besluittypen"
 msgstr ""
 
 #: openzaak/components/catalogi/admin/forms.py:200
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:555
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:563
 #, python-brace-format
 msgid "Could not build a client for {url}"
 msgstr "Kon geen client instantie bouwen voor {url}"
 
 #: openzaak/components/catalogi/admin/forms.py:209
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:521
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:529
 msgid ""
 "You cannot change the procestype because there are resultaatypen attached to "
 "this zaaktype with a selectielijstklasse belonging to the current procestype."
@@ -668,12 +680,12 @@ msgstr ""
 
 #: openzaak/components/catalogi/admin/forms.py:477
 #: openzaak/components/catalogi/admin/forms.py:487
-#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:895
-#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:913
-#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1185
-#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1197
-#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1209
-#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1221
+#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:897
+#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:915
+#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1187
+#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1199
+#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1211
+#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1223
 msgid "Create new"
 msgstr "Nieuw object aanmaken"
 
@@ -697,77 +709,78 @@ msgid "# zaaktypen"
 msgstr ""
 
 #: openzaak/components/catalogi/admin/mixins.py:45
-#: openzaak/components/catalogi/admin/zaaktypen.py:262
+#: openzaak/components/catalogi/admin/zaaktypen.py:264
 msgid "Geldigheid"
 msgstr ""
 
 #: openzaak/components/catalogi/admin/mixins.py:54
-#: openzaak/components/catalogi/api/filters.py:48
+#: openzaak/components/catalogi/api/filters.py:68
 msgid "Concept"
 msgstr ""
 
-#: openzaak/components/catalogi/admin/mixins.py:91
+#: openzaak/components/catalogi/admin/mixins.py:105
 #, python-format
 msgid "Publish selected %(verbose_name_plural)s"
 msgstr "Publiceer de geselecteerde %(verbose_name_plural)s"
 
-#: openzaak/components/catalogi/admin/mixins.py:99
+#: openzaak/components/catalogi/admin/mixins.py:114
 #: openzaak/components/catalogi/tests/admin/test_besluittype_admin.py:266
 #: openzaak/components/catalogi/tests/admin/test_informatieobjecttype_admin.py:224
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:921
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:929
 #, python-format
 msgid "%d object is already published"
 msgid_plural "%d objects are already published"
 msgstr[0] "%d object is al gepubliceerd"
 msgstr[1] "%d objecten zijn al gepubliceerd"
 
-#: openzaak/components/catalogi/admin/mixins.py:111
-#: openzaak/components/catalogi/admin/mixins.py:122
-#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:597
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:973
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1131
+#: openzaak/components/catalogi/admin/mixins.py:126
+#: openzaak/components/catalogi/admin/mixins.py:137
+#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:599
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:981
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1139
 #, python-format
 msgid "%(obj)s can't be published: %(error)s"
 msgstr "%(obj)s kan niet gepubliceerd worden: %(error)s"
 
-#: openzaak/components/catalogi/admin/mixins.py:131
-#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:617
+#: openzaak/components/catalogi/admin/mixins.py:146
+#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:619
+#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:874
 #: openzaak/components/catalogi/tests/admin/test_besluittype_admin.py:236
 #: openzaak/components/catalogi/tests/admin/test_informatieobjecttype_admin.py:192
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:891
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:899
 #, python-format
 msgid "%d object has been published successfully"
 msgid_plural "%d objects have been published successfully"
 msgstr[0] "%d object is met succes gepubliceerd"
 msgstr[1] "%d objecten zijn met succes gepubliceerd"
 
-#: openzaak/components/catalogi/admin/mixins.py:226
+#: openzaak/components/catalogi/admin/mixins.py:236
 #, python-brace-format
 msgid "The new version of {name} \"{obj}\" was successfully created"
 msgstr "De nieuwe versie van {name} \"{obj}\" is met succes aangemaakt"
 
-#: openzaak/components/catalogi/admin/mixins.py:279
+#: openzaak/components/catalogi/admin/mixins.py:289
 msgid "{} {} was successfully exported"
 msgstr "{} {} is met succes geëxporteerd"
 
-#: openzaak/components/catalogi/admin/mixins.py:370
+#: openzaak/components/catalogi/admin/mixins.py:380
 msgid "Catalogus successfully imported"
 msgstr "Catalogus is met succes geïmporteerd"
 
-#: openzaak/components/catalogi/admin/resultaattype.py:68
-#: openzaak/components/catalogi/admin/zaaktypen.py:223
+#: openzaak/components/catalogi/admin/resultaattype.py:69
+#: openzaak/components/catalogi/admin/zaaktypen.py:225
 msgid "Gemeentelijke selectielijst"
 msgstr ""
 
-#: openzaak/components/catalogi/admin/resultaattype.py:78
+#: openzaak/components/catalogi/admin/resultaattype.py:79
 msgid "Archief"
 msgstr ""
 
-#: openzaak/components/catalogi/admin/resultaattype.py:82
+#: openzaak/components/catalogi/admin/resultaattype.py:83
 msgid "Bepaling brondatum archiefprocedure"
 msgstr ""
 
-#: openzaak/components/catalogi/admin/resultaattype.py:152
+#: openzaak/components/catalogi/admin/resultaattype.py:153
 msgid ""
 "Please save this Resultaattype first to get proper filtering of "
 "selectielijstklasses"
@@ -780,8 +793,8 @@ msgstr ""
 #: openzaak/components/catalogi/admin/utils.py:268
 #: openzaak/components/catalogi/management/commands/import.py:96
 #: openzaak/components/catalogi/tests/admin/test_import_export_catalogus.py:375
-#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1982
-#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:2033
+#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1984
+#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:2035
 msgid ""
 "A validation error occurred while deserializing a {}\n"
 "{}"
@@ -790,13 +803,13 @@ msgstr ""
 "{}"
 
 #: openzaak/components/catalogi/admin/utils.py:242
-#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1621
+#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1623
 msgid "Identification {} is too long with prefix. Max 50 characters."
 msgstr ""
 
 #: openzaak/components/catalogi/admin/utils.py:276
-#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1668
-#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1760
+#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1670
+#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:1762
 #, python-brace-format
 msgid ""
 "No files found. Expected: {files_not_found} but received:<br> "
@@ -852,27 +865,27 @@ msgstr[1] "{seconds} seconden"
 msgid "{first} and {last}"
 msgstr "{first} en {last}"
 
-#: openzaak/components/catalogi/admin/zaaktypen.py:200
+#: openzaak/components/catalogi/admin/zaaktypen.py:201
 msgid "Behandeling"
 msgstr ""
 
-#: openzaak/components/catalogi/admin/zaaktypen.py:213
+#: openzaak/components/catalogi/admin/zaaktypen.py:215
 msgid "Opschorten/verlengen"
 msgstr ""
 
-#: openzaak/components/catalogi/admin/zaaktypen.py:233
+#: openzaak/components/catalogi/admin/zaaktypen.py:235
 msgid "Referentieproces"
 msgstr ""
 
-#: openzaak/components/catalogi/admin/zaaktypen.py:238
+#: openzaak/components/catalogi/admin/zaaktypen.py:240
 msgid "Broncatalogus"
 msgstr ""
 
-#: openzaak/components/catalogi/admin/zaaktypen.py:248
+#: openzaak/components/catalogi/admin/zaaktypen.py:250
 msgid "Bronzaaktype"
 msgstr "Bronzaaktype"
 
-#: openzaak/components/catalogi/admin/zaaktypen.py:404
+#: openzaak/components/catalogi/admin/zaaktypen.py:406
 msgid ""
 "Something went wrong while fetching procestypen, this could be due to an "
 "incorrect Selectielijst configuration."
@@ -880,8 +893,8 @@ msgstr ""
 "Er ging iets fout bij het ophalen van de mogelijke procestypen. Het is "
 "mogelijk dat er een fout zit in de selectielijstconfiguratie."
 
-#: openzaak/components/catalogi/admin/zaaktypen.py:411
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:403
+#: openzaak/components/catalogi/admin/zaaktypen.py:413
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:411
 msgid "Selectielijst configuration must be fixed first"
 msgstr "Los eerst de selectielijstconfiguratieproblemen op"
 
@@ -904,7 +917,7 @@ msgstr ""
 "Geef een geldig jaartal om op te filteren, mogelijk waarden zijn: "
 "{valid_years}."
 
-#: openzaak/components/catalogi/api/filters.py:33
+#: openzaak/components/catalogi/api/filters.py:48
 msgid ""
 "filter objects depending on their concept status:\n"
 "* `alles`: Toon objecten waarvan het attribuut `concept` true of false is.\n"
@@ -918,7 +931,17 @@ msgstr ""
 "* `definitief`: Toon objecten waarvan het attribuut `concept` false is "
 "(standaard).\n"
 
-#: openzaak/components/catalogi/api/filters.py:38
+#: openzaak/components/catalogi/api/filters.py:53
+msgid ""
+"filter de resultaten op basis van de waarde van het boolean attribuut "
+"concept van het gerelateerde zaaktype:\n"
+"* `alles`: Toon objecten waarvan het attribuut `concept` true of false is.\n"
+"* `concept`: Toon objecten waarvan het attribuut `concept` true is.\n"
+"* `definitief`: Toon objecten waarvan het attribuut `concept` false is "
+"(standaard).\n"
+msgstr ""
+
+#: openzaak/components/catalogi/api/filters.py:58
 #, python-brace-format
 msgid ""
 "Object versions are based on `{version_field}` field, which means that "
@@ -933,73 +956,87 @@ msgstr ""
 "`definitief` hebben) als de geldigheidsperioden van deze objecten niet "
 "overlappen.\n"
 
-#: openzaak/components/catalogi/api/filters.py:46
+#: openzaak/components/catalogi/api/filters.py:66
 msgid "Alles"
 msgstr ""
 
-#: openzaak/components/catalogi/api/filters.py:47
-#: openzaak/components/documenten/constants.py:15
+#: openzaak/components/catalogi/api/filters.py:67
+#: openzaak/components/documenten/constants.py:19
 msgid "Definitief"
 msgstr ""
 
-#: openzaak/components/catalogi/api/filters.py:220
-#: openzaak/components/catalogi/api/filters.py:277
+#: openzaak/components/catalogi/api/filters.py:281
+#: openzaak/components/catalogi/api/filters.py:343
 msgid " Filter op (een deel van de) omschrijving (hoofdletterongevoelig)."
 msgstr ""
 
-#: openzaak/components/catalogi/api/filters.py:229
+#: openzaak/components/catalogi/api/filters.py:290
 msgid " Filter op (een deel van de) identificatie (hoofdletterongevoelig)."
 msgstr ""
 
-#: openzaak/components/catalogi/api/filters.py:291
+#: openzaak/components/catalogi/api/filters.py:362
 #: openzaak/components/catalogi/models/besluittype.py:129
 msgid "ZAAKTYPE met ZAAKen die relevant kunnen zijn voor dit BESLUITTYPE"
 msgstr ""
 
-#: openzaak/components/catalogi/api/filters.py:299
+#: openzaak/components/catalogi/api/filters.py:370
 msgid ""
 "Het INFORMATIEOBJECTTYPE van informatieobjecten waarin besluiten van dit "
 "BESLUITTYPE worden vastgelegd."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/besluittype.py:44
+#: openzaak/components/catalogi/api/serializers/besluittype.py:43
 msgid ""
 "Het RESULTAATTYPE van resultaten die gepaard gaan met besluiten van het "
 "BESLUITTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/besluittype.py:53
-#: openzaak/components/catalogi/models/resultaattype.py:74
+#: openzaak/components/catalogi/api/serializers/besluittype.py:52
+#: openzaak/components/catalogi/models/resultaattype.py:81
 msgid "Omschrijving van de aard van resultaten van het RESULTAATTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/besluittype.py:62
-#: openzaak/components/catalogi/api/serializers/resultaattype.py:94
+#: openzaak/components/catalogi/api/serializers/besluittype.py:61
+#: openzaak/components/catalogi/api/serializers/catalogus.py:58
+#: openzaak/components/catalogi/api/serializers/resultaattype.py:97
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:204
 #: openzaak/components/catalogi/models/informatieobjecttype.py:37
 msgid ""
 "Omschrijving van de aard van informatieobjecten van dit INFORMATIEOBJECTTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/besluittype.py:67
+#: openzaak/components/catalogi/api/serializers/besluittype.py:66
 #: openzaak/components/catalogi/api/serializers/eigenschap.py:67
 #: openzaak/components/catalogi/api/serializers/informatieobjecttype.py:61
-#: openzaak/components/catalogi/api/serializers/resultaattype.py:100
+#: openzaak/components/catalogi/api/serializers/resultaattype.py:103
 #: openzaak/components/catalogi/api/serializers/roltype.py:37
-#: openzaak/components/catalogi/api/serializers/statustype.py:83
-#: openzaak/components/catalogi/api/serializers/zaakobjecttype.py:37
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:177
+#: openzaak/components/catalogi/api/serializers/statustype.py:87
+#: openzaak/components/catalogi/api/serializers/zaakobjecttype.py:46
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:281
 msgid "De datum waarop de eerst versie van het object ontstaan is."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/besluittype.py:71
+#: openzaak/components/catalogi/api/serializers/besluittype.py:70
 #: openzaak/components/catalogi/api/serializers/eigenschap.py:72
 #: openzaak/components/catalogi/api/serializers/informatieobjecttype.py:65
-#: openzaak/components/catalogi/api/serializers/resultaattype.py:105
+#: openzaak/components/catalogi/api/serializers/resultaattype.py:108
 #: openzaak/components/catalogi/api/serializers/roltype.py:42
-#: openzaak/components/catalogi/api/serializers/statustype.py:88
-#: openzaak/components/catalogi/api/serializers/zaakobjecttype.py:42
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:181
+#: openzaak/components/catalogi/api/serializers/statustype.py:92
+#: openzaak/components/catalogi/api/serializers/zaakobjecttype.py:51
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:285
 msgid "De datum van de aller laatste versie van het object."
+msgstr ""
+
+#: openzaak/components/catalogi/api/serializers/besluittype.py:78
+msgid ""
+"De identificaties van ZAAKTYPEs met ZAAKen die relevant kunnen zijn voor dit "
+"BESLUITTYPE."
+msgstr ""
+
+#: openzaak/components/catalogi/api/serializers/besluittype.py:88
+msgid ""
+"De omschrijvingen van INFORMATIEOBJECTTYPEs van informatieobjecten waarin "
+"besluiten van dit BESLUITTYPE worden vastgelegd."
 msgstr ""
 
 #: openzaak/components/catalogi/api/serializers/catalogus.py:19
@@ -1011,7 +1048,15 @@ msgid ""
 "URL-referenties naar BESLUITTYPEn die in deze CATALOGUS worden ontsloten."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/catalogus.py:41
+#: openzaak/components/catalogi/api/serializers/catalogus.py:39
+#: openzaak/components/catalogi/api/serializers/informatieobjecttype.py:77
+#: openzaak/components/catalogi/api/serializers/resultaattype.py:89
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:266
+#: openzaak/components/catalogi/models/besluittype.py:41
+msgid "Omschrijving van de aard van BESLUITen van het BESLUITTYPE."
+msgstr ""
+
+#: openzaak/components/catalogi/api/serializers/catalogus.py:49
 msgid ""
 "URL-referenties naar INFORMATIEOBJECTTYPEn die in deze CATALOGUS worden "
 "ontsloten."
@@ -1019,11 +1064,11 @@ msgstr ""
 
 #: openzaak/components/catalogi/api/serializers/eigenschap.py:61
 #: openzaak/components/catalogi/api/serializers/relatieklassen.py:38
-#: openzaak/components/catalogi/api/serializers/resultaattype.py:78
+#: openzaak/components/catalogi/api/serializers/resultaattype.py:81
 #: openzaak/components/catalogi/api/serializers/roltype.py:31
-#: openzaak/components/catalogi/api/serializers/statustype.py:48
-#: openzaak/components/catalogi/api/serializers/zaakobjecttype.py:24
-#: openzaak/components/catalogi/models/zaaktype.py:58
+#: openzaak/components/catalogi/api/serializers/statustype.py:52
+#: openzaak/components/catalogi/api/serializers/zaakobjecttype.py:33
+#: openzaak/components/catalogi/models/zaaktype.py:59
 msgid ""
 "Unieke identificatie van het ZAAKTYPE binnen de CATALOGUS waarin het "
 "ZAAKTYPE voorkomt."
@@ -1033,213 +1078,233 @@ msgstr ""
 msgid "Algemeen gehanteerde omschrijving van het informatieobjecttype."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/informatieobjecttype.py:80
+#: openzaak/components/catalogi/api/serializers/informatieobjecttype.py:92
 msgid "URL-referenties naar de BESLUITTYPEN"
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/informatieobjecttype.py:86
+#: openzaak/components/catalogi/api/serializers/informatieobjecttype.py:98
 msgid "URL-referenties naar de ZAAKTYPEN"
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/relatieklassen.py:90
+#: openzaak/components/catalogi/api/serializers/relatieklassen.py:96
 msgid "Objects related to non-concept objects can't be updated"
 msgstr ""
 "Objecten gerelateerd aan gepubliceerde objecten mogen niet bijgewerkt worden"
 
-#: openzaak/components/catalogi/api/serializers/relatieklassen.py:98
+#: openzaak/components/catalogi/api/serializers/relatieklassen.py:104
 msgid "Creating relations between non-concept objects is forbidden"
 msgstr "Relaties leggen tussen gepubliceerde objecten mag niet"
 
-#: openzaak/components/catalogi/api/serializers/resultaattype.py:58
+#: openzaak/components/catalogi/api/serializers/resultaattype.py:61
 msgid "Brondatum archiefprocedure"
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/resultaattype.py:86
-#: openzaak/components/catalogi/models/besluittype.py:41
-msgid "Omschrijving van de aard van BESLUITen van het BESLUITTYPE."
-msgstr ""
-
-#: openzaak/components/catalogi/api/serializers/resultaattype.py:148
+#: openzaak/components/catalogi/api/serializers/resultaattype.py:158
 msgid ""
 "Waarde van de omschrijving-generiek referentie (attribuut `omschrijving`)"
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/resultaattype.py:151
+#: openzaak/components/catalogi/api/serializers/resultaattype.py:161
 msgid "is van"
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/statustype.py:31
+#: openzaak/components/catalogi/api/serializers/resultaattype.py:174
+msgid ""
+"Aanduiding of het, vanuit archiveringsoptiek, een resultaattype betreft dat "
+"specifiek is voor een bepaalde procesobjectaard. **LET OP**: Dit attribuut "
+"zal verwijderd worden in versie 2.0."
+msgstr ""
+
+#: openzaak/components/catalogi/api/serializers/statustype.py:35
 msgid ""
 "Geeft aan dat dit STATUSTYPE een eindstatus betreft. Dit gegeven is afgeleid "
 "uit alle STATUSTYPEn van dit ZAAKTYPE met het hoogste volgnummer."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/statustype.py:57
+#: openzaak/components/catalogi/api/serializers/statustype.py:61
 msgid ""
 "de EIGENSCHAPpen die verplicht een waarde moeten hebben gekregen, voordat "
 "een STATUS van dit STATUSTYPE kan worden gezet."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/statustype.py:67
+#: openzaak/components/catalogi/api/serializers/statustype.py:71
 msgid ""
 "de ZAAKOBJECTTYPEN die verplicht een waarde moeten hebben gekregen, voordat "
 "een STATUS van dit STATUSTYPE kan worden gezet."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/statustype.py:76
+#: openzaak/components/catalogi/api/serializers/statustype.py:80
 msgid ""
 "Te controleren aandachtspunt voorafgaand aan het bereiken van een status van "
 "het STATUSTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/zaakobjecttype.py:69
-msgid "URL-referenties naar de RESULTAATTYPEN."
+#: openzaak/components/catalogi/api/serializers/zaakobjecttype.py:85
+msgid ""
+"URL-referenties naar de RESULTAATTYPEN. **LET OP**: Dit attribuut zal "
+"verwijderd worden in versie 2.0."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:80
+#: openzaak/components/catalogi/api/serializers/zaakobjecttype.py:92
+msgid ""
+"URL-referentie naar het STATUSTYPE. **LET OP**: Dit attribuut zal verwijderd "
+"worden in versie 2.0, maak in plaats van dit attribuut gebruik van "
+"`StatusType.zaakobjecttypen`."
+msgstr ""
+
+#: openzaak/components/catalogi/api/serializers/zaakobjecttype.py:100
+msgid ""
+"De datum waarop het is ontstaan. **LET OP**: Dit attribuut zal verwijderd "
+"worden in versie 2.0."
+msgstr ""
+
+#: openzaak/components/catalogi/api/serializers/zaakobjecttype.py:107
+msgid ""
+"De datum waarop het is opgeheven. **LET OP**: Dit attribuut zal verwijderd "
+"worden in versie 2.0."
+msgstr ""
+
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:96
+msgid "Identificatie van het gerelateerde zaaktype."
+msgstr ""
+
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:158
 msgid "Het Referentieproces dat ten grondslag ligt aan dit ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:91
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:169
 msgid "De CATALOGUS waaraan het ZAAKTYPE is ontleend."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:98
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:183
 msgid "Het ZAAKTYPE binnen de CATALOGUS waaraan dit ZAAKTYPE is ontleend."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:109
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:194
 msgid ""
 "URL-referenties naar de INFORMATIEOBJECTTYPEN die mogelijk zijn binnen dit "
 "ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:119
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:214
 msgid ""
 "URL-referenties naar de STATUSTYPEN die mogelijk zijn binnen dit ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:129
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:224
 msgid ""
 "URL-referenties naar de RESULTAATTYPEN die mogelijk zijn binnen dit ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:140
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:235
 msgid ""
 "URL-referenties naar de EIGENSCHAPPEN die aanwezig moeten zijn in ZAKEN van "
 "dit ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:151
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:246
 msgid "URL-referenties naar de ROLTYPEN die mogelijk zijn binnen dit ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:157
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:252
 msgid "heeft relevante besluittypen"
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:162
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:257
 msgid ""
 "URL-referenties naar de BESLUITTYPEN die mogelijk zijn binnen dit ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/api/serializers/zaaktype.py:172
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:276
 msgid ""
 "URL-referenties naar de ZAAKOBJECTTYPEN die mogelijk zijn binnen dit "
 "ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/api/validators.py:34
-#: openzaak/components/catalogi/tests/test_besluittype.py:279
-#: openzaak/components/catalogi/tests/test_informatieobjecttype.py:247
-#: openzaak/components/catalogi/tests/test_zaaktype.py:1636
+#: openzaak/components/catalogi/api/serializers/zaaktype.py:293
+msgid ""
+"Unieke identificaties van de ZAAKTYPE(n) waaronder ZAAKen als deelzaak "
+"kunnen voorkomen bij ZAAKen van dit ZAAKTYPE."
+msgstr ""
+
+#: openzaak/components/catalogi/api/validators.py:35
+#: openzaak/components/catalogi/tests/test_besluittype.py:322
+#: openzaak/components/catalogi/tests/test_informatieobjecttype.py:271
+#: openzaak/components/catalogi/tests/test_zaaktype.py:2149
 msgid ""
 "Dit {} komt al voor binnen de catalogus en opgegeven geldigheidsperiode."
 msgstr ""
 
-#: openzaak/components/catalogi/api/validators.py:120
+#: openzaak/components/catalogi/api/validators.py:121
 msgid "The {} has catalogus different from created object"
 msgstr "De/het {} hoort bij een andere catalogus dan het aangemaakte object"
 
-#: openzaak/components/catalogi/api/validators.py:158
+#: openzaak/components/catalogi/api/validators.py:159
 msgid "{} should belong to the same procestype as {}"
 msgstr "{} moet bij hetzelfde procestypen horen als {}"
 
-#: openzaak/components/catalogi/api/validators.py:182
+#: openzaak/components/catalogi/api/validators.py:183
 msgid "This field must be empty for afleidingswijze `{}`"
 msgstr "Dit veld mag geen waarde hebben voor de afleidingswijze `{}`"
 
-#: openzaak/components/catalogi/api/validators.py:184
+#: openzaak/components/catalogi/api/validators.py:185
 msgid "This field is required for afleidingswijze `{}`"
 msgstr "Dit veld is verplicht voor de afleidingswijze `{}`"
 
-#: openzaak/components/catalogi/api/validators.py:202
+#: openzaak/components/catalogi/api/validators.py:203
 #, python-brace-format
 msgid "This field is required if archiefnominatie is {an}"
 msgstr "Dit veld is verplicht als de archiefnominatie {an} is"
 
-#: openzaak/components/catalogi/api/validators.py:236
+#: openzaak/components/catalogi/api/validators.py:237
 msgid "The zaaktype has catalogus different from informatieobjecttype"
 msgstr ""
 "Het zaaktype hoort bij een andere catalogus dan het informatieobjecttype"
 
-#: openzaak/components/catalogi/api/validators.py:252
+#: openzaak/components/catalogi/api/validators.py:253
 msgid "Hoofd- en deelzaaktypen moeten tot dezelfde catalogus behoren"
 msgstr ""
 
-#: openzaak/components/catalogi/api/validators.py:287
+#: openzaak/components/catalogi/api/validators.py:288
 msgid "Het is niet toegestaan om een non-concept object bij te werken"
 msgstr ""
 
-#: openzaak/components/catalogi/api/validators.py:311
+#: openzaak/components/catalogi/api/validators.py:312
 msgid "Verlengingstermijn must be set if verlengingMogelijk is true"
 msgstr ""
 
-#: openzaak/components/catalogi/api/validators.py:326
+#: openzaak/components/catalogi/api/validators.py:327
 msgid ""
 "Updating an object that has a relation to a non-concept zaaktype is forbidden"
 msgstr ""
 "Je mag geen object bijwerken wat gerelateerd is aan een gepubliceerd "
 "zaaktype."
 
-#: openzaak/components/catalogi/api/validators.py:346
+#: openzaak/components/catalogi/api/validators.py:347
 msgid "Creating a relation to non-concept zaaktype is forbidden"
 msgstr "Je mag geen relatie leggen met een gepubliceerd zaaktype"
 
-#: openzaak/components/catalogi/api/validators.py:377
-#, python-brace-format
-msgid "Relations to non-concept {field_name} object can't be created"
-msgstr "Relaties maken met gepubliceerde {field_name}-objecten mag niet"
-
-#: openzaak/components/catalogi/api/validators.py:413
-#, python-brace-format
-msgid "Objects related to non-concept {field_name} can't be updated"
-msgstr ""
-"Objecten die horen bij een gepubliceerd {field_name} mogen niet bijgewerkt "
-"worden"
-
-#: openzaak/components/catalogi/api/validators.py:423
-#, python-brace-format
-msgid "Objects can't be updated with a relation to non-concept {field_name}"
-msgstr ""
-"Objecten mogen niet bijgewerkt worden met een relatie naar een "
-"gepubliceerd(e) {field_name}"
-
-#: openzaak/components/catalogi/api/validators.py:430
+#: openzaak/components/catalogi/api/validators.py:431
 msgid "The {} has zaaktype different from created object"
 msgstr "De/het {} hoort bij een ander zaaktype dan het aangemaakte object"
 
-#: openzaak/components/catalogi/api/validators.py:459
+#: openzaak/components/catalogi/api/validators.py:460
 msgid "Both broncatalogus and bronzaaktype should be provided"
 msgstr "Zowel de broncatalogus als het bronzaaktype moeten gespecificeerd zijn"
 
-#: openzaak/components/catalogi/api/validators.py:475
+#: openzaak/components/catalogi/api/validators.py:476
 msgid "{} should be before {}."
 msgstr "{} moet vóór {} zijn."
 
-#: openzaak/components/catalogi/api/validators.py:531
+#: openzaak/components/catalogi/api/validators.py:532
 msgid "duration cannot be empty, null may be allowed"
 msgstr "tijdsduur mag niet leeg zijn, null waardes zijn wel toegestaan"
+
+#: openzaak/components/catalogi/api/viewsets/catalogus.py:145
+msgid ""
+"Een CATALOGUS met gerelateerde zaaktypen, besluittypen of "
+"informatieobjecttypen kan niet verwijderd worden."
+msgstr ""
 
 #: openzaak/components/catalogi/api/viewsets/mixins.py:32
 msgid "Alleen concepten kunnen worden verwijderd."
@@ -1250,14 +1315,7 @@ msgid ""
 "Objecten gerelateerd aan non-concept zaaktypen kunnen niet verwijderd worden."
 msgstr ""
 
-#: openzaak/components/catalogi/api/viewsets/mixins.py:116
-#, python-brace-format
-msgid "Objects related to non-concept {field_name} can't be destroyed"
-msgstr ""
-"Objecten die horen bij een gepubliceerd(e) {field_name} mogen niet "
-"verwijderd worden"
-
-#: openzaak/components/catalogi/api/viewsets/relatieklassen.py:155
+#: openzaak/components/catalogi/api/viewsets/relatieklassen.py:187
 msgid "Objects related to non-concept objects can't be destroyed"
 msgstr ""
 "Objecten die horen bij een gepubliceerd object mogen niet verwijderd worden"
@@ -1420,19 +1478,19 @@ msgstr "Gebruik óf de --import-file, óf de --import-file-content parameter"
 
 #: openzaak/components/catalogi/models/besluittype.py:38
 #: openzaak/components/catalogi/models/informatieobjecttype.py:34
-#: openzaak/components/catalogi/models/resultaattype.py:72
-#: openzaak/components/catalogi/models/roltype.py:42
-#: openzaak/components/catalogi/models/statustype.py:46
-#: openzaak/components/catalogi/models/zaaktype.py:63
-#: openzaak/components/zaken/models/zaken.py:1131
+#: openzaak/components/catalogi/models/resultaattype.py:79
+#: openzaak/components/catalogi/models/roltype.py:44
+#: openzaak/components/catalogi/models/statustype.py:53
+#: openzaak/components/catalogi/models/zaaktype.py:64
+#: openzaak/components/zaken/models/zaken.py:1136
 msgid "omschrijving"
 msgstr ""
 
 #: openzaak/components/catalogi/models/besluittype.py:46
-#: openzaak/components/catalogi/models/resultaattype.py:86
-#: openzaak/components/catalogi/models/roltype.py:47
-#: openzaak/components/catalogi/models/statustype.py:54
-#: openzaak/components/catalogi/models/zaaktype.py:69
+#: openzaak/components/catalogi/models/resultaattype.py:93
+#: openzaak/components/catalogi/models/roltype.py:49
+#: openzaak/components/catalogi/models/statustype.py:61
+#: openzaak/components/catalogi/models/zaaktype.py:70
 msgid "omschrijving generiek"
 msgstr ""
 
@@ -1462,7 +1520,7 @@ msgid ""
 msgstr ""
 
 #: openzaak/components/catalogi/models/besluittype.py:73
-#: openzaak/components/catalogi/models/zaaktype.py:195
+#: openzaak/components/catalogi/models/zaaktype.py:196
 msgid "publicatie indicatie"
 msgstr ""
 
@@ -1471,7 +1529,7 @@ msgid "Aanduiding of BESLUITen van dit BESLUITTYPE gepubliceerd moeten worden."
 msgstr ""
 
 #: openzaak/components/catalogi/models/besluittype.py:81
-#: openzaak/components/catalogi/models/zaaktype.py:201
+#: openzaak/components/catalogi/models/zaaktype.py:202
 msgid "publicatietekst"
 msgstr ""
 
@@ -1492,13 +1550,13 @@ msgstr ""
 
 #: openzaak/components/catalogi/models/besluittype.py:99
 #: openzaak/components/catalogi/models/eigenschap.py:199
-#: openzaak/components/catalogi/models/relatieklassen.py:120
-#: openzaak/components/catalogi/models/resultaattype.py:219
-#: openzaak/components/catalogi/models/statustype.py:97
-#: openzaak/components/catalogi/models/statustype.py:168
-#: openzaak/components/catalogi/models/zaaktype.py:98
-#: openzaak/components/documenten/models.py:895
-#: openzaak/components/zaken/models/zaken.py:779
+#: openzaak/components/catalogi/models/relatieklassen.py:122
+#: openzaak/components/catalogi/models/resultaattype.py:226
+#: openzaak/components/catalogi/models/statustype.py:104
+#: openzaak/components/catalogi/models/statustype.py:206
+#: openzaak/components/catalogi/models/zaaktype.py:99
+#: openzaak/components/documenten/models.py:905
+#: openzaak/components/zaken/models/zaken.py:783
 msgid "toelichting"
 msgstr ""
 
@@ -1518,7 +1576,7 @@ msgstr ""
 
 #: openzaak/components/catalogi/models/catalogus.py:39
 #: openzaak/components/catalogi/models/catalogus.py:68
-#: openzaak/components/zaken/models/zaken.py:1194
+#: openzaak/components/zaken/models/zaken.py:1199
 msgid "naam"
 msgstr ""
 
@@ -1553,8 +1611,8 @@ msgid ""
 msgstr ""
 
 #: openzaak/components/catalogi/models/catalogus.py:75
-#: openzaak/components/documenten/models.py:870
-#: openzaak/components/zaken/models/zaken.py:1186
+#: openzaak/components/documenten/models.py:880
+#: openzaak/components/zaken/models/zaken.py:1191
 msgid "telefoonnummer"
 msgstr ""
 
@@ -1565,7 +1623,7 @@ msgid ""
 msgstr ""
 
 #: openzaak/components/catalogi/models/catalogus.py:85
-#: openzaak/components/documenten/models.py:882
+#: openzaak/components/documenten/models.py:892
 msgid "emailadres"
 msgstr ""
 
@@ -1576,7 +1634,7 @@ msgid ""
 msgstr ""
 
 #: openzaak/components/catalogi/models/catalogus.py:94
-#: openzaak/components/documenten/admin.py:303
+#: openzaak/components/documenten/admin.py:304
 msgid "versie"
 msgstr ""
 
@@ -1729,8 +1787,8 @@ msgid ""
 msgstr ""
 
 #: openzaak/components/catalogi/models/informatieobjecttype.py:48
-#: openzaak/components/catalogi/models/zaaktype.py:186
-#: openzaak/components/documenten/models.py:430
+#: openzaak/components/catalogi/models/zaaktype.py:187
+#: openzaak/components/documenten/models.py:444
 msgid "trefwoord"
 msgstr ""
 
@@ -1742,7 +1800,7 @@ msgid ""
 msgstr ""
 
 #: openzaak/components/catalogi/models/informatieobjecttype.py:57
-#: openzaak/components/catalogi/models/zaaktype.py:77
+#: openzaak/components/catalogi/models/zaaktype.py:78
 msgid "vertrouwelijkheidaanduiding"
 msgstr ""
 
@@ -1857,101 +1915,101 @@ msgstr ""
 msgid "gepubliceerd"
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:29
+#: openzaak/components/catalogi/models/relatieklassen.py:31
 msgid "URL-referentie naar het ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:34
+#: openzaak/components/catalogi/models/relatieklassen.py:36
 msgid "informatie object type"
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:35
+#: openzaak/components/catalogi/models/relatieklassen.py:37
 msgid "URL-referentie naar het INFORMATIEOBJECTTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:39
+#: openzaak/components/catalogi/models/relatieklassen.py:41
 msgid "volgnummer"
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:42
+#: openzaak/components/catalogi/models/relatieklassen.py:44
 msgid "Uniek volgnummer van het ZAAK-INFORMATIEOBJECTTYPE binnen het ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:46
+#: openzaak/components/catalogi/models/relatieklassen.py:48
 msgid "richting"
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:50
+#: openzaak/components/catalogi/models/relatieklassen.py:52
 msgid ""
 "Aanduiding van de richting van informatieobjecten van het gerelateerde "
 "INFORMATIEOBJECTTYPE bij zaken van het gerelateerde ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:60
+#: openzaak/components/catalogi/models/relatieklassen.py:62
 msgid "status type"
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:66
+#: openzaak/components/catalogi/models/relatieklassen.py:68
 msgid ""
 "URL-referentie naar het STATUSTYPE waarbij deze INFORMATIEOBJECTTYPEn "
 "verplicht aanwezig moeten zijn."
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:82
+#: openzaak/components/catalogi/models/relatieklassen.py:84
 msgid "Zaak-Informatieobject-Type"
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:83
+#: openzaak/components/catalogi/models/relatieklassen.py:85
 msgid "Zaak-Informatieobject-Typen"
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:98
+#: openzaak/components/catalogi/models/relatieklassen.py:100
 msgid "zaaktype van"
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:105
+#: openzaak/components/catalogi/models/relatieklassen.py:107
 msgid "gerelateerd zaaktype"
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:107
+#: openzaak/components/catalogi/models/relatieklassen.py:109
 msgid ""
 "URL referentie naar het gerelateerde zaaktype, mogelijks in een extern ZTC."
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:111
-#: openzaak/components/documenten/models.py:860
+#: openzaak/components/catalogi/models/relatieklassen.py:113
+#: openzaak/components/documenten/models.py:870
 msgid "aard relatie"
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:115
+#: openzaak/components/catalogi/models/relatieklassen.py:117
 msgid ""
 "Omschrijving van de aard van de relatie van zaken van het ZAAKTYPE tot zaken "
 "van het andere ZAAKTYPE"
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:124
+#: openzaak/components/catalogi/models/relatieklassen.py:126
 msgid "Een toelichting op de aard van de relatie tussen beide ZAAKTYPEN."
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:139
+#: openzaak/components/catalogi/models/relatieklassen.py:141
 msgid "Zaaktypenrelatie"
 msgstr ""
 
-#: openzaak/components/catalogi/models/relatieklassen.py:140
+#: openzaak/components/catalogi/models/relatieklassen.py:142
 msgid "Zaaktypenrelaties"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:65
+#: openzaak/components/catalogi/models/resultaattype.py:72
 msgid ""
 "URL-referentie naar het ZAAKTYPE van ZAAKen waarin resultaten van dit "
 "RESULTAATTYPE bereikt kunnen worden."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:77
+#: openzaak/components/catalogi/models/resultaattype.py:84
 msgid "resultaattypeomschrijving"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:80
+#: openzaak/components/catalogi/models/resultaattype.py:87
 msgid ""
 "Algemeen gehanteerde omschrijving van de aard van resultaten van het "
 "RESULTAATTYPE. Dit moet een URL-referentie zijn naar de referenlijst van "
@@ -1959,16 +2017,16 @@ msgid ""
 "generiek'"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:91
+#: openzaak/components/catalogi/models/resultaattype.py:98
 msgid "Gecachete tekstuele waarde van de generieke resultaattypeomschrijving."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:97
+#: openzaak/components/catalogi/models/resultaattype.py:104
 #: openzaak/components/zaken/models/zaken.py:343
 msgid "selectielijstklasse"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:100
+#: openzaak/components/catalogi/models/resultaattype.py:107
 msgid ""
 "URL-referentie naar de, voor het archiefregime bij het RESULTAATTYPE "
 "relevante, categorie in de Selectielijst Archiefbescheiden (RESULTAAT in de "
@@ -1976,23 +2034,23 @@ msgid ""
 "overheidsorganisatie."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:108
+#: openzaak/components/catalogi/models/resultaattype.py:115
 #: openzaak/components/zaken/models/zaken.py:354
 msgid "archiefnominatie"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:114
+#: openzaak/components/catalogi/models/resultaattype.py:121
 msgid ""
 "Aanduiding die aangeeft of ZAAKen met een resultaat van dit RESULTAATTYPE "
 "blijvend moeten worden bewaard of (op termijn) moeten worden vernietigd. "
 "Indien niet expliciet opgegeven wordt dit gevuld vanuit de selectielijst."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:122
+#: openzaak/components/catalogi/models/resultaattype.py:129
 msgid "archiefactietermijn"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:126
+#: openzaak/components/catalogi/models/resultaattype.py:133
 msgid ""
 "De termijn, na het vervallen van het bedrjfsvoeringsbelang, waarna het "
 "zaakdossier (de ZAAK met alle bijbehorende INFORMATIEOBJECTen) van een ZAAK "
@@ -2003,20 +2061,20 @@ msgid ""
 "overbrenging (de procestermijn is dan nihil)."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:140
+#: openzaak/components/catalogi/models/resultaattype.py:147
 msgid "afleidingswijze brondatum"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:143
+#: openzaak/components/catalogi/models/resultaattype.py:150
 msgid "Wijze van bepalen van de brondatum."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:147
+#: openzaak/components/catalogi/models/resultaattype.py:154
 #: openzaak/components/zaken/models/zaken.py:417
 msgid "datumkenmerk"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:151
+#: openzaak/components/catalogi/models/resultaattype.py:158
 msgid ""
 "Naam van de attribuutsoort van het procesobject dat bepalend is voor het "
 "einde van de procestermijn. **EXPERIMENTEEL**: In het geval van "
@@ -2024,242 +2082,261 @@ msgid ""
 "door middel van `/` (bijv. `some/nested/path`)"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:158
+#: openzaak/components/catalogi/models/resultaattype.py:165
 msgid "einddatum bekend"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:161
+#: openzaak/components/catalogi/models/resultaattype.py:168
 msgid ""
 "Indicatie dat de einddatum van het procesobject gedurende de uitvoering van "
 "de zaak bekend moet worden. Indien deze nog niet bekend is en deze waarde "
 "staat op `true`, dan kan de zaak (nog) niet afgesloten worden."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:168
+#: openzaak/components/catalogi/models/resultaattype.py:175
 #: openzaak/components/zaken/models/zaken.py:432
 msgid "objecttype"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:173
+#: openzaak/components/catalogi/models/resultaattype.py:180
 msgid "Het soort object in de registratie dat het procesobject representeert."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:178
+#: openzaak/components/catalogi/models/resultaattype.py:185
 #: openzaak/components/zaken/models/zaken.py:438
 msgid "registratie"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:182
+#: openzaak/components/catalogi/models/resultaattype.py:189
 #: openzaak/components/zaken/models/zaken.py:442
 msgid "De naam van de registratie waarvan het procesobject deel uit maakt."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:186
-#: openzaak/components/catalogi/models/resultaattype.py:248
+#: openzaak/components/catalogi/models/resultaattype.py:193
+#: openzaak/components/catalogi/models/resultaattype.py:257
 msgid "procestermijn"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:190
+#: openzaak/components/catalogi/models/resultaattype.py:197
 msgid ""
 "De periode dat het zaakdossier na afronding van de zaak actief gebruikt en/"
 "of geraadpleegd wordt ter ondersteuning van de taakuitoefening van de "
 "organisatie. Enkel relevant indien de afleidingswijze 'termijn' is."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:222
+#: openzaak/components/catalogi/models/resultaattype.py:229
 msgid ""
 "Een toelichting op dit RESULTAATTYPE en het belang hiervan voor ZAAKen "
 "waarin een resultaat van dit RESULTAATTYPE wordt geselecteerd."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:228
+#: openzaak/components/catalogi/models/resultaattype.py:235
 #: openzaak/components/zaken/models/zaken.py:397
 msgid "procesobjectaard"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:232
+#: openzaak/components/catalogi/models/resultaattype.py:239
 msgid ""
 "Omschrijving van het object, subject of gebeurtenis waarop, vanuit "
 "archiveringsoptiek, het resultaattype bij zaken van dit type betrekking "
 "heeft."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:239
+#: openzaak/components/catalogi/models/resultaattype.py:246
 msgid "indicatie specifiek"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:243
+#: openzaak/components/catalogi/models/resultaattype.py:251
 msgid ""
 "Aanduiding of het, vanuit archiveringsoptiek, een resultaattype betreft dat "
 "specifiek is voor een bepaalde procesobjectaard."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:252
+#: openzaak/components/catalogi/models/resultaattype.py:261
 msgid ""
 "De periode dat het zaakdossier na afronding van de zaak actief gebruikt en/"
 "of geraadpleegd wordt ter ondersteuning van de taakuitoefening van de "
 "organisatie."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:263
+#: openzaak/components/catalogi/models/resultaattype.py:272
 msgid ""
 "De INFORMATIEOBJECTTYPEn die verplicht aanwezig moeten zijn in het "
 "zaakdossier van ZAAKen van dit ZAAKTYPE voordat een resultaat van dit "
 "RESULTAATTYPE kan worden gezet."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:272
+#: openzaak/components/catalogi/models/resultaattype.py:281
 msgid ""
 "Het BESLUITTYPE van besluiten die gepaard gaan met resultaten van het "
 "RESULTAATTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:281
+#: openzaak/components/catalogi/models/resultaattype.py:291
 msgid ""
 "De ZAAKOBJECTTYPEn die verplicht gerelateerd moeten zijn aan ZAAKen van dit "
 "ZAAKTYPE voordat een resultaat van dit RESULTAATTYPE kan worden gezet."
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:297
+#: openzaak/components/catalogi/models/resultaattype.py:298
+#: openzaak/components/catalogi/models/statustype.py:112
+msgid "referentiecode"
+msgstr ""
+
+#: openzaak/components/catalogi/models/resultaattype.py:304
+msgid ""
+"Code waarmee dit resultaattype in een extern systeem wordt geïdentificeerd. "
+"Moet uniek zijn indien gespecificeerd, behalve tussen de versies van "
+"hetzelfde resultaattype."
+msgstr ""
+
+#: openzaak/components/catalogi/models/resultaattype.py:328
 msgid "resultaattype"
 msgstr ""
 
-#: openzaak/components/catalogi/models/resultaattype.py:298
+#: openzaak/components/catalogi/models/resultaattype.py:329
 msgid "resultaattypen"
 msgstr ""
 
-#: openzaak/components/catalogi/models/roltype.py:44
+#: openzaak/components/catalogi/models/roltype.py:46
 msgid "Omschrijving van de aard van de ROL."
 msgstr ""
 
-#: openzaak/components/catalogi/models/roltype.py:50
+#: openzaak/components/catalogi/models/roltype.py:52
 msgid "Algemeen gehanteerde omschrijving van de aard van de ROL."
 msgstr ""
 
-#: openzaak/components/catalogi/models/roltype.py:58
+#: openzaak/components/catalogi/models/roltype.py:60
 msgid ""
 "URL-referentie naar het ZAAKTYPE waar deze ROLTYPEn betrokken kunnen zijn."
 msgstr ""
 
-#: openzaak/components/catalogi/models/roltype.py:72
+#: openzaak/components/catalogi/models/roltype.py:74
 msgid "Roltype"
 msgstr ""
 
-#: openzaak/components/catalogi/models/roltype.py:73
+#: openzaak/components/catalogi/models/roltype.py:75
 msgid "Roltypen"
 msgstr ""
 
-#: openzaak/components/catalogi/models/roltype.py:78
+#: openzaak/components/catalogi/models/roltype.py:80
 msgid "Zaaktype mag niet leeg zijn."
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:40
+#: openzaak/components/catalogi/models/statustype.py:47
 msgid ""
 "URL-referentie naar het ZAAKTYPE van ZAAKen waarin STATUSsen van dit "
 "STATUSTYPE bereikt kunnen worden."
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:49
+#: openzaak/components/catalogi/models/statustype.py:56
 msgid ""
 "Een korte, voor de initiator van de zaak relevante, omschrijving van de aard "
 "van de STATUS van zaken van een ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:58
+#: openzaak/components/catalogi/models/statustype.py:65
 msgid ""
 "Algemeen gehanteerde omschrijving van de aard van STATUSsen van het "
 "STATUSTYPE"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:63
+#: openzaak/components/catalogi/models/statustype.py:70
 msgid "statustypevolgnummer"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:66
+#: openzaak/components/catalogi/models/statustype.py:73
 msgid "Een volgnummer voor statussen van het STATUSTYPE binnen een zaak."
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:70
+#: openzaak/components/catalogi/models/statustype.py:77
 msgid "doorlooptijd"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:74
+#: openzaak/components/catalogi/models/statustype.py:81
 msgid ""
 "De door de zaakbehandelende organisatie(s) gestelde norm voor de "
 "doorlooptijd voor het bereiken van STATUSsen van dit STATUSTYPE bij het "
 "desbetreffende ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:80
+#: openzaak/components/catalogi/models/statustype.py:87
 msgid "informeren"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:83
+#: openzaak/components/catalogi/models/statustype.py:90
 msgid ""
 "Aanduiding die aangeeft of na het zetten van een STATUS van dit STATUSTYPE "
 "de Initiator moet worden geïnformeerd over de statusovergang."
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:88
+#: openzaak/components/catalogi/models/statustype.py:95
 msgid "statustekst"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:92
+#: openzaak/components/catalogi/models/statustype.py:99
 msgid ""
 "De tekst die wordt gebruikt om de Initiator te informeren over het bereiken "
 "van een STATUS van dit STATUSTYPE bij het desbetreffende ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:101
+#: openzaak/components/catalogi/models/statustype.py:108
 msgid "Een eventuele toelichting op dit STATUSTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:114
+#: openzaak/components/catalogi/models/statustype.py:118
+msgid ""
+"Code waarmee dit statustype in een extern systeem wordt geïdentificeerd. "
+"Moet uniek zijn indien gespecificeerd, behalve tussen de versies van "
+"hetzelfde statustype."
+msgstr ""
+
+#: openzaak/components/catalogi/models/statustype.py:142
 msgid "Statustype"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:115
+#: openzaak/components/catalogi/models/statustype.py:143
 msgid "Statustypen"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:147
+#: openzaak/components/catalogi/models/statustype.py:185
 msgid "itemnaam"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:149
+#: openzaak/components/catalogi/models/statustype.py:187
 msgid "De betekenisvolle benaming van het checklistitem"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:152
+#: openzaak/components/catalogi/models/statustype.py:190
 msgid "vraagstelling"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:155
+#: openzaak/components/catalogi/models/statustype.py:193
 msgid ""
 "Een betekenisvolle vraag waaruit blijkt waarop het aandachtspunt "
 "gecontroleerd moet worden."
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:159
+#: openzaak/components/catalogi/models/statustype.py:197
 msgid "verplicht"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:162
+#: openzaak/components/catalogi/models/statustype.py:200
 msgid ""
 "Het al dan niet verplicht zijn van controle van het aandachtspunt "
 "voorafgaand aan het bereiken van de status van het gerelateerde STATUSTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:172
+#: openzaak/components/catalogi/models/statustype.py:210
 msgid ""
 "Beschrijving van de overwegingen bij het controleren van het aandachtspunt"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:177
+#: openzaak/components/catalogi/models/statustype.py:215
 msgid "Checklist item"
 msgstr ""
 
-#: openzaak/components/catalogi/models/statustype.py:178
+#: openzaak/components/catalogi/models/statustype.py:216
 msgid "Checklist items"
 msgstr ""
 
@@ -2279,118 +2356,126 @@ msgstr ""
 msgid "Voer alleen letters, cijfers, liggende streepjes en/of spaties in."
 msgstr ""
 
-#: openzaak/components/catalogi/models/validators.py:88
+#: openzaak/components/catalogi/models/validators.py:74
+msgid "Voer een waarde zonder spaties in."
+msgstr ""
+
+#: openzaak/components/catalogi/models/validators.py:99
 #, python-brace-format
 msgid "Creating a relation to non-concept {resource_name} is forbidden"
 msgstr "Een relatie leggen naar een gepubliceerd(e) {resource_name} mag niet"
 
-#: openzaak/components/catalogi/models/zaakobjecttype.py:21
+#: openzaak/components/catalogi/models/validators.py:109
+msgid "Deze referentiecode is al in gebruik door een ander object."
+msgstr ""
+
+#: openzaak/components/catalogi/models/zaakobjecttype.py:24
 msgid "URL-referentie naar de ZAAKTYPE waartoe dit ZAAKOBJECTTYPE behoort."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaakobjecttype.py:26
+#: openzaak/components/catalogi/models/zaakobjecttype.py:29
 msgid "Ander objecttype"
 msgstr "Ander objecttype"
 
-#: openzaak/components/catalogi/models/zaakobjecttype.py:28
+#: openzaak/components/catalogi/models/zaakobjecttype.py:31
 msgid ""
 "Aanduiding waarmee wordt aangegeven of het ZAAKOBJECTTYPE een ander, niet in "
 "RSGB en RGBZ voorkomend, objecttype betreft."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaakobjecttype.py:33
+#: openzaak/components/catalogi/models/zaakobjecttype.py:36
 msgid "Objecttype"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaakobjecttype.py:35
+#: openzaak/components/catalogi/models/zaakobjecttype.py:38
 msgid "URL-referentie naar de OBJECTTYPE waartoe dit ZAAKOBJECTTYPE behoort."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaakobjecttype.py:39
+#: openzaak/components/catalogi/models/zaakobjecttype.py:42
 msgid "Relatie omschrijving"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaakobjecttype.py:42
+#: openzaak/components/catalogi/models/zaakobjecttype.py:45
 msgid ""
 "Omschrijving van de betrekking van het Objecttype op zaken van het "
 "gerelateerde ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaakobjecttype.py:51
+#: openzaak/components/catalogi/models/zaakobjecttype.py:54
 msgid "URL-referentie naar het STATUSTYPE"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaakobjecttype.py:63
+#: openzaak/components/catalogi/models/zaakobjecttype.py:66
 msgid "Zaakobjecttype"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaakobjecttype.py:64
+#: openzaak/components/catalogi/models/zaakobjecttype.py:67
 msgid "Zaakobjecttypen"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:54
+#: openzaak/components/catalogi/models/zaaktype.py:55
 #: openzaak/components/zaken/models/zaken.py:426
 msgid "identificatie"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:65
+#: openzaak/components/catalogi/models/zaaktype.py:66
 msgid "Omschrijving van de aard van ZAAKen van het ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:73
+#: openzaak/components/catalogi/models/zaaktype.py:74
 msgid ""
 "Algemeen gehanteerde omschrijving van de aard van ZAAKen van het ZAAKTYPE"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:79
+#: openzaak/components/catalogi/models/zaaktype.py:80
 msgid ""
 "Aanduiding van de mate waarin zaakdossiers van ZAAKen van dit ZAAKTYPE voor "
 "de openbaarheid bestemd zijn. Indien de zaak bij het aanmaken geen "
 "vertrouwelijkheidaanduiding krijgt, dan wordt deze waarde gezet."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:85
+#: openzaak/components/catalogi/models/zaaktype.py:86
 msgid "doel"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:87
+#: openzaak/components/catalogi/models/zaaktype.py:88
 msgid ""
 "Een omschrijving van hetgeen beoogd is te bereiken met een zaak van dit "
 "zaaktype."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:91
+#: openzaak/components/catalogi/models/zaaktype.py:92
 msgid "aanleiding"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:93
+#: openzaak/components/catalogi/models/zaaktype.py:94
 msgid ""
 "Een omschrijving van de gebeurtenis die leidt tot het starten van een ZAAK "
 "van dit ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:101
+#: openzaak/components/catalogi/models/zaaktype.py:102
 msgid ""
 "Een eventuele toelichting op dit zaaktype, zoals een beschrijving van het "
 "procesverloop op de hoofdlijnen."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:106
+#: openzaak/components/catalogi/models/zaaktype.py:107
 msgid "indicatie intern of extern"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:110
+#: openzaak/components/catalogi/models/zaaktype.py:111
 msgid ""
 "Een aanduiding waarmee onderscheid wordt gemaakt tussen ZAAKTYPEn die Intern "
 "respectievelijk Extern geïnitieerd worden. Indien van beide sprake kan zijn, "
 "dan prevaleert de externe initiatie."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:116
+#: openzaak/components/catalogi/models/zaaktype.py:117
 msgid "handeling initiator"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:119
+#: openzaak/components/catalogi/models/zaaktype.py:120
 msgid ""
 "Werkwoord dat hoort bij de handeling die de initiator verricht bij dit "
 "zaaktype. Meestal 'aanvragen', 'indienen' of 'melden'. Zie ook het IOB model "
@@ -2398,11 +2483,11 @@ msgid ""
 "zaaktype.handeling_initiator"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:125
+#: openzaak/components/catalogi/models/zaaktype.py:126
 msgid "onderwerp"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:128
+#: openzaak/components/catalogi/models/zaaktype.py:129
 msgid ""
 "Het onderwerp van ZAAKen van dit ZAAKTYPE. In veel gevallen nauw gerelateerd "
 "aan de product- of dienstnaam uit de Producten- en Dienstencatalogus (PDC). "
@@ -2411,243 +2496,253 @@ msgid ""
 "zaaktype.onderwerp"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:135
+#: openzaak/components/catalogi/models/zaaktype.py:136
 msgid "handeling behandelaar"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:138
+#: openzaak/components/catalogi/models/zaaktype.py:139
 msgid ""
 "Werkwoord dat hoort bij de handeling die de behandelaar verricht bij het "
 "afdoen van ZAAKen van dit ZAAKTYPE. Meestal 'behandelen', 'uitvoeren', "
-"'vaststellen' of 'onderhouden'. Zie ook het IOB model op https://www."
-"gemmaonline.nl/index.php/Imztc_2.1/doc/attribuutsoort/zaaktype."
-"handeling_behandelaar"
+"'vaststellen' of 'onderhouden'. Zie ook het IOB model op https://"
+"www.gemmaonline.nl/index.php/Imztc_2.1/doc/attribuutsoort/"
+"zaaktype.handeling_behandelaar"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:145
+#: openzaak/components/catalogi/models/zaaktype.py:146
 msgid "doorlooptijd behandeling"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:147
+#: openzaak/components/catalogi/models/zaaktype.py:148
 msgid ""
 "De periode waarbinnen volgens wet- en regelgeving een ZAAK van het ZAAKTYPE "
 "afgerond dient te zijn, in kalenderdagen."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:152
+#: openzaak/components/catalogi/models/zaaktype.py:153
 msgid "servicenorm behandeling"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:156
+#: openzaak/components/catalogi/models/zaaktype.py:157
 msgid ""
 "De periode waarbinnen verwacht wordt dat een ZAAK van het ZAAKTYPE afgerond "
 "wordt conform de geldende servicenormen van de zaakbehandelende "
 "organisatie(s)."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:161
+#: openzaak/components/catalogi/models/zaaktype.py:162
 msgid "opschorting/aanhouding mogelijk"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:163
+#: openzaak/components/catalogi/models/zaaktype.py:164
 msgid ""
 "Aanduiding die aangeeft of ZAAKen van dit mogelijk ZAAKTYPE kunnen worden "
 "opgeschort en/of aangehouden."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:168
+#: openzaak/components/catalogi/models/zaaktype.py:169
 msgid "verlenging mogelijk"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:170
+#: openzaak/components/catalogi/models/zaaktype.py:171
 msgid ""
 "Aanduiding die aangeeft of de Doorlooptijd behandeling van ZAAKen van dit "
 "ZAAKTYPE kan worden verlengd."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:175
+#: openzaak/components/catalogi/models/zaaktype.py:176
 msgid "verlengingstermijn"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:179
+#: openzaak/components/catalogi/models/zaaktype.py:180
 msgid ""
 "De termijn (typisch een aantal dagen) waarmee de Doorlooptijd behandeling "
 "van ZAAKen van dit ZAAKTYPE kan worden verlengd. Mag alleen een waarde "
 "bevatten als verlenging mogelijk is."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:190
+#: openzaak/components/catalogi/models/zaaktype.py:191
 msgid ""
 "Een trefwoord waarmee ZAAKen van het ZAAKTYPE kunnen worden gekarakteriseerd."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:197
+#: openzaak/components/catalogi/models/zaaktype.py:198
 msgid ""
 "Aanduiding of (het starten van) een ZAAK dit ZAAKTYPE gepubliceerd moet "
 "worden."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:204
+#: openzaak/components/catalogi/models/zaaktype.py:205
 msgid "De generieke tekst van de publicatie van ZAAKen van dit ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:208
+#: openzaak/components/catalogi/models/zaaktype.py:209
 msgid "verantwoordingsrelatie"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:212
+#: openzaak/components/catalogi/models/zaaktype.py:213
 msgid ""
 "De relatie tussen ZAAKen van dit ZAAKTYPE en de beleidsmatige en/of "
 "financiële verantwoording."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:216
+#: openzaak/components/catalogi/models/zaaktype.py:217
 msgid "versiedatum"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:218
+#: openzaak/components/catalogi/models/zaaktype.py:219
 msgid ""
 "De datum waarop de (gewijzigde) kenmerken van het ZAAKTYPE geldig zijn "
 "geworden"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:222
+#: openzaak/components/catalogi/models/zaaktype.py:223
 msgid "verantwoordelijke"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:225
+#: openzaak/components/catalogi/models/zaaktype.py:226
 msgid ""
 "De (soort) organisatorische eenheid of (functie van) medewerker die "
 "verantwoordelijk is voor de uitvoering van zaken van het ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:235
+#: openzaak/components/catalogi/models/zaaktype.py:231
+msgid "primair systeem"
+msgstr ""
+
+#: openzaak/components/catalogi/models/zaaktype.py:237
+msgid ""
+"De identificatie van het (G)ZAC-systeem dat zaken van dit ZAAKTYPE "
+"afhandelt, bijvoorbeeld `gzac-alg`, `gzac-sd1`."
+msgstr ""
+
+#: openzaak/components/catalogi/models/zaaktype.py:248
 #: openzaak/components/zaken/models/zaken.py:235
 msgid "URL naar product/dienst"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:237
+#: openzaak/components/catalogi/models/zaaktype.py:250
 msgid ""
 "Het product of de dienst die door ZAAKen van dit ZAAKTYPE wordt "
 "voortgebracht."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:245
+#: openzaak/components/catalogi/models/zaaktype.py:258
 msgid "selectielijst procestype"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:248
+#: openzaak/components/catalogi/models/zaaktype.py:261
 msgid ""
 "URL-referentie naar een vanuit archiveringsoptiek onderkende groep processen "
 "met dezelfde kenmerken (PROCESTYPE in de Selectielijst API)."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:253
+#: openzaak/components/catalogi/models/zaaktype.py:266
 msgid "Het jaartal waartoe het procestype behoort."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:258
+#: openzaak/components/catalogi/models/zaaktype.py:271
 msgid "referentieprocesnaam"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:261
+#: openzaak/components/catalogi/models/zaaktype.py:274
 msgid ""
 "De naam van het Referentieproces. Zie ook de Procesarchitectuur "
 "Referentieprocessen op https://www.gemmaonline.nl/index.php/"
 "Procesarchitectuur_Referentieprocessen"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:266
+#: openzaak/components/catalogi/models/zaaktype.py:279
 msgid "referentieproceslink"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:268
+#: openzaak/components/catalogi/models/zaaktype.py:281
 msgid "De URL naar de beschrijving van het Referentieproces"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:276
+#: openzaak/components/catalogi/models/zaaktype.py:289
 msgid "broncatalogus url"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:278
+#: openzaak/components/catalogi/models/zaaktype.py:291
 msgid "URL-referentie naar broncatalogus"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:281
+#: openzaak/components/catalogi/models/zaaktype.py:294
 msgid "broncatalogus domein"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:285
+#: openzaak/components/catalogi/models/zaaktype.py:298
 msgid "Het domein van de CATALOGUS waaraan het ZAAKTYPE is ontleend."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:288
+#: openzaak/components/catalogi/models/zaaktype.py:301
 msgid "broncatalogus rsin"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:291
+#: openzaak/components/catalogi/models/zaaktype.py:304
 msgid ""
 "Het RSIN van de INGESCHREVEN NIET-NATUURLIJK PERSOON die beheerder is van de "
 "CATALOGUS waaraan het ZAAKTYPE is ontleend."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:297
+#: openzaak/components/catalogi/models/zaaktype.py:310
 msgid "bronzaaktype url"
 msgstr "bronzaaktype url"
 
-#: openzaak/components/catalogi/models/zaaktype.py:299
+#: openzaak/components/catalogi/models/zaaktype.py:312
 msgid "URL-referentie naar bronzaaktype"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:302
+#: openzaak/components/catalogi/models/zaaktype.py:315
 msgid "bronzaaktype identificatie"
 msgstr "bronzaaktype identificatie"
 
-#: openzaak/components/catalogi/models/zaaktype.py:306
+#: openzaak/components/catalogi/models/zaaktype.py:319
 msgid "De Zaaktype-identificatie van het bronzaaktype binnen de CATALOGUS."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:310
+#: openzaak/components/catalogi/models/zaaktype.py:323
 msgid "bronzaaktype omschrijving"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:314
+#: openzaak/components/catalogi/models/zaaktype.py:327
 msgid ""
 "De Zaaktype-omschrijving van het bronzaaktype, zoals gehanteerd in de "
 "Broncatalogus."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:328
+#: openzaak/components/catalogi/models/zaaktype.py:341
 msgid ""
 "De ZAAKTYPE(n) waaronder ZAAKen als deelzaak kunnen voorkomen bij ZAAKen van "
 "dit ZAAKTYPE."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:336
+#: openzaak/components/catalogi/models/zaaktype.py:349
 msgid "URL-referentie naar de CATALOGUS waartoe dit ZAAKTYPE behoort."
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:361
+#: openzaak/components/catalogi/models/zaaktype.py:374
 #: openzaak/templates/admin/catalogi/publish_zaaktype.html:16
 msgid "Zaaktype"
 msgstr ""
 
-#: openzaak/components/catalogi/models/zaaktype.py:362
+#: openzaak/components/catalogi/models/zaaktype.py:375
 msgid "Zaaktypen"
 msgstr ""
 
-#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:252
-#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:387
-#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:660
-#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:705
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:976
+#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:254
+#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:389
+#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:662
+#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:707
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:984
 #: openzaak/components/catalogi/validators.py:118
 msgid "All related resources should be published"
 msgstr "Alle gerelateerde resources moeten gepubliceerd zijn"
 
-#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:747
 #: openzaak/components/catalogi/tests/admin/test_admin_publish.py:762
-#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:774
+#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:777
+#: openzaak/components/catalogi/tests/admin/test_admin_publish.py:789
 #: openzaak/templates/admin/catalogi/change_form.html:25
 #: openzaak/templates/admin/catalogi/change_form_zaaktype.html:12
 #: openzaak/templates/admin/catalogi/publish_zaaktype.html:57
@@ -2662,11 +2757,11 @@ msgstr ""
 #: openzaak/components/catalogi/tests/admin/test_catalogus.py:102
 #: openzaak/components/catalogi/tests/admin/test_eigenschap_admin.py:165
 #: openzaak/components/catalogi/tests/admin/test_informatieobjecttype_admin.py:365
-#: openzaak/components/catalogi/tests/admin/test_resultaattype_admin.py:699
+#: openzaak/components/catalogi/tests/admin/test_resultaattype_admin.py:817
 #: openzaak/components/catalogi/tests/admin/test_roltype_admin.py:105
-#: openzaak/components/catalogi/tests/admin/test_statustype_admin.py:64
+#: openzaak/components/catalogi/tests/admin/test_statustype_admin.py:138
 #: openzaak/components/catalogi/tests/admin/test_zaakobjecttype_admin.py:41
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1361
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1369
 msgid "vereist het verwijderen van de volgende gerelateerde objecten"
 msgstr ""
 
@@ -2678,11 +2773,11 @@ msgstr ""
 #: openzaak/components/catalogi/tests/admin/test_catalogus.py:135
 #: openzaak/components/catalogi/tests/admin/test_eigenschap_admin.py:197
 #: openzaak/components/catalogi/tests/admin/test_informatieobjecttype_admin.py:404
-#: openzaak/components/catalogi/tests/admin/test_resultaattype_admin.py:736
+#: openzaak/components/catalogi/tests/admin/test_resultaattype_admin.py:854
 #: openzaak/components/catalogi/tests/admin/test_roltype_admin.py:137
-#: openzaak/components/catalogi/tests/admin/test_statustype_admin.py:96
+#: openzaak/components/catalogi/tests/admin/test_statustype_admin.py:170
 #: openzaak/components/catalogi/tests/admin/test_zaakobjecttype_admin.py:78
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1389
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1397
 msgid ""
 "vereist het verwijderen van de volgende beschermde gerelateerde objecten"
 msgstr ""
@@ -2714,7 +2809,7 @@ msgid "Eigenschappen kan niet worden verwijderd"
 msgstr ""
 
 #: openzaak/components/catalogi/tests/admin/test_import_export_catalogus.py:415
-#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:2165
+#: openzaak/components/catalogi/tests/admin/test_import_export_zaaktype.py:2167
 #: openzaak/templates/admin/catalogi/change_form_catalogus.html:12
 msgid "Exporteren"
 msgstr ""
@@ -2754,18 +2849,18 @@ msgid ""
 "De selectielijstklasse is niet afkomstig uit de Selectielijst API-service"
 msgstr ""
 
-#: openzaak/components/catalogi/tests/admin/test_resultaattype_admin.py:671
+#: openzaak/components/catalogi/tests/admin/test_resultaattype_admin.py:789
 #: openzaak/selectielijst/admin_fields.py:106
 msgid ""
 "De resultaattypeomschrijving is niet afkomstig uit de Selectielijst API-"
 "service"
 msgstr ""
 
-#: openzaak/components/catalogi/tests/admin/test_resultaattype_admin.py:697
+#: openzaak/components/catalogi/tests/admin/test_resultaattype_admin.py:815
 msgid "resultaattype kan niet worden verwijderd"
 msgstr ""
 
-#: openzaak/components/catalogi/tests/admin/test_resultaattype_admin.py:733
+#: openzaak/components/catalogi/tests/admin/test_resultaattype_admin.py:851
 msgid "resultaattypen kan niet worden verwijderd"
 msgstr ""
 
@@ -2777,11 +2872,11 @@ msgstr ""
 msgid "Roltypen kan niet worden verwijderd"
 msgstr ""
 
-#: openzaak/components/catalogi/tests/admin/test_statustype_admin.py:62
+#: openzaak/components/catalogi/tests/admin/test_statustype_admin.py:136
 msgid "Statustype kan niet worden verwijderd"
 msgstr ""
 
-#: openzaak/components/catalogi/tests/admin/test_statustype_admin.py:93
+#: openzaak/components/catalogi/tests/admin/test_statustype_admin.py:167
 msgid "Statustypen kan niet worden verwijderd"
 msgstr ""
 
@@ -2793,38 +2888,38 @@ msgstr ""
 msgid "Zaakobjecttypen kan niet worden verwijderd"
 msgstr ""
 
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1003
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1123
-#: openzaak/components/catalogi/tests/test_zaaktype.py:1763
-#: openzaak/components/catalogi/tests/test_zaaktype.py:1784
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1011
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1131
+#: openzaak/components/catalogi/tests/test_zaaktype.py:2276
+#: openzaak/components/catalogi/tests/test_zaaktype.py:2297
 #: openzaak/components/catalogi/validators.py:139
 msgid "Publishing a zaaktype requires at least one roltype to be defined."
 msgstr "Om een zaaktype te publiceren moet minimaal één roltype bestaan."
 
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1024
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1127
-#: openzaak/components/catalogi/tests/test_zaaktype.py:1693
-#: openzaak/components/catalogi/tests/test_zaaktype.py:1800
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1032
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1135
+#: openzaak/components/catalogi/tests/test_zaaktype.py:2206
+#: openzaak/components/catalogi/tests/test_zaaktype.py:2313
 #: openzaak/components/catalogi/validators.py:160
 msgid "Publishing a zaaktype requires at least two statustypes to be defined."
 msgstr ""
 "Om een zaaktype te publiceren moeten minimaal twee statustypen (begin en "
 "eind)  bestaan."
 
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1066
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1125
-#: openzaak/components/catalogi/tests/test_zaaktype.py:1737
-#: openzaak/components/catalogi/tests/test_zaaktype.py:1792
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1074
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1133
+#: openzaak/components/catalogi/tests/test_zaaktype.py:2250
+#: openzaak/components/catalogi/tests/test_zaaktype.py:2305
 #: openzaak/components/catalogi/validators.py:149
 msgid ""
 "Publishing a zaaktype requires at least one resultaattype to be defined."
 msgstr "Om een zaaktype te publiceren moet minimaal één resultaattype bestaan."
 
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1359
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1367
 msgid "Zaaktype kan niet worden verwijderd"
 msgstr ""
 
-#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1386
+#: openzaak/components/catalogi/tests/admin/test_zaaktype_admin.py:1394
 msgid "Zaaktypen kan niet worden verwijderd"
 msgstr ""
 
@@ -2881,31 +2976,31 @@ msgstr ""
 "valideren van waarden. Je kan beter de duur in grotere tijdseenheden opgeven "
 "(dagen/maanden/jaren)."
 
-#: openzaak/components/documenten/admin.py:218
+#: openzaak/components/documenten/admin.py:219
 msgid "Contactpersoon"
 msgstr ""
 
-#: openzaak/components/documenten/admin.py:227
+#: openzaak/components/documenten/admin.py:228
 msgid "Afwijkend binnenlands correspondentieadres verzending"
 msgstr ""
 
-#: openzaak/components/documenten/admin.py:240
+#: openzaak/components/documenten/admin.py:241
 msgid "Afwijkend buitenlands correspondentieadres verzending"
 msgstr ""
 
-#: openzaak/components/documenten/admin.py:251
+#: openzaak/components/documenten/admin.py:252
 msgid "Afwijkend correspondentie postadres verzending"
 msgstr ""
 
-#: openzaak/components/documenten/admin.py:292
+#: openzaak/components/documenten/admin.py:293
 msgid "Een canonical moet minstens 1 versie hebben"
 msgstr ""
 
-#: openzaak/components/documenten/admin.py:304
+#: openzaak/components/documenten/admin.py:305
 msgid "versies"
 msgstr ""
 
-#: openzaak/components/documenten/admin.py:375
+#: openzaak/components/documenten/admin.py:376
 #: openzaak/components/documenten/tests/azure/admin/test_eio.py:112
 #: openzaak/components/documenten/tests/s3/admin/test_eio.py:112
 #, python-brace-format
@@ -2913,39 +3008,39 @@ msgid "Something went wrong while trying to write the file to {storage}."
 msgstr ""
 "Er ging iets fout bij het wegschrijven van het bestand naar de {storage}."
 
-#: openzaak/components/documenten/admin.py:431
-#: openzaak/components/zaken/api/serializers/zaken.py:538
+#: openzaak/components/documenten/admin.py:432
+#: openzaak/components/zaken/api/serializers/zaken.py:548
 msgid "Identificatie"
 msgstr ""
 
-#: openzaak/components/documenten/admin.py:444
+#: openzaak/components/documenten/admin.py:445
 msgid "Typering"
 msgstr ""
 
-#: openzaak/components/documenten/admin.py:454
+#: openzaak/components/documenten/admin.py:455
 msgid "Documentgegevens"
 msgstr ""
 
-#: openzaak/components/documenten/admin.py:474
+#: openzaak/components/documenten/admin.py:475
 msgid "Verzending/ontvangst"
 msgstr ""
 
-#: openzaak/components/documenten/admin.py:484
+#: openzaak/components/documenten/admin.py:485
 msgid "Ondertekening"
 msgstr ""
 
-#: openzaak/components/documenten/admin.py:494
+#: openzaak/components/documenten/admin.py:495
 msgid "Integriteit"
 msgstr ""
 
-#: openzaak/components/documenten/admin.py:507
-#: openzaak/components/documenten/api/serializers.py:337
+#: openzaak/components/documenten/admin.py:508
+#: openzaak/components/documenten/api/serializers.py:343
 msgid "locked"
 msgstr "geblokkeerd"
 
-#: openzaak/components/documenten/admin.py:525
-#: openzaak/components/documenten/api/viewsets.py:288
-#: openzaak/components/documenten/tests/admin/test_eio.py:184
+#: openzaak/components/documenten/admin.py:526
+#: openzaak/components/documenten/api/viewsets.py:293
+#: openzaak/components/documenten/tests/admin/test_eio.py:223
 msgid ""
 "All relations to the document must be destroyed before destroying the "
 "document"
@@ -2953,91 +3048,89 @@ msgstr ""
 "Alle relaties met dit document moeten verbroken worden voor je het document "
 "zelf mag verwijderen."
 
-#: openzaak/components/documenten/admin.py:533
-#: openzaak/components/documenten/api/viewsets.py:298
-#: openzaak/components/documenten/tests/admin/test_eio.py:207
+#: openzaak/components/documenten/admin.py:534
+#: openzaak/components/documenten/api/viewsets.py:303
+#: openzaak/components/documenten/tests/admin/test_eio.py:246
 msgid "Locked objects cannot be destroyed"
 msgstr "Gelockte objecten mogen niet worden verwijderd"
 
 #: openzaak/components/documenten/api/filters.py:108
-#: openzaak/components/documenten/models.py:433
+#: openzaak/components/documenten/models.py:447
 msgid "Een lijst van trefwoorden gescheiden door comma's."
 msgstr ""
 
 #: openzaak/components/documenten/api/filters.py:248
-#: openzaak/components/documenten/api/serializers.py:923
+#: openzaak/components/documenten/api/serializers.py:978
 msgid ""
 "URL-referentie naar het gerelateerde OBJECT (in deze of een andere API)."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:110
+#: openzaak/components/documenten/api/serializers.py:116
 msgid "The provided base64 data has incorrect padding"
 msgstr "De aangeleverde base64-data heeft een ongeldige padding"
 
-#: openzaak/components/documenten/api/serializers.py:250
+#: openzaak/components/documenten/api/serializers.py:256
 msgid ""
 "Indicatie of dit bestandsdeel volledig is geupload. Dat wil zeggen: het "
 "aantal bytes dat staat genoemd bij grootte is daadwerkelijk ontvangen."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:268
+#: openzaak/components/documenten/api/serializers.py:274
 #, python-brace-format
 msgid ""
 "Het aangeleverde bestand heeft een afwijkende bestandsgrootte (volgens het "
 "`omvang`-veld).Verwachting: {expected}b, ontvangen: {received}b"
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:277
-#: openzaak/components/documenten/api/serializers.py:706
-#: openzaak/components/documenten/api/serializers.py:808
+#: openzaak/components/documenten/api/serializers.py:283
+#: openzaak/components/documenten/api/serializers.py:728
+#: openzaak/components/documenten/api/serializers.py:834
 msgid "Lock id is not correct"
 msgstr "Het lock ID is niet geldig"
 
-#: openzaak/components/documenten/api/serializers.py:294
-#, python-brace-format
-msgid ""
-"Minimal accepted size of uploaded file = {settings.MIN_UPLOAD_SIZE} bytes "
-msgstr ""
-"Minimale toegestane grootte van uploads = {settings.MIN_UPLOAD_SIZE} bytes "
-
-#: openzaak/components/documenten/api/serializers.py:304
-#: openzaak/components/documenten/models.py:367
+#: openzaak/components/documenten/api/serializers.py:310
+#: openzaak/components/documenten/models.py:379
 msgid "Aantal bytes dat de inhoud van INFORMATIEOBJECT in beslag neemt."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:307
+#: openzaak/components/documenten/api/serializers.py:313
 msgid "integriteit"
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:311
+#: openzaak/components/documenten/api/serializers.py:317
 msgid ""
 "Uitdrukking van mate van volledigheid en onbeschadigd zijn van digitaal "
 "bestand."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:319
-#: openzaak/components/documenten/models.py:206
+#: openzaak/components/documenten/api/serializers.py:325
+#: openzaak/components/documenten/models.py:208
 msgid "URL-referentie naar het INFORMATIEOBJECTTYPE (in de Catalogi API)."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:328
+#: openzaak/components/documenten/api/serializers.py:334
 msgid "ondertekening"
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:332
+#: openzaak/components/documenten/api/serializers.py:338
 msgid ""
 "Aanduiding van de rechtskracht van een informatieobject. Mag niet van een "
 "waarde zijn voorzien als de `status` de waarde 'in bewerking' of 'ter "
 "vaststelling' heeft."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:341
+#: openzaak/components/documenten/api/serializers.py:347
 msgid ""
 "Geeft aan of het document gelocked is. Alleen als een document gelocked is, "
 "mogen er aanpassingen gemaakt worden."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:404
+#: openzaak/components/documenten/api/serializers.py:358
+#: openzaak/components/documenten/models.py:219
+msgid "inhoud is vervallen"
+msgstr ""
+
+#: openzaak/components/documenten/api/serializers.py:419
 msgid ""
 "**DEPRECATED** Dit attribuut is verplaatst naar resource Verzending.\n"
 "\n"
@@ -3050,7 +3143,7 @@ msgid ""
 "rol speelt."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:416
+#: openzaak/components/documenten/api/serializers.py:431
 msgid ""
 "**DEPRECATED** Dit attribuut is verplaatst naar resource Verzending.\n"
 "\n"
@@ -3062,39 +3155,39 @@ msgid ""
 "rol speelt."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:450
+#: openzaak/components/documenten/api/serializers.py:465
 msgid ""
 "De indicatie kan niet weggehaald worden of ongespecifieerd zijn als er "
 "Gebruiksrechten gedefinieerd zijn."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:461
+#: openzaak/components/documenten/api/serializers.py:476
 msgid ""
 "De indicatie moet op 'ja' gezet worden door `gebruiksrechten` aan te maken, "
 "dit kan niet direct op deze resource."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:489
+#: openzaak/components/documenten/api/serializers.py:504
 msgid "The size of upload file should match the 'bestandsomvang' field"
 msgstr ""
 "De bestandsomvang van de upload moet overeenkomen met het 'bestandsomvang'-"
 "veld"
 
-#: openzaak/components/documenten/api/serializers.py:510
+#: openzaak/components/documenten/api/serializers.py:525
 msgid "The size of upload file should match bestandsomvang field"
 msgstr ""
 "De bestandsomvang van de upload moet overeenkomen met het 'bestandsomvang'-"
 "veld"
 
-#: openzaak/components/documenten/api/serializers.py:694
+#: openzaak/components/documenten/api/serializers.py:716
 msgid "Unlocked document can't be modified"
 msgstr "Een geblokkeerd document kan niet gewijzigd worden"
 
-#: openzaak/components/documenten/api/serializers.py:701
+#: openzaak/components/documenten/api/serializers.py:723
 msgid "Lock id must be provided"
 msgstr "Je moet het lock ID meegeven"
 
-#: openzaak/components/documenten/api/serializers.py:724
+#: openzaak/components/documenten/api/serializers.py:746
 msgid ""
 "Lock id generated if the large file is created and should be used while "
 "updating the document. Documents with base64 encoded files are created "
@@ -3104,24 +3197,36 @@ msgstr ""
 "bij document updates. Documenten met base64-encoded bestandsdata worden "
 "zonder lock aangemaakt."
 
-#: openzaak/components/documenten/api/serializers.py:774
+#: openzaak/components/documenten/api/serializers.py:796
 msgid "The document is already locked"
 msgstr "Het document is al geblokkeerd"
 
-#: openzaak/components/documenten/api/serializers.py:818
+#: openzaak/components/documenten/api/serializers.py:844
 msgid "Upload of part files is not complete"
 msgstr "Nog niet alle bestandsdelen zijn volledig geüpload"
 
-#: openzaak/components/documenten/api/serializers.py:823
+#: openzaak/components/documenten/api/serializers.py:849
 msgid "Either file should be upload or the file size = 0"
 msgstr "Je moet een bestand uploaden of de bestandsomvang op 0 zetten"
 
-#: openzaak/components/documenten/api/serializers.py:878
-#: openzaak/components/zaken/api/serializers/zaken.py:762
+#: openzaak/components/documenten/api/serializers.py:923
+msgid ""
+"De elementen (fields) die worden teruggegeven in de respons conform het "
+"expand-mechanisme. Het voorbeeld geeft aan hoe het werkt. Hierin betekent "
+"\"*\" dat alle elementen van een resource worden teruggegeven.\n"
+"\n"
+"Voor gerelateerde resources uit de Catalogi API is `catalogi.lezen` nodig.\n"
+"\n"
+"**Let op:** Het gebruik van het \"fields\" en \"expand\" element is mutual "
+"exclusive. Of je gebruikt de één of de ander maar nooit te gelijk."
+msgstr ""
+
+#: openzaak/components/documenten/api/serializers.py:933
+#: openzaak/components/zaken/api/serializers/zaken.py:824
 msgid "Array of unieke resource identifiers (UUID4)"
 msgstr "Lijst van unieke resource identifiers (UUID4)"
 
-#: openzaak/components/documenten/api/serializers.py:1027
+#: openzaak/components/documenten/api/serializers.py:1082
 msgid ""
 "Het correspondentieadres, betreffende een adresseerbaar object, van de "
 "BETROKKENE, zijnde afzender of geadresseerde, zoals vermeld in het ontvangen "
@@ -3129,7 +3234,7 @@ msgid ""
 "binnenlandse correspondentieadres van BETROKKENE."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:1040
+#: openzaak/components/documenten/api/serializers.py:1095
 msgid ""
 "De gegevens van het adres in het buitenland van BETROKKENE, zijnde afzender "
 "of geadresseerde, zoals vermeld in het ontvangen of verzonden "
@@ -3137,7 +3242,7 @@ msgid ""
 "BETROKKENE."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:1052
+#: openzaak/components/documenten/api/serializers.py:1107
 msgid ""
 "De gegevens die tezamen een postbusadres of antwoordnummeradres vormen van "
 "BETROKKENE, zijnde afzender of geadresseerde, zoals vermeld in het ontvangen "
@@ -3145,8 +3250,8 @@ msgid ""
 "correspondentiegegevens van BETROKKENE."
 msgstr ""
 
-#: openzaak/components/documenten/api/serializers.py:1097
-#: openzaak/components/zaken/api/serializers/zaken.py:253
+#: openzaak/components/documenten/api/serializers.py:1152
+#: openzaak/components/zaken/api/serializers/zaken.py:260
 msgid "Het aantal identificaties om te reserveren."
 msgstr ""
 
@@ -3156,7 +3261,7 @@ msgstr "De velden 'object' en 'informatieobject' moeten samen uniek zijn."
 
 #: openzaak/components/documenten/api/validators.py:82
 #: openzaak/components/documenten/tests/test_validation.py:256
-#: openzaak/components/zaken/api/validators.py:96
+#: openzaak/components/zaken/api/validators.py:97
 #: openzaak/components/zaken/tests/test_zaak_identificatie.py:80
 #, python-brace-format
 msgid ""
@@ -3180,168 +3285,173 @@ msgstr ""
 msgid "Verzending must contain precisely one correspondentieadress"
 msgstr ""
 
-#: openzaak/components/documenten/api/viewsets.py:473
-#: openzaak/components/zaken/api/viewsets.py:398
+#: openzaak/components/documenten/api/viewsets.py:478
+#: openzaak/components/zaken/api/viewsets.py:520
 msgid "Search parameters must be specified"
 msgstr "Je moet zoekparameters opgeven"
 
-#: openzaak/components/documenten/api/viewsets.py:510
+#: openzaak/components/documenten/api/viewsets.py:486
+#: openzaak/components/zaken/api/viewsets.py:529
+msgid "Het gebruik van het `fields` en `expand` element is mutual exclusive."
+msgstr ""
+
+#: openzaak/components/documenten/api/viewsets.py:525
 msgid "Een IMPORT creeren"
 msgstr ""
 
-#: openzaak/components/documenten/api/viewsets.py:532
+#: openzaak/components/documenten/api/viewsets.py:547
 msgid "Een IMPORT bestand uploaden"
 msgstr ""
 
-#: openzaak/components/documenten/api/viewsets.py:552
+#: openzaak/components/documenten/api/viewsets.py:567
 msgid "No response body"
 msgstr ""
 
-#: openzaak/components/documenten/api/viewsets.py:586
+#: openzaak/components/documenten/api/viewsets.py:601
 msgid "De status van een IMPORT opvragen."
 msgstr ""
 
-#: openzaak/components/documenten/api/viewsets.py:607
+#: openzaak/components/documenten/api/viewsets.py:622
 msgid "Het reportage bestand van een IMPORT downloaden."
 msgstr ""
 
-#: openzaak/components/documenten/api/viewsets.py:618
+#: openzaak/components/documenten/api/viewsets.py:633
 msgid "Het reportage bestand van de IMPORT."
 msgstr ""
 
-#: openzaak/components/documenten/api/viewsets.py:641
+#: openzaak/components/documenten/api/viewsets.py:656
 msgid "Een IMPORT verwijderen."
 msgstr ""
 
-#: openzaak/components/documenten/api/viewsets.py:940
+#: openzaak/components/documenten/api/viewsets.py:963
 msgid "The relation between object and informatieobject doesn't exist"
 msgstr "De relatie tussen object en informatieobject bestaat niet"
 
 #: openzaak/components/documenten/apps.py:13
-#: openzaak/components/documenten/models.py:448
+#: openzaak/components/documenten/models.py:462
 msgid "Documenten"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:13
+#: openzaak/components/documenten/constants.py:17
 msgid "In bewerking"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:14
+#: openzaak/components/documenten/constants.py:18
 msgid "Ter vaststelling"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:16
+#: openzaak/components/documenten/constants.py:20
 msgid "Gearchiveerd"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:25
+#: openzaak/components/documenten/constants.py:29
 msgid "Aan het informatieobject wordt nog gewerkt."
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:27
+#: openzaak/components/documenten/constants.py:31
 msgid "Informatieobject gereed maar moet nog vastgesteld worden."
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:30
+#: openzaak/components/documenten/constants.py:34
 msgid ""
 "Informatieobject door bevoegd iets of iemand vastgesteld dan wel ontvangen."
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:33
+#: openzaak/components/documenten/constants.py:37
 msgid ""
 "Informatieobject duurzaam bewaarbaar gemaakt; een gearchiveerd informatie-"
 "element."
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:39
+#: openzaak/components/documenten/constants.py:43
 msgid "CRC-16"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:40
+#: openzaak/components/documenten/constants.py:44
 msgid "CRC-32"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:41
+#: openzaak/components/documenten/constants.py:45
 msgid "CRC-64"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:42
+#: openzaak/components/documenten/constants.py:46
 msgid "Fletcher-4"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:43
+#: openzaak/components/documenten/constants.py:47
 msgid "Fletcher-8"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:44
+#: openzaak/components/documenten/constants.py:48
 msgid "Fletcher-16"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:45
+#: openzaak/components/documenten/constants.py:49
 msgid "Fletcher-32"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:46
+#: openzaak/components/documenten/constants.py:50
 msgid "HMAC"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:47
+#: openzaak/components/documenten/constants.py:51
 msgid "MD5"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:48
+#: openzaak/components/documenten/constants.py:52
 msgid "SHA-1"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:49
+#: openzaak/components/documenten/constants.py:53
 msgid "SHA-256"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:50
+#: openzaak/components/documenten/constants.py:54
 msgid "SHA-512"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:51
+#: openzaak/components/documenten/constants.py:55
 msgid "SHA-3"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:55
+#: openzaak/components/documenten/constants.py:59
 msgid "Analoog"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:56
+#: openzaak/components/documenten/constants.py:60
 msgid "Digitaal"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:57
+#: openzaak/components/documenten/constants.py:61
 msgid "PKI"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:68
+#: openzaak/components/documenten/constants.py:72
 msgid "Afzender"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:69
+#: openzaak/components/documenten/constants.py:73
 msgid "Geadresseerde"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:73
+#: openzaak/components/documenten/constants.py:77
 msgid "Antwoordnummer"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:74
+#: openzaak/components/documenten/constants.py:78
 msgid "Postbusnummer"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:78
+#: openzaak/components/documenten/constants.py:82
 msgid "Filesystem storage"
 msgstr "Bestandssysteemopslag"
 
-#: openzaak/components/documenten/constants.py:79
+#: openzaak/components/documenten/constants.py:83
 msgid "Azure Blob Storage"
 msgstr ""
 
-#: openzaak/components/documenten/constants.py:80
+#: openzaak/components/documenten/constants.py:84
 msgid "S3 Storage"
 msgstr ""
 
@@ -3406,12 +3516,12 @@ msgid ""
 "Choose your action [1-3]:\n"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:100
-#: openzaak/components/zaken/models/zaken.py:1738
+#: openzaak/components/documenten/models.py:102
+#: openzaak/components/zaken/models/zaken.py:1743
 msgid "status"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:105
+#: openzaak/components/documenten/models.py:107
 msgid ""
 "Aanduiding van de stand van zaken van een INFORMATIEOBJECT. De waarden 'in "
 "bewerking' en 'ter vaststelling' komen niet voor als het attribuut "
@@ -3420,12 +3530,12 @@ msgid ""
 "wijzigbaar Formaat dient te hebben."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:118
-#: openzaak/components/documenten/models.py:902
+#: openzaak/components/documenten/models.py:120
+#: openzaak/components/documenten/models.py:912
 msgid "ontvangstdatum"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:122
+#: openzaak/components/documenten/models.py:124
 msgid ""
 "De datum waarop het INFORMATIEOBJECT ontvangen is. Verplicht te registreren "
 "voor INFORMATIEOBJECTen die van buiten de zaakbehandelende organisatie(s) "
@@ -3435,12 +3545,12 @@ msgid ""
 "rol speelt."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:132
-#: openzaak/components/documenten/models.py:918
+#: openzaak/components/documenten/models.py:134
+#: openzaak/components/documenten/models.py:928
 msgid "verzenddatum"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:136
+#: openzaak/components/documenten/models.py:138
 msgid ""
 "De datum waarop het INFORMATIEOBJECT verzonden is, zoals deze op het "
 "INFORMATIEOBJECT vermeld is. Dit geldt voor zowel inkomende als uitgaande "
@@ -3451,11 +3561,11 @@ msgid ""
 "rol speelt."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:147
+#: openzaak/components/documenten/models.py:149
 msgid "indicatie gebruiksrecht"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:152
+#: openzaak/components/documenten/models.py:154
 msgid ""
 "Indicatie of er beperkingen gelden aangaande het gebruik van het "
 "informatieobject anders dan raadpleging. Dit veld mag `null` zijn om aan te "
@@ -3464,42 +3574,38 @@ msgid ""
 "GEBRUIKSRECHTen resource."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:165
+#: openzaak/components/documenten/models.py:167
 msgid "ondertekeningsoort"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:170
+#: openzaak/components/documenten/models.py:172
 msgid "Aanduiding van de wijze van ondertekening van het INFORMATIEOBJECT"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:174
+#: openzaak/components/documenten/models.py:176
 msgid "ondertekeningdatum"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:178
+#: openzaak/components/documenten/models.py:180
 msgid ""
 "De datum waarop de ondertekening van het INFORMATIEOBJECT heeft "
 "plaatsgevonden."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:186
+#: openzaak/components/documenten/models.py:188
 msgid "informatieobjecttype relative url"
 msgstr "relatieve informatieobjecttype-url"
 
-#: openzaak/components/documenten/models.py:194
+#: openzaak/components/documenten/models.py:196
 msgid "extern informatieobjecttype"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:199
+#: openzaak/components/documenten/models.py:201
 msgid ""
 "URL-referentie naar extern INFORMATIEOBJECTTYPE (in een andere Catalogi API)."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:217
-msgid "inhoud is vervallen"
-msgstr ""
-
-#: openzaak/components/documenten/models.py:222
+#: openzaak/components/documenten/models.py:224
 msgid ""
 "Geeft aan of de inhoud van het INFORMATIEOBJECT al dan niet vervallen, dus "
 "niet langer geldig is.\n"
@@ -3509,214 +3615,225 @@ msgid ""
 "niet vervallen is."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:230
+#: openzaak/components/documenten/models.py:232
 msgid "tonen aan initiator"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:233
+#: openzaak/components/documenten/models.py:235
 msgid ""
 "Geeft aan of het INFORMATIEOBJECT getoond mag worden aan de initiator van de "
 "zaak waarin het INFORMATIEOBJECT is opgenomen."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:355
+#: openzaak/components/documenten/models.py:240
+msgid "Is gereed voor publicatie"
+msgstr ""
+
+#: openzaak/components/documenten/models.py:245
+msgid ""
+"Geeft aan of het INFORMATIEOBJECT gereed is voor publicatie. Dit veld mag "
+"`null` zijn om aan te geven dat de gereedheid voor publicatie nog niet "
+"bekend is."
+msgstr ""
+
+#: openzaak/components/documenten/models.py:367
 msgid "bestandsnaam"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:359
+#: openzaak/components/documenten/models.py:371
 msgid ""
 "De naam van het fysieke bestand waarin de inhoud van het informatieobject is "
 "vastgelegd, inclusief extensie."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:365
+#: openzaak/components/documenten/models.py:377
 msgid "bestandsomvang"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:382
+#: openzaak/components/documenten/models.py:396
 msgid "integriteit algoritme"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:386
+#: openzaak/components/documenten/models.py:400
 msgid "Aanduiding van algoritme, gebruikt om de checksum te maken."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:389
+#: openzaak/components/documenten/models.py:403
 msgid "integriteit waarde"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:392
+#: openzaak/components/documenten/models.py:406
 msgid "De waarde van de checksum."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:395
+#: openzaak/components/documenten/models.py:409
 msgid "integriteit datum"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:398
+#: openzaak/components/documenten/models.py:412
 msgid "Datum waarop de checksum is gemaakt."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:412
+#: openzaak/components/documenten/models.py:426
 msgid ""
 "Het (automatische) versienummer van het INFORMATIEOBJECT. Deze begint bij 1 "
 "als het INFORMATIEOBJECT aangemaakt wordt."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:419
+#: openzaak/components/documenten/models.py:433
 msgid ""
 "Een datumtijd in ISO8601 formaat waarop deze versie van het INFORMATIEOBJECT "
 "is aangemaakt of gewijzigd."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:426
+#: openzaak/components/documenten/models.py:440
 msgid "De essentiële opmaakaspecten van een INFORMATIEOBJECT."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:447
+#: openzaak/components/documenten/models.py:461
 msgid "Document"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:513
+#: openzaak/components/documenten/models.py:522
 msgid "EnkelvoudigInformatieObject UUID"
 msgstr "EnkelvoudigInformatieObject UUID"
 
-#: openzaak/components/documenten/models.py:515
+#: openzaak/components/documenten/models.py:524
 msgid ""
 "De unieke identifier van het gerelateerde EnkelvoudigInformatieObject in het "
 "achterliggende Document Management Systeem."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:522
+#: openzaak/components/documenten/models.py:531
 msgid "Een volgnummer dat de volgorde van de bestandsdelen aangeeft."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:525
+#: openzaak/components/documenten/models.py:534
 msgid "De grootte van dit specifieke bestandsdeel."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:530
+#: openzaak/components/documenten/models.py:539
 msgid "De (binaire) bestandsinhoud van dit specifieke bestandsdeel."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:533
+#: openzaak/components/documenten/models.py:542
 msgid "datetime created"
 msgstr "aanmaakdatum/tijd"
 
-#: openzaak/components/documenten/models.py:601
+#: openzaak/components/documenten/models.py:610
 msgid "omschrijving voorwaarden"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:603
+#: openzaak/components/documenten/models.py:612
 msgid ""
 "Omschrijving van de van toepassing zijnde voorwaarden aan het gebruik anders "
 "dan raadpleging"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:608
+#: openzaak/components/documenten/models.py:617
 msgid "startdatum"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:610
+#: openzaak/components/documenten/models.py:619
 msgid ""
 "Begindatum van de periode waarin de gebruiksrechtvoorwaarden van toepassing "
 "zijn. Doorgaans is de datum van creatie van het informatieobject de "
 "startdatum."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:616
+#: openzaak/components/documenten/models.py:625
 msgid "einddatum"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:620
+#: openzaak/components/documenten/models.py:629
 msgid ""
 "Einddatum van de periode waarin de gebruiksrechtvoorwaarden van toepassing "
 "zijn."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:628
+#: openzaak/components/documenten/models.py:637
 msgid "gebruiksrecht informatieobject"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:629
+#: openzaak/components/documenten/models.py:638
 msgid "gebruiksrechten informatieobject"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:687
+#: openzaak/components/documenten/models.py:697
 #: openzaak/components/zaken/models/zaken.py:1884
 msgid "besluit relative url"
 msgstr "relatieve besluit-url"
 
-#: openzaak/components/documenten/models.py:695
+#: openzaak/components/documenten/models.py:705
 msgid "extern object"
 msgstr "extern object"
 
-#: openzaak/components/documenten/models.py:730
+#: openzaak/components/documenten/models.py:740
 msgid "objectinformatieobject"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:731
+#: openzaak/components/documenten/models.py:741
 msgid "objectinformatieobjecten"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:788
+#: openzaak/components/documenten/models.py:798
 #, python-brace-format
 msgid "Relation between {document} and {object}"
 msgstr "Relatie tussen {document} en {object}"
 
-#: openzaak/components/documenten/models.py:844
+#: openzaak/components/documenten/models.py:854
 msgid "betrokkene"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:846
+#: openzaak/components/documenten/models.py:856
 msgid ""
 "URL-referentie naar de betrokkene waarvan het informatieobject is ontvangen "
 "of waaraan dit is verzonden."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:852
+#: openzaak/components/documenten/models.py:862
 msgid "informatieobject"
 msgstr "informatieobject"
 
-#: openzaak/components/documenten/models.py:854
+#: openzaak/components/documenten/models.py:864
 msgid "URL-referentie naar het informatieobject dat is ontvangen of verzonden."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:864
+#: openzaak/components/documenten/models.py:874
 msgid ""
 "Omschrijving van de aard van de relatie van de BETROKKENE tot het "
 "INFORMATIEOBJECT."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:872
+#: openzaak/components/documenten/models.py:882
 msgid "telefoonnummer van de ontvanger of afzender."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:876
+#: openzaak/components/documenten/models.py:886
 msgid "faxnummer"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:878
+#: openzaak/components/documenten/models.py:888
 msgid "faxnummer van de ontvanger of afzender."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:884
+#: openzaak/components/documenten/models.py:894
 msgid "emailadres van de ontvanger of afzender."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:888
+#: openzaak/components/documenten/models.py:898
 msgid "mijn overheid"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:891
+#: openzaak/components/documenten/models.py:901
 msgid "is het informatieobject verzonden via mijnOverheid naar de ontvanger."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:897
+#: openzaak/components/documenten/models.py:907
 msgid "Verduidelijking van de afzender- of geadresseerde-relatie."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:904
+#: openzaak/components/documenten/models.py:914
 msgid ""
 "De datum waarop het INFORMATIEOBJECT ontvangen is. Verplicht te registreren "
 "voor INFORMATIEOBJECTen die van buiten de zaakbehandelende organisatie(s) "
@@ -3727,7 +3844,7 @@ msgid ""
 "Verplicht gevuld wanneer aardRelatie de waarde 'afzender' heeft."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:920
+#: openzaak/components/documenten/models.py:930
 msgid ""
 "De datum waarop het INFORMATIEOBJECT verzonden is, zoals deze op het "
 "INFORMATIEOBJECT vermeld is. Dit geldt voor zowel inkomende als uitgaande "
@@ -3738,176 +3855,182 @@ msgid ""
 "rol speelt. Vervangt het gelijknamige attribuut uit Informatieobject."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:934
+#: openzaak/components/documenten/models.py:944
 msgid "contactpersoon"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:936
+#: openzaak/components/documenten/models.py:946
 msgid ""
 "URL-referentie naar de persoon die als aanspreekpunt fungeert voor de "
 "BETROKKENE inzake het ontvangen of verzonden INFORMATIEOBJECT."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:942
+#: openzaak/components/documenten/models.py:952
 msgid "contactpersoonnaam"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:944
+#: openzaak/components/documenten/models.py:954
 msgid ""
 "De opgemaakte naam van de persoon die als aanspreekpunt fungeert voorde "
 "BETROKKENE inzake het ontvangen of verzonden INFORMATIEOBJECT."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:952
+#: openzaak/components/documenten/models.py:962
 msgid "huisletter"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:962
+#: openzaak/components/documenten/models.py:972
 msgid "huisnummer"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:972
+#: openzaak/components/documenten/models.py:982
 msgid "huisnummer toevoeging"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:982
+#: openzaak/components/documenten/models.py:992
 msgid "naam openbare ruimte"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:991
+#: openzaak/components/documenten/models.py:1001
 msgid "postcode"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:993
+#: openzaak/components/documenten/models.py:1003
 msgid ""
 "De door TNT Post vastgestelde code behorende bij een bepaalde combinatie van "
 "een naam van een woonplaats, naam van een openbare ruimte en een huisnummer."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:999
-#: openzaak/components/documenten/models.py:1099
+#: openzaak/components/documenten/models.py:1009
+#: openzaak/components/documenten/models.py:1109
 msgid "woonplaatsnaam"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1025
+#: openzaak/components/documenten/models.py:1035
 msgid "adres buitenland 1"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1028
+#: openzaak/components/documenten/models.py:1038
 msgid ""
 "Het eerste deel dat behoort bij het afwijkend buitenlandse "
 "correspondentieadres van de betrokkene in zijn/haar rol bij de zaak."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1034
+#: openzaak/components/documenten/models.py:1044
 msgid "adres buitenland 2"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1037
+#: openzaak/components/documenten/models.py:1047
 msgid ""
 "Het tweede deel dat behoort bij het afwijkend buitenlandse "
 "correspondentieadres van de betrokkene in zijn/haar rol bij de zaak."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1043
+#: openzaak/components/documenten/models.py:1053
 msgid "adres buitenland 3"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1046
+#: openzaak/components/documenten/models.py:1056
 msgid ""
 "Het derde deel dat behoort bij het afwijkend buitenlandse "
 "correspondentieadres van de betrokkene in zijn/haar rol bij de zaak."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1052
+#: openzaak/components/documenten/models.py:1062
 msgid "land postadres"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1054
+#: openzaak/components/documenten/models.py:1064
 msgid ""
 "Het LAND dat behoort bij het afwijkend buitenlandse correspondentieadres van "
 "de betrokkene in zijn/haar rol bij de zaak."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1074
+#: openzaak/components/documenten/models.py:1084
 msgid "postbus-of antwoordnummer"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1077
+#: openzaak/components/documenten/models.py:1087
 msgid ""
 "De numerieke aanduiding zoals deze door de Nederlandse PTT is vastgesteld "
 "voor postbusadressen en antwoordnummeradressen."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1084
+#: openzaak/components/documenten/models.py:1094
 msgid "postadres postcode"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1086
+#: openzaak/components/documenten/models.py:1096
 msgid ""
 "De officiële Nederlandse PTT codering, bestaande uit een numerieke "
 "woonplaatscode en een alfabetische lettercode."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1092
+#: openzaak/components/documenten/models.py:1102
 msgid "postadrestype"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1095
+#: openzaak/components/documenten/models.py:1105
 msgid "Aanduiding van het soort postadres."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1102
+#: openzaak/components/documenten/models.py:1112
 msgid ""
 "De door het bevoegde gemeentelijke orgaan aan een WOONPLAATS toegekende "
 "benaming."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1120
+#: openzaak/components/documenten/models.py:1130
 msgid "Verzending"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1121
+#: openzaak/components/documenten/models.py:1131
 msgid "Verzendingen"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1124
+#: openzaak/components/documenten/models.py:1134
 #, python-format
 msgid "Verzending %(uuid)s"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1152
+#: openzaak/components/documenten/models.py:1162
 msgid "De datum en tijd waarop het document werd gereserveerd."
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1162
+#: openzaak/components/documenten/models.py:1172
 msgid "gereserveerd document"
 msgstr ""
 
-#: openzaak/components/documenten/models.py:1163
+#: openzaak/components/documenten/models.py:1173
 msgid "gereserveerde documenten"
 msgstr ""
 
-#: openzaak/components/documenten/tests/admin/test_eio.py:159
+#: openzaak/components/documenten/tests/admin/test_eio.py:198
 msgid "Gelockte objecten mogen niet worden verwijderd"
 msgstr ""
 
-#: openzaak/components/documenten/tests/admin/test_eio.py:244
+#: openzaak/components/documenten/tests/admin/test_eio.py:283
 #, python-format
 msgid "Constraint “%(name)s” is violated."
 msgstr ""
 
-#: openzaak/components/documenten/validators.py:37
+#: openzaak/components/documenten/validators.py:42
 #, python-brace-format
 msgid ""
 "De statuswaarden `{values}` zijn niet van toepassing op ontvangen documenten."
 msgstr ""
 
-#: openzaak/components/zaken/admin/zaken.py:225
+#: openzaak/components/documenten/validators.py:68
+msgid ""
+"De bestandsnaam van de inhoud mag niet langer zijn dan 255 tekens, inclusief "
+"de extensie."
+msgstr ""
+
+#: openzaak/components/zaken/admin/zaken.py:227
 msgid "The 'waarde' value doesn't match the related eigenschap.specificatie"
 msgstr ""
 
-#: openzaak/components/zaken/admin/zaken.py:485
+#: openzaak/components/zaken/admin/zaken.py:487
 msgid ""
 "Je moet een gerelateerde zaak opgeven: selecteer een zaak of vul een externe "
 "URL in."
@@ -3917,27 +4040,48 @@ msgstr ""
 msgid "You are not allowed to modify closed zaak data."
 msgstr "Je mag geen gegevens aanpassen van een gesloten zaak."
 
-#: openzaak/components/zaken/api/filters.py:54
+#: openzaak/components/zaken/api/filters.py:62
 msgid "Eigen"
 msgstr ""
 
-#: openzaak/components/zaken/api/filters.py:55
+#: openzaak/components/zaken/api/filters.py:63
 msgid "Gemachtigde"
 msgstr ""
 
-#: openzaak/components/zaken/api/filters.py:56
+#: openzaak/components/zaken/api/filters.py:64
 msgid "Machtiginggever"
 msgstr ""
 
-#: openzaak/components/zaken/api/filters.py:306
+#: openzaak/components/zaken/api/filters.py:314
 msgid "Het veld waarop de resultaten geordend worden."
 msgstr ""
 
-#: openzaak/components/zaken/api/filters.py:466
-#: openzaak/components/zaken/api/serializers/zaken.py:830
+#: openzaak/components/zaken/api/filters.py:479
+#: openzaak/components/zaken/api/serializers/zaken.py:902
 msgid ""
 "Het gegeven is afleidbaar uit de historie van de attribuutsoort Datum status "
 "gezet van van alle statussen bij de desbetreffende zaak."
+msgstr ""
+
+#: openzaak/components/zaken/api/serializers/address.py:79
+msgid ""
+"Dit veld is verkeerd gespeld en is daarom deprecated. Het wordt vervangen "
+"door `aoaIdentificatie`. Als `aoaIdentificatie` nog niet wordt gebruikt dan "
+"is dit veld nog steeds verplicht voor backwards compatibility."
+msgstr ""
+
+#: openzaak/components/zaken/api/serializers/address.py:90
+msgid ""
+"De unieke identificatie van het OBJECT. Als `oaoIdentificatie` niet meer "
+"wordt gebruikt dan is dit veld verplicht."
+msgstr ""
+
+#: openzaak/components/zaken/api/serializers/address.py:125
+msgid "Geef `oaoIdentificatie` of `aoaIdentificatie` op, maar niet beide."
+msgstr ""
+
+#: openzaak/components/zaken/api/serializers/address.py:135
+msgid "Geef `aoaIdentificatie` op als `oaoIdentificatie` niet is opgegeven."
 msgstr ""
 
 #: openzaak/components/zaken/api/serializers/authentication_context.py:23
@@ -4176,7 +4320,7 @@ msgstr ""
 #: openzaak/components/zaken/api/serializers/betrokkenen.py:91
 #: openzaak/components/zaken/api/serializers/betrokkenen.py:161
 #: openzaak/components/zaken/api/serializers/betrokkenen.py:216
-#: openzaak/components/zaken/models/zaken.py:1214
+#: openzaak/components/zaken/models/zaken.py:1219
 msgid "authentication context"
 msgstr "authenticatiecontext"
 
@@ -4193,114 +4337,114 @@ msgid ""
 "Use `null` if unknown or when creating a role other than the `initiator`."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaakobjecten.py:136
-#: openzaak/components/zaken/models/zaken.py:1429
+#: openzaak/components/zaken/api/serializers/zaakobjecten.py:142
+#: openzaak/components/zaken/models/zaken.py:1434
 msgid "definitie object type overige"
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaakobjecten.py:198
+#: openzaak/components/zaken/api/serializers/zaakobjecten.py:204
 msgid "object or objectIdentificatie must be provided"
 msgstr "Je moet een object-url of objectIdentificatie opgeven"
 
-#: openzaak/components/zaken/api/serializers/zaakobjecten.py:233
+#: openzaak/components/zaken/api/serializers/zaakobjecten.py:239
 msgid ""
 "Als `objectType` de waarde \"overige\" heeft, moet `objectTypeOverige` of "
 "`objectTypeOverigeDefinitie` van een waarde voorzien zijn."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaakobjecten.py:243
+#: openzaak/components/zaken/api/serializers/zaakobjecten.py:249
 msgid ""
 "Als `objectType` niet de waarde \"overige\" heeft, mag `objectTypeOverige` "
 "niet van een waarde voorzien zijn."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:152
-#: openzaak/components/zaken/api/serializers/zaken.py:171
+#: openzaak/components/zaken/api/serializers/zaken.py:159
+#: openzaak/components/zaken/api/serializers/zaken.py:178
 msgid "Reden"
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:152
+#: openzaak/components/zaken/api/serializers/zaken.py:159
 msgid "Duur"
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:166
+#: openzaak/components/zaken/api/serializers/zaken.py:173
 msgid "Indicatie"
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:168
+#: openzaak/components/zaken/api/serializers/zaken.py:175
 msgid "Eerdere opschorting"
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:315
+#: openzaak/components/zaken/api/serializers/zaken.py:322
 msgid "URL-referenties naar ZAAK-EIGENSCHAPPen."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:323
+#: openzaak/components/zaken/api/serializers/zaken.py:330
 msgid "URL-referenties naar ROLLen."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:331
+#: openzaak/components/zaken/api/serializers/zaken.py:338
 msgid "Indien geen status bekend is, dan is de waarde 'null'"
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:339
-#: openzaak/components/zaken/api/serializers/zaken.py:839
+#: openzaak/components/zaken/api/serializers/zaken.py:346
+#: openzaak/components/zaken/api/serializers/zaken.py:911
 msgid "URL-referenties naar ZAAKINFORMATIEOBJECTen."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:347
+#: openzaak/components/zaken/api/serializers/zaken.py:354
 msgid "URL-referenties naar ZAAKOBJECTen."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:361
+#: openzaak/components/zaken/api/serializers/zaken.py:368
 msgid "Uitleg bij `betalingsindicatie`."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:368
-#: openzaak/components/zaken/api/serializers/zaken.py:738
+#: openzaak/components/zaken/api/serializers/zaken.py:375
+#: openzaak/components/zaken/api/serializers/zaken.py:755
 msgid ""
 "Gegevens omtrent het verlengen van de doorlooptijd van de behandeling van de "
 "ZAAK"
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:376
-#: openzaak/components/zaken/api/serializers/zaken.py:726
+#: openzaak/components/zaken/api/serializers/zaken.py:383
+#: openzaak/components/zaken/api/serializers/zaken.py:743
 msgid ""
 "Gegevens omtrent het tijdelijk opschorten van de behandeling van de ZAAK"
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:386
+#: openzaak/components/zaken/api/serializers/zaken.py:393
 msgid "URL-referenties naar deel ZAAKen."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:396
+#: openzaak/components/zaken/api/serializers/zaken.py:403
 msgid ""
 "URL-referentie naar het RESULTAAT. Indien geen resultaat bekend is, dan is "
 "de waarde 'null'"
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:404
+#: openzaak/components/zaken/api/serializers/zaken.py:411
 msgid ""
 "Een lijst van relevante andere zaken. **LET OP**: Dit attribuut zal "
 "verwijderd worden in versie 2.0, maak in plaats van dit attribuut gebruik "
 "van `gerelateerdeZaken`."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:413
+#: openzaak/components/zaken/api/serializers/zaken.py:420
 msgid ""
 "Lijst van zaken die gerelateerd zijn aan deze zaak. Deze relatie is "
 "automatisch wederkerig als beide zaken afkomsting zijn uit hetzelfde "
 "zaaksysteem."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:423
+#: openzaak/components/zaken/api/serializers/zaken.py:430
 msgid ""
 "Specificatie van de attribuutsoort van het object, subject of gebeurtenis  "
 "waarop, vanuit archiveringsoptiek, de zaak betrekking heeft en dat bepalend "
 "is voor de start van de archiefactietermijn."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:557
+#: openzaak/components/zaken/api/serializers/zaken.py:567
 msgid ""
 "Aanduiding van de mate waarin het zaakdossier van de ZAAK voor de "
 "openbaarheid bestemd is. Optioneel - indien geen waarde gekozen wordt, dan "
@@ -4308,33 +4452,46 @@ msgid ""
 "_altijd_ een waarde teruggeeft."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:628
+#: openzaak/components/zaken/api/serializers/zaken.py:642
 msgid ""
 "Laatste betaaldatum kan niet gezet worden als de betalingsindicatie \"nvt\" "
 "is"
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:647
+#: openzaak/components/zaken/api/serializers/zaken.py:661
 msgid ""
 "Niet alle producten/diensten komen voor in de producten/diensten op het "
 "zaaktype"
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:767
+#: openzaak/components/zaken/api/serializers/zaken.py:811
+msgid ""
+"De elementen (fields) die worden teruggegeven in de response conform het "
+"expand-mechanisme. Het voorbeeld geeft aan hoe het werkt. Hierin betekent "
+"\"*\" dat alle elementen van een resource worden teruggegeven.\n"
+"\n"
+"Voor gerelateerde resources uit de Catalogi API is `catalogi.lezen` nodig; "
+"voor informatieobjecten uit de Documenten API is `documenten.lezen` nodig.\n"
+"\n"
+"**Let op:** Het gebruik van het \"fields\" en \"expand\" element is mutual "
+"exclusive. Of je gebruikt de één of de ander maar nooit te gelijk."
+msgstr ""
+
+#: openzaak/components/zaken/api/serializers/zaken.py:829
 msgid "Array van zaaktypen."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:915
+#: openzaak/components/zaken/api/serializers/zaken.py:987
 msgid "De archiefactiedatum kon niet worden bepaald."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:1247
-#: openzaak/components/zaken/api/serializers/zaken.py:1644
-#: openzaak/components/zaken/api/serializers/zaken.py:1696
+#: openzaak/components/zaken/api/serializers/zaken.py:1333
+#: openzaak/components/zaken/api/serializers/zaken.py:1749
+#: openzaak/components/zaken/api/serializers/zaken.py:1801
 msgid "Could not create remote relation due to an unexpected error"
 msgstr "Kon externe relatie niet aanmaken door een onverwachte error"
 
-#: openzaak/components/zaken/api/serializers/zaken.py:1364
+#: openzaak/components/zaken/api/serializers/zaken.py:1459
 msgid ""
 "De gegevens van de persoon die anderen desgevraagd in contact brengt met "
 "medewerkers van de BETROKKENE, een NIET-NATUURLIJK PERSOON of VESTIGING "
@@ -4342,164 +4499,164 @@ msgid ""
 "belang van BETROKKENE in haar ROL bij een ZAAK."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:1417
-#: openzaak/components/zaken/models/zaken.py:855
+#: openzaak/components/zaken/api/serializers/zaken.py:1512
+#: openzaak/components/zaken/models/zaken.py:859
 msgid ""
 "De BETROKKENE die in zijn/haar ROL in een ZAAK heeft geregistreerd dat "
 "STATUSsen in die ZAAK bereikt zijn."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:1447
+#: openzaak/components/zaken/api/serializers/zaken.py:1542
 msgid "betrokkene or betrokkeneIdentificatie must be provided"
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:1458
+#: openzaak/components/zaken/api/serializers/zaken.py:1553
 msgid "`eindeGeldigheid` date cannot be before `beginGeldigheid` date"
 msgstr ""
 "`eindeGeldigheid` datum kan niet eerder zijn dan `beginGeldigheid` datum"
 
-#: openzaak/components/zaken/api/serializers/zaken.py:1715
+#: openzaak/components/zaken/api/serializers/zaken.py:1820
 msgid "URL-referentie naar een ZAAK."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:1729
+#: openzaak/components/zaken/api/serializers/zaken.py:1834
 #: openzaak/components/zaken/tests/test_notitie.py:137
 msgid "Notitie can only be modified when status is `concept`."
 msgstr "Een Notitie kan alleen aangepast worden als de status `concept` is."
 
-#: openzaak/components/zaken/api/serializers/zaken.py:1923
+#: openzaak/components/zaken/api/serializers/zaken.py:2028
 msgid "Dubbel uuid: {}."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:1930
+#: openzaak/components/zaken/api/serializers/zaken.py:2035
 msgid "uuid {} is niet onderdeel van de zaak."
 msgstr ""
 
-#: openzaak/components/zaken/api/serializers/zaken.py:1935
+#: openzaak/components/zaken/api/serializers/zaken.py:2040
 msgid "uuid {} bestaat niet."
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:52
+#: openzaak/components/zaken/api/validators.py:53
 #, python-brace-format
 msgid "There are already {num} `{value}` occurences"
 msgstr "De waarde `{value}` komt al {num} keer voor"
 
-#: openzaak/components/zaken/api/validators.py:105
+#: openzaak/components/zaken/api/validators.py:106
 #, python-brace-format
 msgid "The '{field_name}' may not be a self-reference"
 msgstr "Het veld '{field_name}` mag geen referentie naar zichzelf zijn"
 
-#: openzaak/components/zaken/api/validators.py:117
+#: openzaak/components/zaken/api/validators.py:118
 msgid "Deelzaken van deelzaken wordt niet ondersteund."
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:126
+#: openzaak/components/zaken/api/validators.py:127
 msgid "Zaaktype niet vastgelegd in deelzaaktypen van hoofdzaak.zaaktype"
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:145
+#: openzaak/components/zaken/api/validators.py:146
 msgid "Deze datum mag niet in de toekomst zijn"
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:183
+#: openzaak/components/zaken/api/validators.py:184
 msgid ""
 "Er zijn gerelateerde informatieobjecten waarvan de `status` nog niet gelijk "
 "is aan `gearchiveerd`. Dit is een voorwaarde voor het zetten van de "
 "`archiefstatus` op een andere waarde dan `nog_te_archiveren`."
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:239
+#: openzaak/components/zaken/api/validators.py:240
 msgid ""
 "Moet van een waarde voorzien zijn als de 'Archiefstatus' een waarde heeft "
 "anders dan "
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:287
+#: openzaak/components/zaken/api/validators.py:288
 msgid "Het is niet toegestaan om een zaak te sluiten via deze endpoint"
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:296
+#: openzaak/components/zaken/api/validators.py:297
 msgid "De status moet een eindstatus zijn voor deze actie."
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:310
+#: openzaak/components/zaken/api/validators.py:311
 msgid ""
 "Een deelzaak kan alleen worden heropend als de hoofzaak niet afgesloten is."
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:336
+#: openzaak/components/zaken/api/validators.py:337
 msgid ""
 "Er zijn gerelateerde deelzaken die nog niet afgesloten zijn. Deze deelzaken "
 "moeten eerst afgesloten worden voordat de zaak afgesloten kan worden."
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:445
+#: openzaak/components/zaken/api/validators.py:446
 #, python-format
 msgid "One of %(fields)s must be provided"
 msgstr "Je moet één van de velden %(fields)s opgeven"
 
-#: openzaak/components/zaken/api/validators.py:487
+#: openzaak/components/zaken/api/validators.py:488
 msgid ""
 "Indien je `objectTypeOverigeDefinitie` gebruikt, dan moet je een OBJECT url "
 "opgeven."
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:509
-#: openzaak/components/zaken/api/validators.py:547
+#: openzaak/components/zaken/api/validators.py:510
+#: openzaak/components/zaken/api/validators.py:548
 msgid "The endpoint did not return valid JSON."
 msgstr "De endpoint gaf geen geldige JSON terug."
 
-#: openzaak/components/zaken/api/validators.py:524
-#: openzaak/components/zaken/api/validators.py:559
+#: openzaak/components/zaken/api/validators.py:525
+#: openzaak/components/zaken/api/validators.py:560
 #: openzaak/components/zaken/tests/test_zaakobject_overige.py:247
 #: openzaak/utils/tests/test_validators.py:60 openzaak/utils/validators.py:276
 msgid "An error occurred while executing the jq expression."
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:534
+#: openzaak/components/zaken/api/validators.py:535
 #: openzaak/components/zaken/tests/test_zaakobject_overige.py:153
 msgid "No schema was found at the specified path."
 msgstr "Er is geen schema gevonden op het opgegeven pad."
 
-#: openzaak/components/zaken/api/validators.py:569
+#: openzaak/components/zaken/api/validators.py:570
 msgid "No data was found at the specified path."
 msgstr "Er zijn geen gegevens gevonden op het opgegeven pad."
 
-#: openzaak/components/zaken/api/validators.py:580
+#: openzaak/components/zaken/api/validators.py:581
 msgid "The object data does not match the specified schema."
 msgstr "De objectgegevens komen niet overeen met het opgegeven schema."
 
-#: openzaak/components/zaken/api/validators.py:587
+#: openzaak/components/zaken/api/validators.py:588
 msgid "De 'gezetdoor' rol hoort niet bij het zaak."
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:602
+#: openzaak/components/zaken/api/validators.py:603
 msgid ""
 "De huidige zaak archiefstatus staat dit request niet toe. Archiefstatus moet "
 "gelijk zijn aan 'nog_te_archiveren'"
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:663
+#: openzaak/components/zaken/api/validators.py:664
 #, python-brace-format
 msgid ""
 "The 'waarde' value doesn't match the related eigenschap.specificatie '{spec}'"
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:691
+#: openzaak/components/zaken/api/validators.py:695
 msgid "The mandate context is required when a representee is specified."
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:703
+#: openzaak/components/zaken/api/validators.py:707
 msgid ""
 "`indicatieMachtiging` must be set to 'gemachtigde' when a representee is "
 "specified"
 msgstr ""
 
-#: openzaak/components/zaken/api/validators.py:722
+#: openzaak/components/zaken/api/validators.py:726
 msgid "`overigeRelatie` is verplicht als de relatie aard overig is."
 msgstr ""
 
-#: openzaak/components/zaken/api/viewsets.py:510
+#: openzaak/components/zaken/api/viewsets.py:643
 msgid ""
 "Zaak has related Besluit(en), these relations should be deleted before "
 "deleting the Zaak"
@@ -4507,29 +4664,29 @@ msgstr ""
 "De zaak heeft (een) gerelateerd besluit(en), deze relaties moeten verbroken "
 "worden voor je de zaak kan vernietigen."
 
-#: openzaak/components/zaken/api/viewsets.py:646
-#: openzaak/components/zaken/api/viewsets.py:2211
+#: openzaak/components/zaken/api/viewsets.py:811
+#: openzaak/components/zaken/api/viewsets.py:2499
 msgid "Met de '{}' scope mag je slechts 1 status zetten"
 msgstr ""
 
-#: openzaak/components/zaken/api/viewsets.py:659
-#: openzaak/components/zaken/api/viewsets.py:2226
+#: openzaak/components/zaken/api/viewsets.py:824
+#: openzaak/components/zaken/api/viewsets.py:2514
 msgid ""
 "Het heropenen van een gesloten zaak is niet toegestaan zonder de scope {}"
 msgstr ""
 
-#: openzaak/components/zaken/api/viewsets.py:1606
+#: openzaak/components/zaken/api/viewsets.py:1890
 msgid "The relation between zaak and besluit doesn't exist"
 msgstr "De relatie tussen zaak en besluit bestaat niet"
 
-#: openzaak/components/zaken/api/viewsets.py:1651
+#: openzaak/components/zaken/api/viewsets.py:1935
 msgid ""
 "Het Besluit verwijst nog naar deze zaak. Deze relatie moet eerst verbroken "
 "worden."
 msgstr ""
 
 #: openzaak/components/zaken/brondatum.py:104
-#: openzaak/components/zaken/tests/test_hoofdzaak_afsluiting.py:910
+#: openzaak/components/zaken/tests/test_hoofdzaak_afsluiting.py:951
 #, python-brace-format
 msgid ""
 "De archiefactiedatum kan niet bepaald worden, omdat de afleidingswijze "
@@ -4639,7 +4796,7 @@ msgid "Cooperatie, Europees Economische Samenwerking"
 msgstr ""
 
 #: openzaak/components/zaken/constants.py:55
-msgid "Europese Cooperatieve Venootschap"
+msgid "Europese Cooperatieve Vennootschap"
 msgstr ""
 
 #: openzaak/components/zaken/constants.py:59
@@ -4909,11 +5066,15 @@ msgstr ""
 msgid "organisatorische eenheden"
 msgstr ""
 
-#: openzaak/components/zaken/models/betrokkenen.py:293
+#: openzaak/components/zaken/models/betrokkenen.py:267
+msgid "Een unieke aanduiding van de MEDEWERKER."
+msgstr ""
+
+#: openzaak/components/zaken/models/betrokkenen.py:289
 msgid "medewerker"
 msgstr ""
 
-#: openzaak/components/zaken/models/betrokkenen.py:294
+#: openzaak/components/zaken/models/betrokkenen.py:290
 msgid "medewerkers"
 msgstr ""
 
@@ -5365,171 +5526,175 @@ msgid ""
 "ZAAK."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:674
+#: openzaak/components/zaken/models/zaken.py:495
+msgid "TSA-verwijzing"
+msgstr ""
+
+#: openzaak/components/zaken/models/zaken.py:678
 msgid "gerelateerde zaak relative url"
 msgstr "relatieve gerelateerde zaak-url"
 
-#: openzaak/components/zaken/models/zaken.py:682
+#: openzaak/components/zaken/models/zaken.py:686
 msgid "externe gerelateerde zaak"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:686
+#: openzaak/components/zaken/models/zaken.py:690
 msgid "URL-referentie naar externe ZAAK (in een andere zaken API)"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:691
+#: openzaak/components/zaken/models/zaken.py:695
 msgid "gerelateerde zaak"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:692
-#: openzaak/components/zaken/models/zaken.py:746
+#: openzaak/components/zaken/models/zaken.py:696
+#: openzaak/components/zaken/models/zaken.py:750
 #: openzaak/components/zaken/models/zaken.py:1820
 #: openzaak/components/zaken/models/zaken.py:1877
-#: openzaak/components/zaken/models/zaken.py:1954
-#: openzaak/components/zaken/models/zaken.py:1992
-#: openzaak/components/zaken/models/zaken.py:2021
+#: openzaak/components/zaken/models/zaken.py:1959
+#: openzaak/components/zaken/models/zaken.py:1997
+#: openzaak/components/zaken/models/zaken.py:2026
 msgid "URL-referentie naar de ZAAK."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:700
-#: openzaak/components/zaken/models/zaken.py:754
+#: openzaak/components/zaken/models/zaken.py:704
+#: openzaak/components/zaken/models/zaken.py:758
 msgid ""
 "URL-referentie naar de ZAAK. (Het ZAAKTYPE van deze ZAAK hoeft niet te zijn "
 "toegevoegd aan de gerelateerdeZaaktypen van het andere ZAAKTYPE.)"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:728
+#: openzaak/components/zaken/models/zaken.py:732
 msgid "relevant zaak relative url"
 msgstr "relatieve relevante zaak-url"
 
-#: openzaak/components/zaken/models/zaken.py:736
+#: openzaak/components/zaken/models/zaken.py:740
 msgid "externe relevante zaak"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:740
+#: openzaak/components/zaken/models/zaken.py:744
 msgid "URL-referentie naar extern ZAAK (in een andere zaken API)"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:745
+#: openzaak/components/zaken/models/zaken.py:749
 msgid "relevante zaak"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:764
+#: openzaak/components/zaken/models/zaken.py:768
 msgid ""
 "Benamingen van de aard van de relaties van andere zaken tot (onderhanden) "
 "zaken."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:770
+#: openzaak/components/zaken/models/zaken.py:774
 msgid "overige relatie"
 msgstr "overige relatie"
 
-#: openzaak/components/zaken/models/zaken.py:808
+#: openzaak/components/zaken/models/zaken.py:812
 msgid "statustype relative url"
 msgstr "relatieve statustype-url"
 
-#: openzaak/components/zaken/models/zaken.py:816
+#: openzaak/components/zaken/models/zaken.py:820
 msgid "extern statustype"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:821
+#: openzaak/components/zaken/models/zaken.py:825
 msgid "URL-referentie naar extern STATUSTYPE (in een andere Catalogi API)."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:834
+#: openzaak/components/zaken/models/zaken.py:838
 msgid "URL-referentie naar het STATUSTYPE (in de Catalogi API)."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:850
+#: openzaak/components/zaken/models/zaken.py:854
 msgid "gezet door"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:965
+#: openzaak/components/zaken/models/zaken.py:969
 msgid "resultaattype relative url"
 msgstr "relatieve resultaattype-url"
 
-#: openzaak/components/zaken/models/zaken.py:973
+#: openzaak/components/zaken/models/zaken.py:977
 msgid "extern resultaattype"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:978
+#: openzaak/components/zaken/models/zaken.py:982
 msgid "URL-referentie naar extern RESULTAATTYPE (in een andere Catalogi API)."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:991
+#: openzaak/components/zaken/models/zaken.py:995
 msgid "URL-referentie naar het RESULTAATTYPE (in de Catalogi API)."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1090
+#: openzaak/components/zaken/models/zaken.py:1095
 msgid "afwijkende naam betrokkene"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1092
+#: openzaak/components/zaken/models/zaken.py:1097
 msgid ""
 "De naam van de betrokkene waaronder deze in relatie tot de zaak aangesproken "
 "wil worden."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1103
+#: openzaak/components/zaken/models/zaken.py:1108
 msgid "roltype relative url"
 msgstr "relatieve roltype-url"
 
-#: openzaak/components/zaken/models/zaken.py:1111
+#: openzaak/components/zaken/models/zaken.py:1116
 msgid "extern roltype"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1115
+#: openzaak/components/zaken/models/zaken.py:1120
 msgid "URL-referentie naar extern ROLTYPE (in een andere Catalogi API)."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1127
+#: openzaak/components/zaken/models/zaken.py:1132
 msgid "URL-referentie naar een roltype binnen het ZAAKTYPE van de ZAAK."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1135
+#: openzaak/components/zaken/models/zaken.py:1140
 msgid "Omschrijving van de aard van de ROL, afgeleid uit het ROLTYPE."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1141
+#: openzaak/components/zaken/models/zaken.py:1146
 msgid ""
 "Algemeen gehanteerde benaming van de aard van de ROL, afgeleid uit het "
 "ROLTYPE."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1151
+#: openzaak/components/zaken/models/zaken.py:1156
 msgid ""
 "Toelichting bij de rol (dit veld wijkt af van de standaard, omdat het veld "
 "niet verplicht is)."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1169
+#: openzaak/components/zaken/models/zaken.py:1174
 msgid "email"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1171
+#: openzaak/components/zaken/models/zaken.py:1176
 msgid ""
 "Elektronich postadres waaronder de contactpersoon in de regel bereikbaar is."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1177
+#: openzaak/components/zaken/models/zaken.py:1182
 msgid "functie"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1179
+#: openzaak/components/zaken/models/zaken.py:1184
 msgid ""
 "De aanduiding van de taken, rechten en plichten die de contactpersoon heeft "
 "binnen de organisatie van BETROKKENE. "
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1188
+#: openzaak/components/zaken/models/zaken.py:1193
 msgid "Telefoonnummer waaronder de contactpersoon in de regel bereikbaar is."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1195
+#: openzaak/components/zaken/models/zaken.py:1200
 msgid "De opgemaakte naam van de contactpersoon namens de BETROKKENE."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1219
+#: openzaak/components/zaken/models/zaken.py:1224
 msgid ""
 "Metadata about the authentication context and mandate that applied when the "
 "role was added to the case."
@@ -5537,80 +5702,80 @@ msgstr ""
 "Metadata over de authenticatiecontext en machtiging die van toepassing was "
 "op het moment dat de Rol bij de Zaak is toegevoegd."
 
-#: openzaak/components/zaken/models/zaken.py:1230
+#: openzaak/components/zaken/models/zaken.py:1235
 msgid "begindatum geldigheid"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1234
+#: openzaak/components/zaken/models/zaken.py:1239
 msgid "De datum waarop de geldigheidsperiode van de ROL begint binnen de ZAAK."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1238
+#: openzaak/components/zaken/models/zaken.py:1243
 msgid "einddatum geldigheid"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1243
+#: openzaak/components/zaken/models/zaken.py:1248
 msgid ""
 "De datum waarop de geldigheidsperiode van de ROL eindigt binnen de ZAAK."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1440
+#: openzaak/components/zaken/models/zaken.py:1445
 msgid "zaakobjecttype relative url"
 msgstr "relatieve zaakobjecttype-url"
 
-#: openzaak/components/zaken/models/zaken.py:1448
+#: openzaak/components/zaken/models/zaken.py:1453
 msgid "extern zaakobjecttype"
 msgstr "extern zaakobjecttype"
 
-#: openzaak/components/zaken/models/zaken.py:1453
+#: openzaak/components/zaken/models/zaken.py:1458
 msgid "URL-referentie naar extern ZAAKOBJECTTYPE (in een andere Catalogi API)."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1468
+#: openzaak/components/zaken/models/zaken.py:1473
 msgid "URL-referentie naar het ZAAKOBJECTTYPE (in de Catalogi API)."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1533
+#: openzaak/components/zaken/models/zaken.py:1538
 msgid "eigenschap relative url"
 msgstr "relatieve eigenschap-url"
 
-#: openzaak/components/zaken/models/zaken.py:1541
+#: openzaak/components/zaken/models/zaken.py:1546
 msgid "externe eigenschap"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1546
+#: openzaak/components/zaken/models/zaken.py:1551
 msgid "URL-referentie naar externe EIGENSCHAP (in een andere Catalogi API)."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1559
+#: openzaak/components/zaken/models/zaken.py:1564
 msgid "URL-referentie naar de EIGENSCHAP (in de Catalogi API)."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1564
+#: openzaak/components/zaken/models/zaken.py:1569
 msgid "De naam van de EIGENSCHAP (overgenomen uit de Catalogi API)."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1673
+#: openzaak/components/zaken/models/zaken.py:1678
 msgid "External informatieobject"
 msgstr "Extern informatieobject"
 
-#: openzaak/components/zaken/models/zaken.py:1692
+#: openzaak/components/zaken/models/zaken.py:1697
 msgid ""
 "URL-referentie naar het INFORMATIEOBJECT (in de Documenten API), waar ook de "
 "relatieinformatie opgevraagd kan worden."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1727
+#: openzaak/components/zaken/models/zaken.py:1732
 msgid "vernietigingsdatum"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1729
+#: openzaak/components/zaken/models/zaken.py:1734
 msgid ""
 "De datum waarop het informatieobject uit het zaakdossier verwijderd moet "
 "worden."
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1741
+#: openzaak/components/zaken/models/zaken.py:1746
 msgid ""
 "De bij de desbetreffende ZAAK behorende STATUS waarvoor het ZAAK-"
 "INFORMATIEOBJECT relevant is (geweest) met het oog op het bereiken van die "
@@ -5647,24 +5812,24 @@ msgstr ""
 msgid "Relation between {zaak} and {besluit}"
 msgstr "Relatie tussen {zaak} en {besluit}"
 
-#: openzaak/components/zaken/models/zaken.py:1951
-#: openzaak/components/zaken/models/zaken.py:1989
+#: openzaak/components/zaken/models/zaken.py:1956
+#: openzaak/components/zaken/models/zaken.py:1994
 msgid "Unieke resource identifier (UUID4)"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1958
+#: openzaak/components/zaken/models/zaken.py:1963
 msgid "URL-referentie naar het CONTACTMOMENT (in de CMC API)"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:1996
+#: openzaak/components/zaken/models/zaken.py:2001
 msgid "URL-referentie naar het VERZOEK (in de Klantinteractie API)"
 msgstr ""
 
-#: openzaak/components/zaken/models/zaken.py:2027
+#: openzaak/components/zaken/models/zaken.py:2032
 msgid "zaaknotitie"
 msgstr "zaaknotitie"
 
-#: openzaak/components/zaken/models/zaken.py:2028
+#: openzaak/components/zaken/models/zaken.py:2033
 msgid "zaaknotities"
 msgstr "zaaknotities"
 
@@ -5692,9 +5857,157 @@ msgstr ""
 #: openzaak/components/zaken/tests/test_zaak_opschorten.py:228
 #: openzaak/components/zaken/tests/test_zaak_verlengen.py:250
 msgid ""
-"Het heropenen van een gesloten zaak is niet toegestaan zonder de scope zaken."
-"heropenen"
+"Het heropenen van een gesloten zaak is niet toegestaan zonder de scope "
+"zaken.heropenen"
 msgstr ""
+
+#: openzaak/config/models.py:15
+msgid "API type"
+msgstr "API-type"
+
+#: openzaak/config/models.py:18
+msgid "enabled"
+msgstr "ingeschakeld"
+
+#: openzaak/config/models.py:20
+msgid "Indicates if the API is enabled in Open Zaak."
+msgstr "Stel in of de API ingeschakeld is in Open Zaak. "
+
+#: openzaak/config/models.py:24
+msgid "Internal service"
+msgstr "Interne service"
+
+#: openzaak/config/models.py:25
+msgid "Internal services"
+msgstr "Interne services"
+
+#: openzaak/config/models.py:48
+msgid "allow concept *typen"
+msgstr "laat gebruik van niet-gepubliceerde *typen toe"
+
+#: openzaak/config/models.py:51
+msgid ""
+"Normally, a type must be published before an object of that type (ZAAK, "
+"INFORMATIEOBJECT, BESLUIT) can be created from it. Enabling this flag "
+"bypasses this check. This is intended to support development - do not enable "
+"this in production."
+msgstr ""
+"Bij normaal gebruik moet een 'type' (zaaktype, documenttype...) gepubliceerd "
+"zijn voor je er gebruik van mag maken. Door deze vlag in te schakelen omzeil "
+"je deze controle. Dit is bedoeld ter ondersteuning van ontwikkeling en "
+"testen - schakel dit niet in in productie."
+
+#: openzaak/config/models.py:59
+msgid "feature flags"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_base.html:14
+#: openzaak/config/templates/admin/config_detail.html:11
+#: openzaak/config/templates/admin/config_detail.html:16
+#: openzaak/config/templates/admin/config_external.html:11
+#: openzaak/config/templates/admin/config_internal.html:11
+#: openzaak/config/templates/admin/config_nlx.html:11
+msgid "Service configuratie"
+msgstr "Serviceconfiguratie"
+
+#: openzaak/config/templates/admin/config_detail.html:30
+msgid "NLX directory"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_detail.html:34
+msgid "NLX outway address"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_detail.html:40
+#: openzaak/config/templates/admin/config_detail.html:68
+#: openzaak/config/templates/admin/config_detail.html:105
+msgid "Wijzigen"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_detail.html:50
+#: openzaak/config/templates/admin/config_detail.html:78
+msgid "Service"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_detail.html:52
+#: openzaak/import_data/models.py:19
+msgid "Actief"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_detail.html:79
+msgid "API Type"
+msgstr "API-Type"
+
+#: openzaak/config/templates/admin/config_detail.html:80
+msgid "URL"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_detail.html:81
+msgid "NLX outway URL"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_detail.html:82
+msgid "Authorization"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_detail.html:110
+msgid "Wizard configuratie"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_external.html:13
+#: openzaak/config/templates/admin/config_internal.html:12
+#: openzaak/config/templates/admin/config_nlx.html:12
+msgid "NLX"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_external.html:14
+#: openzaak/config/templates/admin/config_internal.html:13
+msgid "Open Zaak services"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_external.html:16
+msgid "External services"
+msgstr "Externe services"
+
+#: openzaak/config/templates/admin/config_external.html:21
+msgid "Service configuratie: External Services"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_internal.html:18
+msgid "Service configuratie: Open Zaak"
+msgstr ""
+
+#: openzaak/config/templates/admin/config_nlx.html:17
+msgid "Service configuratie: NLX"
+msgstr ""
+
+#: openzaak/config/templates/admin/includes/wizard_buttons.html:10
+msgid "Voltooien"
+msgstr ""
+
+#: openzaak/config/templates/admin/includes/wizard_buttons.html:11
+msgid "Vorige"
+msgstr ""
+
+#: openzaak/config/templates/admin/includes/wizard_buttons.html:13
+msgid "Overslaan"
+msgstr ""
+
+#: openzaak/config/templates/admin/includes/wizard_buttons.html:14
+msgid "Volgende"
+msgstr ""
+
+#: openzaak/config/templates/admin/includes/wizard_buttons.html:18
+msgid "Opslaan"
+msgstr ""
+
+#: openzaak/config/templates/admin/includes/wizard_buttons.html:22
+msgid "Annuleren"
+msgstr ""
+
+#: openzaak/config/tests/test_nlx_configuration.py:43
+msgid "Connection refused. Please provide a correct address."
+msgstr "Verbinding gewijgerd. Geef een geldig adres op."
 
 #: openzaak/forms/widgets.py:14
 msgid "Yes"
@@ -5734,11 +6047,6 @@ msgstr ""
 
 #: openzaak/import_data/models.py:18
 msgid "Openstaand"
-msgstr ""
-
-#: openzaak/import_data/models.py:19
-#: openzaak/config/templates/admin/config_detail.html:52
-msgid "Actief"
 msgstr ""
 
 #: openzaak/import_data/models.py:20
@@ -6072,6 +6380,7 @@ msgid "Wijzigingen"
 msgstr ""
 
 #: openzaak/templates/admin/object_history.html:42
+#: openzaak/tests/js/test_objecthistory.py:65
 msgid "Toon wijzigingen"
 msgstr ""
 
@@ -6218,10 +6527,8 @@ msgid "Cannot retrieve kanalen: HTTP {status_code}"
 msgstr "Kan de kanalen niet ophalen: HTTP {status_code}"
 
 #: openzaak/tests/test_view_config.py:81
-#, fuzzy
-#| msgid "Configured"
 msgid "Misconfigured"
-msgstr "Geconfigureerd"
+msgstr "Verkeerd geconfigureerd"
 
 #: openzaak/tests/test_view_config.py:102
 msgid "Could not connect with NRC"
@@ -6249,7 +6556,7 @@ msgid "Enter a valid postcode."
 msgstr "Geef een geldige postcode op."
 
 #: openzaak/utils/filters.py:50
-msgid "Sluit de gespecifieerde gerelateerde resources in in het antwoord. "
+msgid "Sluit de gespecificeerde gerelateerde resources aan in het antwoord. "
 msgstr ""
 
 #: openzaak/utils/filters.py:59
@@ -6259,7 +6566,14 @@ msgid ""
 "API-standaard."
 msgstr ""
 
-#: openzaak/utils/filters.py:96
+#: openzaak/utils/filters.py:77
+msgid ""
+"Sluit de gespecificeerde gerelateerde resources aan in het antwoord. Expand "
+"naar willekeurige diepte wordt niet ondersteund. Dit wijkt af van de "
+"standaard."
+msgstr ""
+
+#: openzaak/utils/filters.py:109
 msgid "Ongeldig format voor key-value filter."
 msgstr ""
 
@@ -6298,17 +6612,17 @@ msgid ""
 "Display details of the linked resources requested in the `expand` parameter"
 msgstr ""
 
-#: openzaak/utils/schema.py:388
+#: openzaak/utils/schema.py:393
 msgid ""
 "Geeft een specifieke API-versie aan in de context van een specifieke "
 "aanroep. Voorbeeld: 1.2.1."
 msgstr ""
 
-#: openzaak/utils/schema.py:404
+#: openzaak/utils/schema.py:409
 msgid "Content type of the request body."
 msgstr ""
 
-#: openzaak/utils/schema.py:424
+#: openzaak/utils/schema.py:429
 msgid ""
 "Perform conditional requests. This header should contain one or multiple "
 "ETag values of resources the client has cached. If the current resource ETag "
@@ -6317,68 +6631,82 @@ msgid ""
 "for details."
 msgstr ""
 
-#: openzaak/utils/schema.py:434
+#: openzaak/utils/schema.py:439
 msgid "One ETag value"
 msgstr ""
 
-#: openzaak/utils/schema.py:439
+#: openzaak/utils/schema.py:444
 msgid "Multiple ETag values"
 msgstr ""
 
-#: openzaak/utils/schema.py:450
+#: openzaak/utils/schema.py:455
 msgid ""
 "De ETag berekend op de response body JSON. Indien twee resources exact "
 "dezelfde ETag hebben, dan zijn deze resources identiek aan elkaar. Je kan de "
 "ETag gebruiken om caching te implementeren."
 msgstr ""
 
-#: openzaak/utils/schema.py:469
+#: openzaak/utils/schema.py:474
 msgid "Identifier of the request, traceable throughout the network"
 msgstr ""
 
-#: openzaak/utils/schema.py:477
+#: openzaak/utils/schema.py:482
 msgid "Explanation why the request is done"
 msgstr ""
 
-#: openzaak/utils/schema.py:487
+#: openzaak/utils/schema.py:492
 msgid "URL waar de resource leeft."
 msgstr ""
 
-#: openzaak/utils/schema.py:505
+#: openzaak/utils/schema.py:510
 msgid ""
 "The desired 'Coordinate Reference System' (CRS) of the response data. "
 "According to the GeoJSON spec, WGS84 is the default (EPSG: 4326 is the same "
 "as WGS84)."
 msgstr ""
 
-#: openzaak/utils/schema.py:521 openzaak/utils/schema.py:536
+#: openzaak/utils/schema.py:526 openzaak/utils/schema.py:541
 msgid ""
 "The 'Coordinate Reference System' (CRS) of the request data. According to "
 "the GeoJSON spec, WGS84 is the default (EPSG: 4326 is the same as WGS84)."
 msgstr ""
 
-#: openzaak/utils/schema.py:549
+#: openzaak/utils/schema.py:554
 #, python-format
 msgid "De headers voor een specifiek(e) %(model)s opvragen "
 msgstr ""
 
-#: openzaak/utils/schema.py:556
+#: openzaak/utils/schema.py:561
 msgid "Vraag de headers op die je bij een GET request zou krijgen."
 msgstr ""
 
-#: openzaak/utils/serializer_fields.py:13
+#: openzaak/utils/serializer_fields.py:34
 #, python-brace-format
 msgid "Ensure this field has no more than {max_length} characters."
 msgstr "Dit veld mag niet meer dan {max_length} karakters bevatten."
 
-#: openzaak/utils/serializer_fields.py:14
+#: openzaak/utils/serializer_fields.py:35
 #, python-brace-format
 msgid "Ensure this field has at least {min_length} characters."
 msgstr "Dit veld moet ten minste {min_length} karakters bevatten."
 
-#: openzaak/utils/serializer_fields.py:72
+#: openzaak/utils/serializer_fields.py:93
 msgid "The service for this url is unknown"
 msgstr "De service voor deze URL is niet bekend."
+
+#: openzaak/utils/serializer_fields.py:171
+msgid "Expected an array of field names or nested selections."
+msgstr "Verwacht een array van veld namen of geneste selecties."
+
+#: openzaak/utils/serializer_fields.py:173
+#, python-brace-format
+msgid "Unknown response field: {name}."
+msgstr "Onbekend veld in de response: {name}."
+
+#: openzaak/utils/serializer_fields.py:174
+#, python-brace-format
+msgid "Field {name} does not support nested selection."
+msgstr "Veld {name} ondersteunt geen geneste selectie."
 
 #: openzaak/utils/templates/admin/edit_inline/tabular_add_and_edit.html:28
 msgid "Delete?"
@@ -6432,145 +6760,31 @@ msgstr ""
 msgid "This is not a valid jq expression."
 msgstr "Dit is geen geldige jq-expressie."
 
-#: openzaak/config/models.py:15
-msgid "API type"
-msgstr "API-type"
+#, python-brace-format
+#~ msgid "Relations to non-concept {field_name} object can't be created"
+#~ msgstr "Relaties maken met gepubliceerde {field_name}-objecten mag niet"
 
-#: openzaak/config/models.py:18
-msgid "enabled"
-msgstr "ingeschakeld"
+#, python-brace-format
+#~ msgid "Objects related to non-concept {field_name} can't be updated"
+#~ msgstr ""
+#~ "Objecten die horen bij een gepubliceerd {field_name} mogen niet "
+#~ "bijgewerkt worden"
 
-#: openzaak/config/models.py:20
-msgid "Indicates if the API is enabled in Open Zaak."
-msgstr "Stel in of de API ingeschakeld is in Open Zaak. "
+#, python-brace-format
+#~ msgid "Objects can't be updated with a relation to non-concept {field_name}"
+#~ msgstr ""
+#~ "Objecten mogen niet bijgewerkt worden met een relatie naar een "
+#~ "gepubliceerd(e) {field_name}"
 
-#: openzaak/config/models.py:24
-msgid "Internal service"
-msgstr "Interne service"
+#, python-brace-format
+#~ msgid "Objects related to non-concept {field_name} can't be destroyed"
+#~ msgstr ""
+#~ "Objecten die horen bij een gepubliceerd(e) {field_name} mogen niet "
+#~ "verwijderd worden"
 
-#: openzaak/config/models.py:25
-msgid "Internal services"
-msgstr "Interne services"
-
-#: openzaak/config/models.py:48
-msgid "allow concept *typen"
-msgstr "laat gebruik van niet-gepubliceerde *typen toe"
-
-#: openzaak/config/models.py:51
-msgid ""
-"Normally, a type must be published before an object of that type (ZAAK, "
-"INFORMATIEOBJECT, BESLUIT) can be created from it. Enabling this flag "
-"bypasses this check. This is intended to support development - do not enable "
-"this in production."
-msgstr ""
-"Bij normaal gebruik moet een 'type' (zaaktype, documenttype...) gepubliceerd "
-"zijn voor je er gebruik van mag maken. Door deze vlag in te schakelen omzeil "
-"je deze controle. Dit is bedoeld ter ondersteuning van ontwikkeling en "
-"testen - schakel dit niet in in productie."
-
-#: openzaak/config/models.py:59
-msgid "feature flags"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_base.html:14
-#: openzaak/config/templates/admin/config_detail.html:11
-#: openzaak/config/templates/admin/config_detail.html:16
-#: openzaak/config/templates/admin/config_external.html:11
-#: openzaak/config/templates/admin/config_internal.html:11
-#: openzaak/config/templates/admin/config_nlx.html:11
-msgid "Service configuratie"
-msgstr "Serviceconfiguratie"
-
-#: openzaak/config/templates/admin/config_detail.html:30
-msgid "NLX directory"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_detail.html:34
-msgid "NLX outway address"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_detail.html:40
-#: openzaak/config/templates/admin/config_detail.html:68
-#: openzaak/config/templates/admin/config_detail.html:105
-msgid "Wijzigen"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_detail.html:50
-#: openzaak/config/templates/admin/config_detail.html:78
-msgid "Service"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_detail.html:79
-msgid "API Type"
-msgstr "API-Type"
-
-#: openzaak/config/templates/admin/config_detail.html:80
-msgid "URL"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_detail.html:81
-msgid "NLX outway URL"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_detail.html:82
-msgid "Authorization"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_detail.html:110
-msgid "Wizard configuratie"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_external.html:13
-#: openzaak/config/templates/admin/config_internal.html:12
-#: openzaak/config/templates/admin/config_nlx.html:12
-msgid "NLX"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_external.html:14
-#: openzaak/config/templates/admin/config_internal.html:13
-msgid "Open Zaak services"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_external.html:16
-msgid "External services"
-msgstr "Externe services"
-
-#: openzaak/config/templates/admin/config_external.html:21
-msgid "Service configuratie: External Services"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_internal.html:18
-msgid "Service configuratie: Open Zaak"
-msgstr ""
-
-#: openzaak/config/templates/admin/config_nlx.html:17
-msgid "Service configuratie: NLX"
-msgstr ""
-
-#: openzaak/config/templates/admin/includes/wizard_buttons.html:10
-msgid "Voltooien"
-msgstr ""
-
-#: openzaak/config/templates/admin/includes/wizard_buttons.html:11
-msgid "Vorige"
-msgstr ""
-
-#: openzaak/config/templates/admin/includes/wizard_buttons.html:13
-msgid "Overslaan"
-msgstr ""
-
-#: openzaak/config/templates/admin/includes/wizard_buttons.html:14
-msgid "Volgende"
-msgstr ""
-
-#: openzaak/config/templates/admin/includes/wizard_buttons.html:18
-msgid "Opslaan"
-msgstr ""
-
-#: openzaak/config/templates/admin/includes/wizard_buttons.html:22
-msgid "Annuleren"
-msgstr ""
-
-#: openzaak/config/tests/test_nlx_configuration.py:43
-msgid "Connection refused. Please provide a correct address."
-msgstr "Verbinding gewijgerd. Geef een geldig adres op."
+#, python-brace-format
+#~ msgid ""
+#~ "Minimal accepted size of uploaded file = {settings.MIN_UPLOAD_SIZE} bytes "
+#~ msgstr ""
+#~ "Minimale toegestane grootte van uploads = {settings.MIN_UPLOAD_SIZE} "
+#~ "bytes "
