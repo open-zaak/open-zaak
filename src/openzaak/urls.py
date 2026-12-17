@@ -72,7 +72,11 @@ urlpatterns = [
     path("", TemplateView.as_view(template_name="main.html"), name="home"),
     # separate apps per component
     path("", include("openzaak.components.urls")),
-    path("view-config/", ViewConfigView.as_view(), name="view-config"),
+    path(
+        "view-config/",
+        admin.site.admin_view(ViewConfigView.as_view()),
+        name="view-config",
+    ),
     # override view with a new template, based on maykin-common
     path(
         "ref/scopes/",
