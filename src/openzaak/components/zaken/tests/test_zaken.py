@@ -53,12 +53,12 @@ from ..models import (
 )
 from .constants import POLYGON_AMSTERDAM_CENTRUM
 from .factories import (
+    RelevanteZaakRelatieFactory,
     ResultaatFactory,
     RolFactory,
     StatusFactory,
     ZaakEigenschapFactory,
     ZaakFactory,
-    ZaakRelatieFactory,
 )
 from .utils import (
     ZAAK_READ_KWARGS,
@@ -1914,7 +1914,7 @@ class ZaakListPerformanceTests(JWTAuthMixin, APITestCase):
                     num_gerelateerde_zaken, zaaktype=zaaktype
                 )
                 for zaak in related_zaken:
-                    ZaakRelatieFactory(zaak=zaak)
+                    RelevanteZaakRelatieFactory(zaak=zaak)
 
                 with self.assertNumQueries(TOTAL_EXPECTED_QUERIES):
                     response = self.client.get(reverse("zaak-list"), **ZAAK_READ_KWARGS)

@@ -14965,7 +14965,41 @@ components:
           format: uri
           minLength: 1
           maxLength: 1000
+        richting:
+          allOf:
+          - $ref: '#/components/schemas/RichtingEnum'
+          default: uitgaand
+          description: |-
+            De richting van de relatie, gezien vanuit deze ZAAK. Alleen relaties met richting `uitgaand` kunnen aangemaakt of gewijzigd worden, `inkomend` relaties worden beheerd via de andere ZAAK. Bestaande `inkomend` relaties mogen ongewijzigd meegestuurd worden.
+
+            Uitleg bij mogelijke waarden:
+
+            * `inkomend` - De relatie is vanuit de andere zaak naar deze zaak gelegd.
+            * `uitgaand` - De relatie is vanuit deze zaak naar de andere zaak gelegd.
+        aardRelatie:
+          allOf:
+          - $ref: '#/components/schemas/AardRelatieEnum'
+          description: |-
+            Benamingen van de aard van de relaties van andere zaken tot (onderhanden) zaken.
+
+            Uitleg bij mogelijke waarden:
+
+            * `vervolg` - De andere zaak gaf aanleiding tot het starten van de onderhanden zaak.
+            * `onderwerp` - De andere zaak is relevant voor cq. is onderwerp van de onderhanden zaak.
+            * `bijdrage` - Aan het bereiken van de uitkomst van de andere zaak levert de onderhanden zaak een bijdrage.
+            * `overig` - **EXPERIMENTEEL** Overig
+        overigeRelatie:
+          type: string
+          description: '**EXPERIMENTEEL** Naam van de overige relatie. Verplicht bij
+            relatie aard `overig`.'
+          maxLength: 100
+        toelichting:
+          type: string
+          description: '**EXPERIMENTEEL** Een toelichting op de aard van de relatie
+            tussen beide ZAKEN. (vooral bedoeld in combinatie met relatie aard `overig`)'
+          maxLength: 255
       required:
+      - aardRelatie
       - url
     GerelateerdeZaakRequest:
       type: object
@@ -14977,7 +15011,41 @@ components:
             niet te zijn toegevoegd aan de gerelateerdeZaaktypen van het andere ZAAKTYPE.)
           format: uri
           maxLength: 1000
+        richting:
+          allOf:
+          - $ref: '#/components/schemas/RichtingEnum'
+          default: uitgaand
+          description: |-
+            De richting van de relatie, gezien vanuit deze ZAAK. Alleen relaties met richting `uitgaand` kunnen aangemaakt of gewijzigd worden, `inkomend` relaties worden beheerd via de andere ZAAK. Bestaande `inkomend` relaties mogen ongewijzigd meegestuurd worden.
+
+            Uitleg bij mogelijke waarden:
+
+            * `inkomend` - De relatie is vanuit de andere zaak naar deze zaak gelegd.
+            * `uitgaand` - De relatie is vanuit deze zaak naar de andere zaak gelegd.
+        aardRelatie:
+          allOf:
+          - $ref: '#/components/schemas/AardRelatieEnum'
+          description: |-
+            Benamingen van de aard van de relaties van andere zaken tot (onderhanden) zaken.
+
+            Uitleg bij mogelijke waarden:
+
+            * `vervolg` - De andere zaak gaf aanleiding tot het starten van de onderhanden zaak.
+            * `onderwerp` - De andere zaak is relevant voor cq. is onderwerp van de onderhanden zaak.
+            * `bijdrage` - Aan het bereiken van de uitkomst van de andere zaak levert de onderhanden zaak een bijdrage.
+            * `overig` - **EXPERIMENTEEL** Overig
+        overigeRelatie:
+          type: string
+          description: '**EXPERIMENTEEL** Naam van de overige relatie. Verplicht bij
+            relatie aard `overig`.'
+          maxLength: 100
+        toelichting:
+          type: string
+          description: '**EXPERIMENTEEL** Een toelichting op de aard van de relatie
+            tussen beide ZAKEN. (vooral bedoeld in combinatie met relatie aard `overig`)'
+          maxLength: 255
       required:
+      - aardRelatie
       - url
     GeslachtsaanduidingEnum:
       enum:
@@ -17197,8 +17265,14 @@ components:
           items:
             $ref: '#/components/schemas/GerelateerdeZaakRequest'
           description: '**EXPERIMENTEEL** Lijst van zaken die gerelateerd zijn aan
-            deze zaak. Deze relatie is automatisch wederkerig als beide zaken afkomsting
-            zijn uit hetzelfde zaaksysteem.'
+            deze zaak. Bij het lezen worden zowel de `uitgaand` relaties (van deze
+            zaak naar een andere zaak) als de `inkomend` relaties (van een andere
+            zaak uit hetzelfde zaaksysteem naar deze zaak) getoond. Bij het schrijven
+            kunnen alleen `uitgaand` relaties opgegeven worden; deze vervangen de
+            bestaande `uitgaand` relaties. Ongewijzigde `inkomend` relaties mogen
+            meegestuurd worden, deze worden genegeerd. `gerelateerdeZaken` en `relevanteAndereZaken`
+            delen dezelfde gegevens en kunnen niet in hetzelfde verzoek allebei gewijzigd
+            worden.'
         kenmerken:
           type: array
           items:
@@ -17447,8 +17521,14 @@ components:
           items:
             $ref: '#/components/schemas/GerelateerdeZaakRequest'
           description: '**EXPERIMENTEEL** Lijst van zaken die gerelateerd zijn aan
-            deze zaak. Deze relatie is automatisch wederkerig als beide zaken afkomsting
-            zijn uit hetzelfde zaaksysteem.'
+            deze zaak. Bij het lezen worden zowel de `uitgaand` relaties (van deze
+            zaak naar een andere zaak) als de `inkomend` relaties (van een andere
+            zaak uit hetzelfde zaaksysteem naar deze zaak) getoond. Bij het schrijven
+            kunnen alleen `uitgaand` relaties opgegeven worden; deze vervangen de
+            bestaande `uitgaand` relaties. Ongewijzigde `inkomend` relaties mogen
+            meegestuurd worden, deze worden genegeerd. `gerelateerdeZaken` en `relevanteAndereZaken`
+            delen dezelfde gegevens en kunnen niet in hetzelfde verzoek allebei gewijzigd
+            worden.'
         kenmerken:
           type: array
           items:
@@ -17817,6 +17897,11 @@ components:
           maxLength: 1000
       required:
       - resultaattype
+    RichtingEnum:
+      enum:
+      - inkomend
+      - uitgaand
+      type: string
     Rol:
       oneOf:
       - $ref: '#/components/schemas/natuurlijk_persoon_RolSerializer'
@@ -18965,8 +19050,14 @@ components:
           items:
             $ref: '#/components/schemas/GerelateerdeZaak'
           description: '**EXPERIMENTEEL** Lijst van zaken die gerelateerd zijn aan
-            deze zaak. Deze relatie is automatisch wederkerig als beide zaken afkomsting
-            zijn uit hetzelfde zaaksysteem.'
+            deze zaak. Bij het lezen worden zowel de `uitgaand` relaties (van deze
+            zaak naar een andere zaak) als de `inkomend` relaties (van een andere
+            zaak uit hetzelfde zaaksysteem naar deze zaak) getoond. Bij het schrijven
+            kunnen alleen `uitgaand` relaties opgegeven worden; deze vervangen de
+            bestaande `uitgaand` relaties. Ongewijzigde `inkomend` relaties mogen
+            meegestuurd worden, deze worden genegeerd. `gerelateerdeZaken` en `relevanteAndereZaken`
+            delen dezelfde gegevens en kunnen niet in hetzelfde verzoek allebei gewijzigd
+            worden.'
         eigenschappen:
           type: array
           items:
@@ -20168,8 +20259,14 @@ components:
             $ref: '#/components/schemas/GerelateerdeZaak'
           readOnly: true
           description: '**EXPERIMENTEEL** Lijst van zaken die gerelateerd zijn aan
-            deze zaak. Deze relatie is automatisch wederkerig als beide zaken afkomsting
-            zijn uit hetzelfde zaaksysteem.'
+            deze zaak. Bij het lezen worden zowel de `uitgaand` relaties (van deze
+            zaak naar een andere zaak) als de `inkomend` relaties (van een andere
+            zaak uit hetzelfde zaaksysteem naar deze zaak) getoond. Bij het schrijven
+            kunnen alleen `uitgaand` relaties opgegeven worden; deze vervangen de
+            bestaande `uitgaand` relaties. Ongewijzigde `inkomend` relaties mogen
+            meegestuurd worden, deze worden genegeerd. `gerelateerdeZaken` en `relevanteAndereZaken`
+            delen dezelfde gegevens en kunnen niet in hetzelfde verzoek allebei gewijzigd
+            worden.'
         eigenschappen:
           type: array
           items:
@@ -20575,8 +20672,14 @@ components:
           items:
             $ref: '#/components/schemas/GerelateerdeZaakRequest'
           description: '**EXPERIMENTEEL** Lijst van zaken die gerelateerd zijn aan
-            deze zaak. Deze relatie is automatisch wederkerig als beide zaken afkomsting
-            zijn uit hetzelfde zaaksysteem.'
+            deze zaak. Bij het lezen worden zowel de `uitgaand` relaties (van deze
+            zaak naar een andere zaak) als de `inkomend` relaties (van een andere
+            zaak uit hetzelfde zaaksysteem naar deze zaak) getoond. Bij het schrijven
+            kunnen alleen `uitgaand` relaties opgegeven worden; deze vervangen de
+            bestaande `uitgaand` relaties. Ongewijzigde `inkomend` relaties mogen
+            meegestuurd worden, deze worden genegeerd. `gerelateerdeZaken` en `relevanteAndereZaken`
+            delen dezelfde gegevens en kunnen niet in hetzelfde verzoek allebei gewijzigd
+            worden.'
         kenmerken:
           type: array
           items:
@@ -20867,8 +20970,14 @@ components:
           items:
             $ref: '#/components/schemas/GerelateerdeZaak'
           description: '**EXPERIMENTEEL** Lijst van zaken die gerelateerd zijn aan
-            deze zaak. Deze relatie is automatisch wederkerig als beide zaken afkomsting
-            zijn uit hetzelfde zaaksysteem.'
+            deze zaak. Bij het lezen worden zowel de `uitgaand` relaties (van deze
+            zaak naar een andere zaak) als de `inkomend` relaties (van een andere
+            zaak uit hetzelfde zaaksysteem naar deze zaak) getoond. Bij het schrijven
+            kunnen alleen `uitgaand` relaties opgegeven worden; deze vervangen de
+            bestaande `uitgaand` relaties. Ongewijzigde `inkomend` relaties mogen
+            meegestuurd worden, deze worden genegeerd. `gerelateerdeZaken` en `relevanteAndereZaken`
+            delen dezelfde gegevens en kunnen niet in hetzelfde verzoek allebei gewijzigd
+            worden.'
         eigenschappen:
           type: array
           items:
@@ -21175,8 +21284,14 @@ components:
           items:
             $ref: '#/components/schemas/GerelateerdeZaakRequest'
           description: '**EXPERIMENTEEL** Lijst van zaken die gerelateerd zijn aan
-            deze zaak. Deze relatie is automatisch wederkerig als beide zaken afkomsting
-            zijn uit hetzelfde zaaksysteem.'
+            deze zaak. Bij het lezen worden zowel de `uitgaand` relaties (van deze
+            zaak naar een andere zaak) als de `inkomend` relaties (van een andere
+            zaak uit hetzelfde zaaksysteem naar deze zaak) getoond. Bij het schrijven
+            kunnen alleen `uitgaand` relaties opgegeven worden; deze vervangen de
+            bestaande `uitgaand` relaties. Ongewijzigde `inkomend` relaties mogen
+            meegestuurd worden, deze worden genegeerd. `gerelateerdeZaken` en `relevanteAndereZaken`
+            delen dezelfde gegevens en kunnen niet in hetzelfde verzoek allebei gewijzigd
+            worden.'
         kenmerken:
           type: array
           items:
@@ -21512,8 +21627,14 @@ components:
             $ref: '#/components/schemas/GerelateerdeZaak'
           readOnly: true
           description: '**EXPERIMENTEEL** Lijst van zaken die gerelateerd zijn aan
-            deze zaak. Deze relatie is automatisch wederkerig als beide zaken afkomsting
-            zijn uit hetzelfde zaaksysteem.'
+            deze zaak. Bij het lezen worden zowel de `uitgaand` relaties (van deze
+            zaak naar een andere zaak) als de `inkomend` relaties (van een andere
+            zaak uit hetzelfde zaaksysteem naar deze zaak) getoond. Bij het schrijven
+            kunnen alleen `uitgaand` relaties opgegeven worden; deze vervangen de
+            bestaande `uitgaand` relaties. Ongewijzigde `inkomend` relaties mogen
+            meegestuurd worden, deze worden genegeerd. `gerelateerdeZaken` en `relevanteAndereZaken`
+            delen dezelfde gegevens en kunnen niet in hetzelfde verzoek allebei gewijzigd
+            worden.'
         eigenschappen:
           type: array
           items:

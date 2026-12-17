@@ -32,6 +32,7 @@ from openzaak.tests.utils import ClearCachesMixin, JWTAuthMixin
 
 from ..api.scopes import SCOPE_ZAKEN_ALLES_LEZEN, SCOPE_ZAKEN_CREATE
 from ..api.viewsets import ZaakViewSet
+from ..constants import AardZaakRelatie
 from ..models import KlantContact, Rol, Status, Zaak, ZaakIdentificatie, ZaakObject
 from ..models.identification_classes import YearIdentification
 from .factories import ZaakFactory
@@ -542,23 +543,23 @@ class PerformanceTests(
                   generation)
             29:   insert zaken_zaak record
             30:   invalidate the stored ETag of the new zaak
-            31:   select zaak relevantezaakrelatie (nested inline create, can't avoid this)
-            32:   select zaak zaakrelatie (nested inline create, can't avoid this)
-            33:   select zaak rollen
-            34:   select zaak status
-            35:   select zaak zaakinformatieobjecten
-            36:   select zaak zaakobjecten
-            37:   select zaak kenmerken (nested inline create, can't avoid this)
-            38:   insert audit trail
-         39-40:   notifications, notifs config, select created zaak
-            41:   release savepoint (from NotificationsCreateMixin)
+            31:   select zaak relevantezaakrelatie (nested inline create, can't avoid this),
+                  shown as both relevanteAndereZaken and gerelateerdeZaken
+            32:   select zaak rollen
+            33:   select zaak status
+            34:   select zaak zaakinformatieobjecten
+            35:   select zaak zaakobjecten
+            36:   select zaak kenmerken (nested inline create, can't avoid this)
+            37:   insert audit trail
+         38-39:   notifications, notifs config, select created zaak
+            40:   release savepoint (from NotificationsCreateMixin)
 
         """
         # create a random zaak to get some other initial setup queries out of the way
         # (most notable figuring out the PG/postgres version)
         ZaakFactory.create()
 
-        EXPECTED_NUM_QUERIES = 41
+        EXPECTED_NUM_QUERIES = 40
 
         zaaktype_url = reverse(self.zaaktype)
         url = get_operation_url("zaak_create")
@@ -595,9 +596,9 @@ class PerformanceTests(
         )
 
         # Three additional queries when there are any number of related zaken specified
-        # and 9 per specified related zaak. The ETags the relations affect are
-        # invalidated in one batch, with the zaak's own.
-        EXPECTED_NUM_QUERIES = 41 + 3 + (9 * num_gerelateerde_zaken)
+        # and 2 per specified related zaak (validation lookup, insert). The ETags the
+        # relations affect are invalidated in one batch, with the zaak's own.
+        EXPECTED_NUM_QUERIES = 40 + 3 + (2 * num_gerelateerde_zaken)
 
         zaaktype_url = reverse(self.zaaktype)
         url = get_operation_url("zaak_create")
@@ -608,7 +609,10 @@ class PerformanceTests(
             "registratiedatum": "2018-06-11",
             "startdatum": "2018-06-11",
             "gerelateerdeZaken": [
-                {"url": f"http://testserver{reverse(related_zaak)}"}
+                {
+                    "url": f"http://testserver{reverse(related_zaak)}",
+                    "aardRelatie": AardZaakRelatie.vervolg,
+                }
                 for related_zaak in related_zaken
             ],
         }

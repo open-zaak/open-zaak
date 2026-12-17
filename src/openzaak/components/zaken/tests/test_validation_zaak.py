@@ -20,7 +20,7 @@ from openzaak.tests.utils import JWTAuthMixin, mock_ztc_oas_get
 
 from ..constants import AardZaakRelatie, BetalingsIndicatie
 from .factories import ZaakFactory
-from .utils import ZAAK_WRITE_KWARGS, get_zaaktype_response
+from .utils import ZAAK_WRITE_KWARGS, get_zaaktype_response, isodatetime
 
 
 class ZaakValidationTests(SelectieLijstMixin, JWTAuthMixin, APITestCase):
@@ -105,7 +105,54 @@ class ZaakValidationTests(SelectieLijstMixin, JWTAuthMixin, APITestCase):
             **ZAAK_WRITE_KWARGS,
         )
 
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)\
+
+    def test_statustype_empty_string(self):
+        """
+        An empty statustype should be a regular validation error, not a server error.
+        """
+        zaak = ZaakFactory.create(zaaktype=self.zaaktype)
+        zaak_url = reverse(zaak)
+        list_url = reverse("status-list")
+
+        response = self.client.post(
+            list_url,
+            {
+                "zaak": zaak_url,
+                "statustype": "",
+                "datumStatusGezet": isodatetime(2018, 10, 1, 10, 00, 00),
+            },
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+        error = get_validation_errors(response, "statustype")
+        self.assertEqual(error["code"], "blank")
+
+
+    def test_validate_zaaktype_empty_string(self):
+        """
+        An empty zaaktype should be a regular validation error, not a server error.
+        """
+        url = reverse("zaak-list")
+
+        response = self.client.post(
+            url,
+            {
+                # "zaaktype": None,
+                "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
+                "bronorganisatie": "517439943",
+                "verantwoordelijkeOrganisatie": "517439943",
+                "registratiedatum": "2018-06-11",
+                "startdatum": "2018-06-11",
+            },
+            **ZAAK_WRITE_KWARGS,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        validation_error = get_validation_errors(response, "zaaktype")
+        self.assertEqual(validation_error["code"], "null")
+
 
     def test_validate_zaaktype_unpublished(self):
         zaaktype = ZaakTypeFactory.create()

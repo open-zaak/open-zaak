@@ -13,9 +13,37 @@ from zgw_consumers.test.factories import ServiceFactory
 from openzaak.components.catalogi.tests.factories import ZaakTypeFactory
 from openzaak.tests.utils import JWTAuthMixin, mock_zrc_oas_get
 
-from ..models import Zaak, ZaakRelatie
-from .factories import ZaakFactory, ZaakRelatieFactory
+from ..constants import AardZaakRelatie, RichtingZaakRelatie
+from ..models import RelevanteZaakRelatie, Zaak
+from .factories import RelevanteZaakRelatieFactory, ZaakFactory
 from .utils import ZAAK_READ_KWARGS, ZAAK_WRITE_KWARGS, get_zaak_response
+
+ZAAK_EXTERNAL = (
+    "https://externe.zaken.nl/api/v1/zaken/a620b183-d898-4576-ae94-3f21d43cc576"
+)
+
+
+def zaak_body(zaaktype_url: str, **extra) -> dict:
+    return {
+        "zaaktype": zaaktype_url,
+        "bronorganisatie": "517439943",
+        "verantwoordelijkeOrganisatie": "517439943",
+        "registratiedatum": "2018-12-24",
+        "startdatum": "2018-12-24",
+        "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
+        **extra,
+    }
+
+
+def relatie(url: str, richting=RichtingZaakRelatie.uitgaand, **extra) -> dict:
+    return {
+        "url": url,
+        "richting": richting,
+        "aardRelatie": AardZaakRelatie.vervolg,
+        "overigeRelatie": "",
+        "toelichting": "",
+        **extra,
+    }
 
 
 @tag("external-urls")
@@ -40,132 +68,65 @@ class ExternalGerelateerdeZakenTestsTestCase(JWTAuthMixin, APITestCase):
     def test_create_external_gerelateerde_zaak(self):
         zaaktype = ZaakTypeFactory.create(concept=False)
         zaaktype_url = f"http://testserver.com{reverse(zaaktype)}"
-        zaak_external = (
-            "https://externe.zaken.nl/api/v1/zaken/a620b183-d898-4576-ae94-3f21d43cc576"
-        )
 
         with requests_mock.Mocker() as m:
             mock_zrc_oas_get(m)
-            m.get(zaak_external, json=get_zaak_response(zaak_external, zaaktype_url))
+            m.get(ZAAK_EXTERNAL, json=get_zaak_response(ZAAK_EXTERNAL, zaaktype_url))
 
             response = self.client.post(
                 self.list_url,
-                {
-                    "zaaktype": zaaktype_url,
-                    "bronorganisatie": "517439943",
-                    "verantwoordelijkeOrganisatie": "517439943",
-                    "registratiedatum": "2018-12-24",
-                    "startdatum": "2018-12-24",
-                    "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
-                    "gerelateerdeZaken": [
-                        {
-                            "url": zaak_external,
-                        }
+                zaak_body(
+                    zaaktype_url,
+                    gerelateerdeZaken=[
+                        {"url": ZAAK_EXTERNAL, "aardRelatie": AardZaakRelatie.vervolg}
                     ],
-                },
+                ),
                 **ZAAK_WRITE_KWARGS,
                 HTTP_HOST="testserver.com",
             )
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
-        # Relationship is not created both ways, because the other zaak is external
-        self.assertEqual(ZaakRelatie.objects.count(), 1)
+        data = response.json()
+        self.assertEqual(data["gerelateerdeZaken"], [relatie(ZAAK_EXTERNAL)])
+        # both attributes show the same (outgoing) relation
+        self.assertEqual(
+            data["relevanteAndereZaken"],
+            [
+                {
+                    "url": ZAAK_EXTERNAL,
+                    "aardRelatie": AardZaakRelatie.vervolg,
+                    "overigeRelatie": "",
+                    "toelichting": "",
+                }
+            ],
+        )
 
-        relation = ZaakRelatie.objects.get()
-
-        self.assertEqual(relation._gerelateerde_zaak_url, zaak_external)
+        relation = RelevanteZaakRelatie.objects.get()
+        self.assertEqual(relation._relevant_zaak_url, ZAAK_EXTERNAL)
+        self.assertEqual(relation.aard_relatie, AardZaakRelatie.vervolg)
 
     def test_create_external_gerelateerde_zaak_does_not_create_duplicate_relations(
         self,
     ):
         zaaktype = ZaakTypeFactory.create(concept=False)
         zaaktype_url = f"http://testserver.com{reverse(zaaktype)}"
-        zaak_external = (
-            "https://externe.zaken.nl/api/v1/zaken/a620b183-d898-4576-ae94-3f21d43cc576"
-        )
 
         with requests_mock.Mocker() as m:
             mock_zrc_oas_get(m)
-            m.get(zaak_external, json=get_zaak_response(zaak_external, zaaktype_url))
+            m.get(ZAAK_EXTERNAL, json=get_zaak_response(ZAAK_EXTERNAL, zaaktype_url))
 
             response = self.client.post(
                 self.list_url,
-                {
-                    "zaaktype": zaaktype_url,
-                    "bronorganisatie": "517439943",
-                    "verantwoordelijkeOrganisatie": "517439943",
-                    "registratiedatum": "2018-12-24",
-                    "startdatum": "2018-12-24",
-                    "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
-                    "gerelateerdeZaken": [
-                        {
-                            "url": zaak_external,
-                        },
-                        {
-                            "url": zaak_external,
-                        },
-                    ],
-                },
+                zaak_body(
+                    zaaktype_url,
+                    gerelateerdeZaken=[relatie(ZAAK_EXTERNAL), relatie(ZAAK_EXTERNAL)],
+                ),
                 **ZAAK_WRITE_KWARGS,
                 HTTP_HOST="testserver.com",
             )
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
-        # Relationship is not created both ways, because the other zaak is external
-        self.assertEqual(ZaakRelatie.objects.count(), 1)
-
-        relation = ZaakRelatie.objects.get()
-
-        self.assertEqual(relation._gerelateerde_zaak_url, zaak_external)
-
-    def test_create_external_gerelateerde_zaak_without_setting_gerelateerde_zaak_typen(
-        self,
-    ):
-        zaak_external = (
-            "https://externe.zaken.nl/api/v1/zaken/a620b183-d898-4576-ae94-3f21d43cc576"
-        )
-
-        zaaktype_1 = ZaakTypeFactory.create(concept=False)
-        zaaktype_url_1 = f"http://testserver.com{reverse(zaaktype_1)}"
-
-        zaaktype_2 = ZaakTypeFactory.create(concept=False)
-        zaaktype_url_2 = f"http://testserver.com{reverse(zaaktype_2)}"
-
-        # gerelateerde_zaak_typen are not set.
-        self.assertEqual(zaaktype_1.zaaktypenrelaties.count(), 0)
-
-        with requests_mock.Mocker() as m:
-            mock_zrc_oas_get(m)
-            m.get(zaak_external, json=get_zaak_response(zaak_external, zaaktype_url_1))
-
-            response = self.client.post(
-                self.list_url,
-                {
-                    "zaaktype": zaaktype_url_2,
-                    "bronorganisatie": "517439943",
-                    "verantwoordelijkeOrganisatie": "517439943",
-                    "registratiedatum": "2018-12-24",
-                    "startdatum": "2018-12-24",
-                    "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
-                    "gerelateerdeZaken": [
-                        {
-                            "url": zaak_external,
-                        }
-                    ],
-                },
-                **ZAAK_WRITE_KWARGS,
-                HTTP_HOST="testserver.com",
-            )
-
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
-        self.assertEqual(
-            response.json()["gerelateerdeZaken"],
-            [
-                {
-                    "url": zaak_external,
-                }
-            ],
-        )
+        self.assertEqual(RelevanteZaakRelatie.objects.count(), 1)
 
     def test_create_external_gerelateerde_zaak_fail_bad_url(self):
         zaaktype = ZaakTypeFactory.create(concept=False)
@@ -173,19 +134,7 @@ class ExternalGerelateerdeZakenTestsTestCase(JWTAuthMixin, APITestCase):
 
         response = self.client.post(
             self.list_url,
-            {
-                "zaaktype": zaaktype_url,
-                "bronorganisatie": "517439943",
-                "verantwoordelijkeOrganisatie": "517439943",
-                "registratiedatum": "2018-12-24",
-                "startdatum": "2018-12-24",
-                "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
-                "gerelateerdeZaken": [
-                    {
-                        "url": "abcd",
-                    }
-                ],
-            },
+            zaak_body(zaaktype_url, gerelateerdeZaken=[relatie("abcd")]),
             **ZAAK_WRITE_KWARGS,
             HTTP_HOST="testserver.com",
         )
@@ -193,15 +142,11 @@ class ExternalGerelateerdeZakenTestsTestCase(JWTAuthMixin, APITestCase):
         self.assertEqual(
             response.status_code, status.HTTP_400_BAD_REQUEST, response.data
         )
-
         error = get_validation_errors(response, "gerelateerdeZaken.0.url")
         self.assertEqual(error["code"], "bad-url")
 
-    def test_create_external_relevante_zaak_fail_no_json_url(self):
-        ServiceFactory.create(
-            api_root="http://example.com/",
-            api_type=APITypes.zrc,
-        )
+    def test_create_external_gerelateerde_zaak_fail_no_json_url(self):
+        ServiceFactory.create(api_root="http://example.com/", api_type=APITypes.zrc)
         zaaktype = ZaakTypeFactory.create(concept=False)
         zaaktype_url = f"http://testserver.com{reverse(zaaktype)}"
 
@@ -210,19 +155,9 @@ class ExternalGerelateerdeZakenTestsTestCase(JWTAuthMixin, APITestCase):
 
             response = self.client.post(
                 self.list_url,
-                {
-                    "zaaktype": zaaktype_url,
-                    "bronorganisatie": "517439943",
-                    "verantwoordelijkeOrganisatie": "517439943",
-                    "registratiedatum": "2018-12-24",
-                    "startdatum": "2018-12-24",
-                    "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
-                    "gerelateerdeZaken": [
-                        {
-                            "url": " http://example.com/",
-                        }
-                    ],
-                },
+                zaak_body(
+                    zaaktype_url, gerelateerdeZaken=[relatie(" http://example.com/")]
+                ),
                 **ZAAK_WRITE_KWARGS,
                 HTTP_HOST="testserver.com",
             )
@@ -230,18 +165,14 @@ class ExternalGerelateerdeZakenTestsTestCase(JWTAuthMixin, APITestCase):
         self.assertEqual(
             response.status_code, status.HTTP_400_BAD_REQUEST, response.data
         )
-
         error = get_validation_errors(response, "gerelateerdeZaken.0.url")
         self.assertEqual(error["code"], "invalid-resource")
 
     def test_create_external_gerelateerde_zaak_fail_invalid_schema(self):
         zaaktype = ZaakTypeFactory.create(concept=False)
         zaaktype_url = f"http://testserver.com{reverse(zaaktype)}"
-        zaak_external = (
-            "https://externe.zaken.nl/api/v1/zaken/a620b183-d898-4576-ae94-3f21d43cc576"
-        )
         zaak_data = {
-            "url": zaak_external,
+            "url": ZAAK_EXTERNAL,
             "uuid": "d781cd1b-f100-4051-9543-153b93299da4",
             "identificatie": "ZAAK-2019-0000000001",
             "bronorganisatie": "517439943",
@@ -251,29 +182,16 @@ class ExternalGerelateerdeZakenTestsTestCase(JWTAuthMixin, APITestCase):
 
         with requests_mock.Mocker() as m:
             mock_zrc_oas_get(m)
-            m.get(zaak_external, json=zaak_data)
+            m.get(ZAAK_EXTERNAL, json=zaak_data)
 
             response = self.client.post(
                 self.list_url,
-                {
-                    "zaaktype": zaaktype_url,
-                    "bronorganisatie": "517439943",
-                    "verantwoordelijkeOrganisatie": "517439943",
-                    "registratiedatum": "2018-12-24",
-                    "startdatum": "2018-12-24",
-                    "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
-                    "gerelateerdeZaken": [
-                        {
-                            "url": zaak_external,
-                        }
-                    ],
-                },
+                zaak_body(zaaktype_url, gerelateerdeZaken=[relatie(ZAAK_EXTERNAL)]),
                 **ZAAK_WRITE_KWARGS,
                 HTTP_HOST="testserver.com",
             )
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-
         error = get_validation_errors(response, "gerelateerdeZaken.0.url")
         self.assertEqual(error["code"], "invalid-resource")
 
@@ -283,19 +201,12 @@ class ExternalGerelateerdeZakenTestsTestCase(JWTAuthMixin, APITestCase):
 
         response = self.client.post(
             self.list_url,
-            {
-                "zaaktype": zaaktype_url,
-                "bronorganisatie": "517439943",
-                "verantwoordelijkeOrganisatie": "517439943",
-                "registratiedatum": "2018-12-24",
-                "startdatum": "2018-12-24",
-                "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
-                "gerelateerdeZaken": [
-                    {
-                        "url": "https://other-externe.zaken.nl/api/v1/zaken/1",
-                    }
+            zaak_body(
+                zaaktype_url,
+                gerelateerdeZaken=[
+                    relatie("https://other-externe.zaken.nl/api/v1/zaken/1")
                 ],
-            },
+            ),
             **ZAAK_WRITE_KWARGS,
             HTTP_HOST="testserver.com",
         )
@@ -303,7 +214,6 @@ class ExternalGerelateerdeZakenTestsTestCase(JWTAuthMixin, APITestCase):
         self.assertEqual(
             response.status_code, status.HTTP_400_BAD_REQUEST, response.data
         )
-
         error = get_validation_errors(response, "gerelateerdeZaken.0.url")
         self.assertEqual(error["code"], "unknown-service")
 
@@ -311,31 +221,18 @@ class ExternalGerelateerdeZakenTestsTestCase(JWTAuthMixin, APITestCase):
         zaaktype = ZaakTypeFactory.create(concept=False)
         zaak = ZaakFactory.create(zaaktype=zaaktype)
         zaak_url = f"http://testserver.com{reverse(zaak)}"
+        RelevanteZaakRelatieFactory.create(zaak=zaak, url=ZAAK_EXTERNAL)
 
-        zaaktype_url = f"http://testserver.com{reverse(zaaktype)}"
-        zaak_external = (
-            "https://externe.zaken.nl/api/v1/zaken/a620b183-d898-4576-ae94-3f21d43cc576"
+        response = self.client.patch(
+            zaak_url,
+            {"gerelateerdeZaken": []},
+            **ZAAK_WRITE_KWARGS,
+            HTTP_HOST="testserver.com",
         )
 
-        ZaakRelatieFactory.create(zaak=zaak, url=zaak_external)
-
-        with requests_mock.Mocker() as m:
-            mock_zrc_oas_get(m)
-            m.get(zaak_external, json=get_zaak_response(zaak_external, zaaktype_url))
-
-            response = self.client.patch(
-                zaak_url,
-                {"gerelateerdeZaken": []},
-                **ZAAK_WRITE_KWARGS,
-                HTTP_HOST="testserver.com",
-            )
-
-            self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
-            self.assertEqual(
-                response.json()["gerelateerdeZaken"],
-                [],
-            )
-            self.assertEqual(ZaakRelatie.objects.count(), 0)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(response.json()["gerelateerdeZaken"], [])
+        self.assertFalse(RelevanteZaakRelatie.objects.exists())
 
 
 @override_settings(ALLOWED_HOSTS=["testserver", "testserver.com"])
@@ -343,27 +240,27 @@ class LocalGerelateerdeZakenTests(JWTAuthMixin, APITestCase):
     heeft_alle_autorisaties = True
     list_url = reverse_lazy(Zaak)
 
+    @staticmethod
+    def _url(zaak: Zaak) -> str:
+        return f"http://testserver.com{reverse(zaak)}"
+
     def test_create_local_gerelateerde_zaak(self):
         zaaktype = ZaakTypeFactory.create(concept=False)
-        zaaktype_url = f"http://testserver.com{reverse(zaaktype)}"
         zaak = ZaakFactory.create(zaaktype=zaaktype)
-        zaak_url = f"http://testserver.com{reverse(zaak)}"
 
         response = self.client.post(
             self.list_url,
-            {
-                "zaaktype": zaaktype_url,
-                "bronorganisatie": "517439943",
-                "verantwoordelijkeOrganisatie": "517439943",
-                "registratiedatum": "2018-12-24",
-                "startdatum": "2018-12-24",
-                "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
-                "gerelateerdeZaken": [
+            zaak_body(
+                self._url(zaaktype),
+                gerelateerdeZaken=[
                     {
-                        "url": zaak_url,
+                        "url": self._url(zaak),
+                        "aardRelatie": AardZaakRelatie.overig,
+                        "overigeRelatie": "gerelateerd",
+                        "toelichting": "toelichting",
                     }
                 ],
-            },
+            ),
             **ZAAK_WRITE_KWARGS,
             HTTP_HOST="testserver.com",
         )
@@ -372,83 +269,131 @@ class LocalGerelateerdeZakenTests(JWTAuthMixin, APITestCase):
         self.assertEqual(
             response.json()["gerelateerdeZaken"],
             [
-                {
-                    "url": zaak_url,
-                }
+                relatie(
+                    self._url(zaak),
+                    aardRelatie=AardZaakRelatie.overig,
+                    overigeRelatie="gerelateerd",
+                    toelichting="toelichting",
+                )
             ],
         )
-        self.assertEqual(ZaakRelatie.objects.count(), 2)
 
-        relation, reverse_relation = ZaakRelatie.objects.order_by("pk")
+        # a relation is stored once, the other zaak sees it as incoming
+        relation = RelevanteZaakRelatie.objects.get()
+        new_zaak = Zaak.objects.get(uuid=response.json()["uuid"])
+        self.assertEqual(relation.zaak, new_zaak)
+        self.assertEqual(relation._relevant_zaak, zaak)
 
-        # Relationship should be created bothways
-        self.assertEqual(relation._gerelateerde_zaak, zaak)
-        self.assertEqual(reverse_relation.zaak, zaak)
+        response = self.client.get(
+            self._url(zaak), **ZAAK_READ_KWARGS, HTTP_HOST="testserver.com"
+        )
 
-    def test_create_local_gerelateerde_zaak_does_not_create_duplicate_relations(self):
+        self.assertEqual(
+            response.json()["gerelateerdeZaken"],
+            [
+                relatie(
+                    self._url(new_zaak),
+                    richting=RichtingZaakRelatie.inkomend,
+                    aardRelatie=AardZaakRelatie.overig,
+                    overigeRelatie="gerelateerd",
+                    toelichting="toelichting",
+                )
+            ],
+        )
+        # incoming relations are not shown as relevanteAndereZaken
+        self.assertEqual(response.json()["relevanteAndereZaken"], [])
+
+    def test_create_gerelateerde_zaak_aard_relatie_required(self):
         zaaktype = ZaakTypeFactory.create(concept=False)
-        zaaktype_url = f"http://testserver.com{reverse(zaaktype)}"
         zaak = ZaakFactory.create(zaaktype=zaaktype)
-        zaak_url = f"http://testserver.com{reverse(zaak)}"
 
         response = self.client.post(
             self.list_url,
-            {
-                "zaaktype": zaaktype_url,
-                "bronorganisatie": "517439943",
-                "verantwoordelijkeOrganisatie": "517439943",
-                "registratiedatum": "2018-12-24",
-                "startdatum": "2018-12-24",
-                "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
-                "gerelateerdeZaken": [
-                    {
-                        "url": zaak_url,
-                    },
-                    {
-                        "url": zaak_url,
-                    },
-                ],
-            },
+            zaak_body(
+                self._url(zaaktype), gerelateerdeZaken=[{"url": self._url(zaak)}]
+            ),
             **ZAAK_WRITE_KWARGS,
             HTTP_HOST="testserver.com",
         )
 
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
-        self.assertEqual(
-            response.json()["gerelateerdeZaken"],
-            [
-                {
-                    "url": zaak_url,
-                }
-            ],
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        error = get_validation_errors(response, "gerelateerdeZaken.0.aardRelatie")
+        self.assertEqual(error["code"], "required")
+
+    def test_create_gerelateerde_zaak_overige_relatie_required(self):
+        zaaktype = ZaakTypeFactory.create(concept=False)
+        zaak = ZaakFactory.create(zaaktype=zaaktype)
+
+        response = self.client.post(
+            self.list_url,
+            zaak_body(
+                self._url(zaaktype),
+                gerelateerdeZaken=[
+                    {"url": self._url(zaak), "aardRelatie": AardZaakRelatie.overig}
+                ],
+            ),
+            **ZAAK_WRITE_KWARGS,
+            HTTP_HOST="testserver.com",
         )
-        self.assertEqual(ZaakRelatie.objects.count(), 2)
 
-        relation, reverse_relation = ZaakRelatie.objects.order_by("pk")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        error = get_validation_errors(response, "gerelateerdeZaken.0.overigeRelatie")
+        self.assertEqual(error["code"], "overigerelatie-required")
 
-        # Relationship should be created bothways
-        self.assertEqual(relation._gerelateerde_zaak, zaak)
-        self.assertEqual(reverse_relation.zaak, zaak)
+    def test_create_gerelateerde_zaak_inkomend_not_allowed(self):
+        zaaktype = ZaakTypeFactory.create(concept=False)
+        zaak = ZaakFactory.create(zaaktype=zaaktype)
+
+        response = self.client.post(
+            self.list_url,
+            zaak_body(
+                self._url(zaaktype),
+                gerelateerdeZaken=[
+                    relatie(self._url(zaak), richting=RichtingZaakRelatie.inkomend)
+                ],
+            ),
+            **ZAAK_WRITE_KWARGS,
+            HTTP_HOST="testserver.com",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        error = get_validation_errors(response, "gerelateerdeZaken.0.richting")
+        self.assertEqual(error["code"], "richting-inkomend")
+        self.assertFalse(RelevanteZaakRelatie.objects.exists())
+
+    def test_create_with_relevante_andere_zaken_and_gerelateerde_zaken_not_allowed(
+        self,
+    ):
+        zaaktype = ZaakTypeFactory.create(concept=False)
+        zaak = ZaakFactory.create(zaaktype=zaaktype)
+
+        response = self.client.post(
+            self.list_url,
+            zaak_body(
+                self._url(zaaktype),
+                relevanteAndereZaken=[
+                    {"url": self._url(zaak), "aardRelatie": AardZaakRelatie.vervolg}
+                ],
+                gerelateerdeZaken=[relatie(self._url(zaak))],
+            ),
+            **ZAAK_WRITE_KWARGS,
+            HTTP_HOST="testserver.com",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        error = get_validation_errors(response, "gerelateerdeZaken")
+        self.assertEqual(error["code"], "relevante-andere-zaken-and-gerelateerde-zaken")
+        self.assertFalse(RelevanteZaakRelatie.objects.exists())
 
     def test_create_local_gerelateerde_zaak_invalid_url(self):
         zaaktype = ZaakTypeFactory.create(concept=False)
-        zaaktype_url = f"http://testserver.com{reverse(zaaktype)}"
 
         response = self.client.post(
             self.list_url,
-            {
-                "zaaktype": zaaktype_url,
-                "bronorganisatie": "517439943",
-                "verantwoordelijkeOrganisatie": "517439943",
-                "registratiedatum": "2018-12-24",
-                "startdatum": "2018-12-24",
-                "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
-                "gerelateerdeZaken": [
-                    {
-                        "url": "invalid",
-                    }
-                ],
-            },
+            zaak_body(
+                self._url(zaaktype),
+                gerelateerdeZaken=[relatie("invalid")],
+            ),
             **ZAAK_WRITE_KWARGS,
             HTTP_HOST="testserver.com",
         )
@@ -456,125 +401,162 @@ class LocalGerelateerdeZakenTests(JWTAuthMixin, APITestCase):
         self.assertEqual(
             response.status_code, status.HTTP_400_BAD_REQUEST, response.data
         )
-
         error = get_validation_errors(response, "gerelateerdeZaken.0.url")
-
         self.assertEqual(error["code"], "bad-url")
 
-    def test_create_local_gerelateerde_zaak_without_setting_gerelateerde_zaak_typen(
-        self,
-    ):
+    def test_create_local_gerelateerde_zaak_without_gerelateerde_zaaktypen(self):
         zaaktype = ZaakTypeFactory.create(concept=False)
-        zaak = ZaakFactory.create(zaaktype=zaaktype)
-        zaak_url = f"http://testserver.com{reverse(zaak)}"
-
-        zaaktype_url = (
-            f"http://testserver.com{reverse(ZaakTypeFactory.create(concept=False))}"
-        )
+        zaak = ZaakFactory.create(zaaktype=ZaakTypeFactory.create(concept=False))
 
         # gerelateerde_zaak_typen are not set.
         self.assertEqual(zaaktype.zaaktypenrelaties.count(), 0)
 
         response = self.client.post(
             self.list_url,
-            {
-                "zaaktype": zaaktype_url,
-                "bronorganisatie": "517439943",
-                "verantwoordelijkeOrganisatie": "517439943",
-                "registratiedatum": "2018-12-24",
-                "startdatum": "2018-12-24",
-                "vertrouwelijkheidaanduiding": VertrouwelijkheidsAanduiding.openbaar,
-                "gerelateerdeZaken": [
-                    {
-                        "url": zaak_url,
-                    }
-                ],
-            },
+            zaak_body(
+                self._url(zaaktype), gerelateerdeZaken=[relatie(self._url(zaak))]
+            ),
             **ZAAK_WRITE_KWARGS,
             HTTP_HOST="testserver.com",
         )
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
         self.assertEqual(
-            response.json()["gerelateerdeZaken"],
-            [
-                {
-                    "url": zaak_url,
-                }
-            ],
+            response.json()["gerelateerdeZaken"], [relatie(self._url(zaak))]
         )
 
-    def test_read_local_gerelateerde_zaak(self):
-        zaaktype = ZaakTypeFactory.create(concept=False)
-        zaak = ZaakFactory.create(zaaktype=zaaktype)
-        zaak_url = f"http://testserver.com{reverse(zaak)}"
+    def test_read_gerelateerde_zaken_both_directions(self):
+        zaak = ZaakFactory.create()
+        uitgaand_zaak = ZaakFactory.create()
+        inkomend_zaak = ZaakFactory.create()
 
-        gerelateerde_zaak = ZaakFactory.create(zaaktype=zaaktype)
-        gerelateerde_zaak_url = f"http://testserver.com{reverse(gerelateerde_zaak)}"
-
-        ZaakRelatieFactory.create(zaak=zaak, url=gerelateerde_zaak)
+        RelevanteZaakRelatieFactory.create(
+            zaak=zaak, url=uitgaand_zaak, aard_relatie=AardZaakRelatie.vervolg
+        )
+        RelevanteZaakRelatieFactory.create(
+            zaak=inkomend_zaak, url=zaak, aard_relatie=AardZaakRelatie.bijdrage
+        )
 
         response = self.client.get(
-            zaak_url, **ZAAK_READ_KWARGS, HTTP_HOST="testserver.com"
+            self._url(zaak), **ZAAK_READ_KWARGS, HTTP_HOST="testserver.com"
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.assertEqual(
             response.json()["gerelateerdeZaken"],
             [
+                relatie(self._url(uitgaand_zaak)),
+                relatie(
+                    self._url(inkomend_zaak),
+                    richting=RichtingZaakRelatie.inkomend,
+                    aardRelatie=AardZaakRelatie.bijdrage,
+                ),
+            ],
+        )
+        self.assertEqual(
+            response.json()["relevanteAndereZaken"],
+            [
                 {
-                    "url": gerelateerde_zaak_url,
+                    "url": self._url(uitgaand_zaak),
+                    "aardRelatie": AardZaakRelatie.vervolg,
+                    "overigeRelatie": "",
+                    "toelichting": "",
                 }
             ],
         )
 
-    def test_read_local_gerelateerde_zaak_reflexivity(self):
-        zaaktype = ZaakTypeFactory.create(concept=False)
-        zaak = ZaakFactory.create(zaaktype=zaaktype)
-        zaak_url = f"http://testserver.com{reverse(zaak)}"
-
-        gerelateerde_zaak = ZaakFactory.create(zaaktype=zaaktype)
-        gerelateerde_zaak_url = f"http://testserver.com{reverse(gerelateerde_zaak)}"
-
-        gerelateerde_zaak_reverse = ZaakFactory.create(zaaktype=zaaktype)
-        gerelateerde_zaak_reverse_url = (
-            f"http://testserver.com{reverse(gerelateerde_zaak_reverse)}"
-        )
-
-        ZaakRelatieFactory.create(zaak=zaak, url=gerelateerde_zaak)
-        ZaakRelatieFactory.create(zaak=gerelateerde_zaak_reverse, url=zaak)
+    def test_read_gerelateerde_zaken_list(self):
+        zaak, other_zaak = ZaakFactory.create_batch(2)
+        RelevanteZaakRelatieFactory.create(zaak=zaak, url=other_zaak)
 
         response = self.client.get(
-            zaak_url, **ZAAK_READ_KWARGS, HTTP_HOST="testserver.com"
+            self.list_url, **ZAAK_READ_KWARGS, HTTP_HOST="testserver.com"
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        gerelateerde_zaken = {
+            result["url"]: result["gerelateerdeZaken"]
+            for result in response.json()["results"]
+        }
         self.assertEqual(
-            response.json()["gerelateerdeZaken"],
-            [
-                {
-                    "url": gerelateerde_zaak_url,
-                },
-                {
-                    "url": gerelateerde_zaak_reverse_url,
-                },
-            ],
+            gerelateerde_zaken,
+            {
+                self._url(zaak): [relatie(self._url(other_zaak))],
+                self._url(other_zaak): [
+                    relatie(self._url(zaak), richting=RichtingZaakRelatie.inkomend)
+                ],
+            },
         )
 
     def test_update_local_gerelateerde_zaak(self):
-        zaak = ZaakFactory.create()
-        related_zaak = ZaakFactory.create()
-        zaak_url = f"http://testserver.com{reverse(zaak)}"
-        related_zaak_url = f"http://testserver.com{reverse(related_zaak)}"
+        zaak, related_zaak = ZaakFactory.create_batch(2)
 
         response = self.client.patch(
-            zaak_url,
+            self._url(zaak),
+            {"gerelateerdeZaken": [relatie(self._url(related_zaak))]},
+            **ZAAK_WRITE_KWARGS,
+            HTTP_HOST="testserver.com",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(
+            response.json()["gerelateerdeZaken"], [relatie(self._url(related_zaak))]
+        )
+
+    def test_update_change_gerelateerde_zaken(self):
+        zaak, gerelateerde_zaak, other_zaak = ZaakFactory.create_batch(3)
+        RelevanteZaakRelatieFactory.create(zaak=zaak, url=gerelateerde_zaak)
+
+        response = self.client.patch(
+            self._url(zaak),
+            {"gerelateerdeZaken": [relatie(self._url(other_zaak))]},
+            **ZAAK_WRITE_KWARGS,
+            HTTP_HOST="testserver.com",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(
+            response.json()["gerelateerdeZaken"], [relatie(self._url(other_zaak))]
+        )
+        relation = RelevanteZaakRelatie.objects.get()
+        self.assertEqual(relation.zaak, zaak)
+        self.assertEqual(relation._relevant_zaak, other_zaak)
+
+    def test_update_change_aard_relatie(self):
+        zaak, gerelateerde_zaak = ZaakFactory.create_batch(2)
+        RelevanteZaakRelatieFactory.create(
+            zaak=zaak, url=gerelateerde_zaak, aard_relatie=AardZaakRelatie.vervolg
+        )
+
+        response = self.client.patch(
+            self._url(zaak),
             {
                 "gerelateerdeZaken": [
-                    {
-                        "url": related_zaak_url,
-                    }
-                ],
+                    relatie(
+                        self._url(gerelateerde_zaak),
+                        aardRelatie=AardZaakRelatie.onderwerp,
+                    )
+                ]
+            },
+            **ZAAK_WRITE_KWARGS,
+            HTTP_HOST="testserver.com",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        relation = RelevanteZaakRelatie.objects.get()
+        self.assertEqual(relation.aard_relatie, AardZaakRelatie.onderwerp)
+
+    def test_update_gerelateerde_zaken_add_extra(self):
+        zaak, gerelateerde_zaak, other_zaak = ZaakFactory.create_batch(3)
+        existing = RelevanteZaakRelatieFactory.create(zaak=zaak, url=gerelateerde_zaak)
+
+        response = self.client.patch(
+            self._url(zaak),
+            {
+                "gerelateerdeZaken": [
+                    relatie(self._url(gerelateerde_zaak)),
+                    relatie(self._url(other_zaak)),
+                ]
             },
             **ZAAK_WRITE_KWARGS,
             HTTP_HOST="testserver.com",
@@ -583,27 +565,23 @@ class LocalGerelateerdeZakenTests(JWTAuthMixin, APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.assertEqual(
             response.json()["gerelateerdeZaken"],
-            [
-                {
-                    "url": related_zaak_url,
-                }
-            ],
+            [relatie(self._url(gerelateerde_zaak)), relatie(self._url(other_zaak))],
         )
 
-    def test_update_change_gerelateerde_zaken(self):
-        zaaktype = ZaakTypeFactory.create(concept=False)
-        zaak = ZaakFactory.create(zaaktype=zaaktype)
-        zaak_url = f"http://testserver.com{reverse(zaak)}"
+        relation1, relation2 = RelevanteZaakRelatie.objects.order_by("pk")
+        # Relation that existed before the update is preserved
+        self.assertEqual(relation1.pk, existing.pk)
+        self.assertEqual(relation2.zaak, zaak)
+        self.assertEqual(relation2._relevant_zaak, other_zaak)
 
-        gerelateerde_zaak = ZaakFactory.create(zaaktype=zaaktype)
-        ZaakRelatieFactory.create(zaak=zaak, url=gerelateerde_zaak)
-
-        other_zaak = ZaakFactory.create(zaaktype=zaaktype)
-        other_zaak_url = f"http://testserver.com{reverse(other_zaak)}"
+    def test_update_gerelateerde_zaken_keeps_incoming_relations(self):
+        zaak, uitgaand_zaak, inkomend_zaak = ZaakFactory.create_batch(3)
+        RelevanteZaakRelatieFactory.create(zaak=zaak, url=uitgaand_zaak)
+        incoming = RelevanteZaakRelatieFactory.create(zaak=inkomend_zaak, url=zaak)
 
         response = self.client.patch(
-            zaak_url,
-            {"gerelateerdeZaken": [{"url": other_zaak_url}]},
+            self._url(zaak),
+            {"gerelateerdeZaken": []},
             **ZAAK_WRITE_KWARGS,
             HTTP_HOST="testserver.com",
         )
@@ -611,34 +589,57 @@ class LocalGerelateerdeZakenTests(JWTAuthMixin, APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.assertEqual(
             response.json()["gerelateerdeZaken"],
-            [{"url": other_zaak_url}],
+            [relatie(self._url(inkomend_zaak), richting=RichtingZaakRelatie.inkomend)],
         )
-        self.assertEqual(ZaakRelatie.objects.count(), 2)
+        self.assertEqual(list(RelevanteZaakRelatie.objects.all()), [incoming])
 
-        relation, reverse_relation = ZaakRelatie.objects.order_by("pk")
+    def test_update_gerelateerde_zaken_changed_inkomend_not_allowed(self):
+        zaak, inkomend_zaak, other_zaak = ZaakFactory.create_batch(3)
+        RelevanteZaakRelatieFactory.create(
+            zaak=inkomend_zaak, url=zaak, aard_relatie=AardZaakRelatie.vervolg
+        )
 
-        # Relationship should be created bothways
-        self.assertEqual(relation.zaak, zaak)
-        self.assertEqual(relation._gerelateerde_zaak, other_zaak)
-        self.assertEqual(reverse_relation.zaak, other_zaak)
-        self.assertEqual(reverse_relation._gerelateerde_zaak, zaak)
+        cases = (
+            ("new relation", relatie(self._url(other_zaak))),
+            (
+                "changed relation",
+                relatie(self._url(inkomend_zaak), aardRelatie=AardZaakRelatie.bijdrage),
+            ),
+        )
+        for description, gerelateerde_zaak in cases:
+            with self.subTest(description):
+                response = self.client.patch(
+                    self._url(zaak),
+                    {
+                        "gerelateerdeZaken": [
+                            {
+                                **gerelateerde_zaak,
+                                "richting": RichtingZaakRelatie.inkomend,
+                            }
+                        ]
+                    },
+                    **ZAAK_WRITE_KWARGS,
+                    HTTP_HOST="testserver.com",
+                )
 
-    def test_update_gerelateerde_zaken_add_extra(self):
-        zaaktype = ZaakTypeFactory.create(concept=False)
-        zaak = ZaakFactory.create(zaaktype=zaaktype)
-        zaak_url = f"http://testserver.com{reverse(zaak)}"
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                error = get_validation_errors(response, "gerelateerdeZaken.0.richting")
+                self.assertEqual(error["code"], "richting-inkomend")
 
-        gerelateerde_zaak = ZaakFactory.create(zaaktype=zaaktype)
-        ZaakRelatieFactory.create(zaak=zaak, url=gerelateerde_zaak)
+        self.assertEqual(RelevanteZaakRelatie.objects.count(), 1)
 
-        other_zaak = ZaakFactory.create(zaaktype=zaaktype)
+    def test_update_gerelateerde_zaken_unchanged_inkomend_is_ignored(self):
+        zaak, inkomend_zaak, other_zaak = ZaakFactory.create_batch(3)
+        incoming = RelevanteZaakRelatieFactory.create(zaak=inkomend_zaak, url=zaak)
 
         response = self.client.patch(
-            zaak_url,
+            self._url(zaak),
             {
                 "gerelateerdeZaken": [
-                    {"url": f"http://testserver.com{reverse(gerelateerde_zaak)}"},
-                    {"url": f"http://testserver.com{reverse(other_zaak)}"},
+                    relatie(
+                        self._url(inkomend_zaak), richting=RichtingZaakRelatie.inkomend
+                    ),
+                    relatie(self._url(other_zaak)),
                 ]
             },
             **ZAAK_WRITE_KWARGS,
@@ -649,47 +650,122 @@ class LocalGerelateerdeZakenTests(JWTAuthMixin, APITestCase):
         self.assertEqual(
             response.json()["gerelateerdeZaken"],
             [
-                {"url": f"http://testserver.com{reverse(gerelateerde_zaak)}"},
-                {"url": f"http://testserver.com{reverse(other_zaak)}"},
+                relatie(self._url(other_zaak)),
+                relatie(
+                    self._url(inkomend_zaak), richting=RichtingZaakRelatie.inkomend
+                ),
             ],
         )
-        self.assertEqual(ZaakRelatie.objects.count(), 4)
+        incoming_relation, new_relation = RelevanteZaakRelatie.objects.order_by("pk")
+        self.assertEqual(incoming_relation, incoming)
+        self.assertEqual(new_relation.zaak, zaak)
+        self.assertEqual(new_relation._relevant_zaak, other_zaak)
 
-        # Relationships should be created bothways
-        relation1, reverse_relation1, relation2, reverse_relation2 = (
-            ZaakRelatie.objects.order_by("pk")
-        )
-
-        # Relation that existed before the update is preserved
-        self.assertEqual(relation1.zaak, zaak)
-        self.assertEqual(relation1._gerelateerde_zaak, gerelateerde_zaak)
-        self.assertEqual(reverse_relation1.zaak, gerelateerde_zaak)
-        self.assertEqual(reverse_relation1._gerelateerde_zaak, zaak)
-
-        # New relation is created
-        self.assertEqual(relation2.zaak, zaak)
-        self.assertEqual(relation2._gerelateerde_zaak, other_zaak)
-        self.assertEqual(reverse_relation2.zaak, other_zaak)
-        self.assertEqual(reverse_relation2._gerelateerde_zaak, zaak)
-
-    def test_update_make_gerelateerde_zaken_empty(self):
-        zaaktype = ZaakTypeFactory.create(concept=False)
-        zaak = ZaakFactory.create(zaaktype=zaaktype)
-        zaak_url = f"http://testserver.com{reverse(zaak)}"
-
-        gerelateerde_zaak = ZaakFactory.create(zaaktype=zaaktype)
-        ZaakRelatieFactory.create(zaak=zaak, url=gerelateerde_zaak)
+    def test_update_relevante_andere_zaken_and_gerelateerde_zaken_both_changed(self):
+        zaak, other_zaak, another_zaak = ZaakFactory.create_batch(3)
+        RelevanteZaakRelatieFactory.create(zaak=zaak, url=other_zaak)
 
         response = self.client.patch(
-            zaak_url,
-            {"gerelateerdeZaken": []},
+            self._url(zaak),
+            {
+                "relevanteAndereZaken": [],
+                "gerelateerdeZaken": [relatie(self._url(another_zaak))],
+            },
+            **ZAAK_WRITE_KWARGS,
+            HTTP_HOST="testserver.com",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        error = get_validation_errors(response, "gerelateerdeZaken")
+        self.assertEqual(error["code"], "relevante-andere-zaken-and-gerelateerde-zaken")
+
+    def test_update_relevante_andere_zaken_and_gerelateerde_zaken_one_changed(self):
+        zaak, other_zaak, another_zaak = ZaakFactory.create_batch(3)
+        existing = RelevanteZaakRelatieFactory.create(zaak=zaak, url=other_zaak)
+        unchanged = [
+            {
+                "url": self._url(other_zaak),
+                "aardRelatie": AardZaakRelatie.vervolg,
+                "overigeRelatie": "",
+                "toelichting": "",
+            }
+        ]
+        changed = [relatie(self._url(other_zaak)), relatie(self._url(another_zaak))]
+
+        response = self.client.patch(
+            self._url(zaak),
+            {"relevanteAndereZaken": unchanged, "gerelateerdeZaken": changed},
+            **ZAAK_WRITE_KWARGS,
+            HTTP_HOST="testserver.com",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(response.json()["gerelateerdeZaken"], changed)
+
+        relation1, relation2 = RelevanteZaakRelatie.objects.order_by("pk")
+        self.assertEqual(relation1, existing)
+        self.assertEqual(relation2._relevant_zaak, another_zaak)
+
+    def test_put_read_zaak_unchanged(self):
+        """
+        A zaak that was read can be written back, its relations are left as they are.
+        """
+        zaak, uitgaand_zaak, inkomend_zaak = ZaakFactory.create_batch(3)
+        uitgaand = RelevanteZaakRelatieFactory.create(zaak=zaak, url=uitgaand_zaak)
+        inkomend = RelevanteZaakRelatieFactory.create(zaak=inkomend_zaak, url=zaak)
+        zaak_data = self.client.get(
+            self._url(zaak), **ZAAK_READ_KWARGS, HTTP_HOST="testserver.com"
+        ).json()
+        self.assertEqual(len(zaak_data["relevanteAndereZaken"]), 1)
+        self.assertEqual(len(zaak_data["gerelateerdeZaken"]), 2)
+
+        response = self.client.patch(
+            self._url(zaak),
+            {
+                "relevanteAndereZaken": zaak_data["relevanteAndereZaken"],
+                "gerelateerdeZaken": zaak_data["gerelateerdeZaken"],
+            },
             **ZAAK_WRITE_KWARGS,
             HTTP_HOST="testserver.com",
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.assertEqual(
-            response.json()["gerelateerdeZaken"],
-            [],
+            response.json()["gerelateerdeZaken"], zaak_data["gerelateerdeZaken"]
         )
-        self.assertEqual(ZaakRelatie.objects.count(), 0)
+        self.assertEqual(
+            list(RelevanteZaakRelatie.objects.order_by("pk")), [uitgaand, inkomend]
+        )
+
+    def test_update_relevante_andere_zaken_is_shown_in_gerelateerde_zaken(self):
+        zaak, other_zaak = ZaakFactory.create_batch(2)
+
+        response = self.client.patch(
+            self._url(zaak),
+            {
+                "relevanteAndereZaken": [
+                    {
+                        "url": self._url(other_zaak),
+                        "aardRelatie": AardZaakRelatie.vervolg,
+                    }
+                ]
+            },
+            **ZAAK_WRITE_KWARGS,
+            HTTP_HOST="testserver.com",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(
+            response.json()["gerelateerdeZaken"], [relatie(self._url(other_zaak))]
+        )
+
+    def test_delete_zaak_removes_incoming_relations(self):
+        zaak, other_zaak = ZaakFactory.create_batch(2)
+        RelevanteZaakRelatieFactory.create(zaak=other_zaak, url=zaak)
+
+        response = self.client.delete(
+            self._url(zaak), **ZAAK_WRITE_KWARGS, HTTP_HOST="testserver.com"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(RelevanteZaakRelatie.objects.exists())

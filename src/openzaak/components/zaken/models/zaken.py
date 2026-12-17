@@ -50,6 +50,7 @@ from ..constants import (
     BetalingsIndicatie,
     Doelgroep,
     IndicatieMachtiging,
+    RichtingZaakRelatie,
 )
 from ..query import (
     StatusQuerySet,
@@ -68,7 +69,6 @@ logger = structlog.stdlib.get_logger(__name__)
 __all__ = [
     "Zaak",
     "RelevanteZaakRelatie",
-    "ZaakRelatie",
     "Status",
     "SubStatus",
     "Resultaat",
@@ -650,6 +650,25 @@ class Zaak(ETagMixin, AuditTrailMixin, APIMixin, ZaakIdentificatie):
     def is_closed(self) -> bool:
         return self.einddatum is not None
 
+    @property
+    def gerelateerde_zaken(self) -> list["RelevanteZaakRelatie"]:
+        """
+        All relations between this zaak and other zaken, in both directions.
+
+        Outgoing relations are the ``relevante_andere_zaken`` of this zaak, incoming
+        relations are those that other (local) zaken have to this zaak. Each relation
+        is annotated with its ``richting``, as seen from this zaak.
+        """
+        uitgaand = list(self.relevante_andere_zaken.all())
+        for relatie in uitgaand:
+            relatie.richting = RichtingZaakRelatie.uitgaand
+
+        inkomend = list(self.inkomende_relevante_zaken.all())
+        for relatie in inkomend:
+            relatie.richting = RichtingZaakRelatie.inkomend
+
+        return uitgaand + inkomend
+
     def unique_representation(self):
         return f"{self.bronorganisatie} - {self.identificatie}"
 
@@ -660,60 +679,6 @@ class _FkOrServiceUrlField(FkOrServiceUrlField):
     # affected but new models raise errors when running migrations if this attribute
     # is missing from the field
     db_comment: str | None = None
-
-
-class ZaakRelatie(models.Model):
-    """
-    Registreer twee ZAAKen als gerelateerd aan elkaar
-    """
-
-    zaak = models.ForeignKey(
-        Zaak, on_delete=models.CASCADE, related_name="gerelateerde_zaken"
-    )
-
-    _gerelateerde_zaak_base_url = ServiceFkField(
-        help_text="Basis deel van URL-referentie naar externe ZAAK (in een andere Zaken API).",
-    )
-    _gerelateerde_zaak_relative_url = RelativeURLField(
-        _("gerelateerde zaak relative url"),
-        blank=True,
-        null=True,
-        help_text="Relatief deel van URL-referentie naar externe ZAAK (in een andere Zaken API).",
-    )
-    _gerelateerde_zaak_url = ServiceUrlField(
-        base_field="_gerelateerde_zaak_base_url",
-        relative_field="_gerelateerde_zaak_relative_url",
-        verbose_name=_("externe gerelateerde zaak"),
-        blank=True,
-        null=True,
-        max_length=1000,
-        help_text=_("URL-referentie naar externe ZAAK (in een andere zaken API)"),
-    )
-    _gerelateerde_zaak = models.ForeignKey(
-        Zaak,
-        on_delete=models.CASCADE,
-        verbose_name=_("gerelateerde zaak"),
-        help_text=_("URL-referentie naar de ZAAK."),
-        null=True,
-        blank=True,
-    )
-    url = _FkOrServiceUrlField(
-        fk_field="_gerelateerde_zaak",
-        url_field="_gerelateerde_zaak_url",
-        help_text=_(
-            "URL-referentie naar de ZAAK. "
-            "(Het ZAAKTYPE van deze ZAAK hoeft niet te zijn toegevoegd "
-            "aan de gerelateerdeZaaktypen van het andere ZAAKTYPE.)"
-        ),
-    )
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=["zaak", "_gerelateerde_zaak"],
-                name="zaak_gerelateerde_zaak_unique_together",
-            )
-        ]
 
 
 class RelevanteZaakRelatie(models.Model):
@@ -746,6 +711,7 @@ class RelevanteZaakRelatie(models.Model):
     _relevant_zaak = models.ForeignKey(
         Zaak,
         on_delete=models.CASCADE,
+        related_name="inkomende_relevante_zaken",
         verbose_name=_("relevante zaak"),
         help_text=_("URL-referentie naar de ZAAK."),
         null=True,
