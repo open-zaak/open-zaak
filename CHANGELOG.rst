@@ -10,7 +10,22 @@ Changelog
     * Drop support for postgres 14 (EOL)
     * Drop support for postgis 3.2 and 3.5
     * Add support for postgres 18
-    * Add support for postgis 3.7 
+    * Add support for postgis 3.7
+
+* Upgrade python dependencies
+
+    * ``filelock`` to 4.6.1
+    * ``django`` to 5.2.20
+    * ``virtualenv`` to TODO
+    * ``soupsieve`` to 4.1.5
+    * ``dnspython`` to 2.9.2
+    * ``oauthlib`` to 4.0.1
+    * ``tornado`` to 6.6.2
+    * ``bracex`` to 3.3
+    * ``wcmatch`` to 13.0.1
+
+
+
 
 1.31.2 (2026-11-09)
 -------------------
