@@ -1,8 +1,118 @@
 Changelog
 =========
 
-1.32.0 (Unreleased)
+1.32.0 (2026-12-18)
 -------------------
+
+.. warning::
+
+    Open Zaak no longer falls back to unauthenticated requests when it loads a remote
+    resource for which no Service is configured. Make sure a Service is configured for
+    every external API whose resources are used.
+
+**Security patches**
+
+* [CVE ID pending] See `GHSA-3f54-3jhw-7477`_ for more information
+
+  * Ensure ``expand`` checks the token's authorizations for every expanded object,
+    including external objects and objects whose type or
+    ``vertrouwelijkheidaanduiding`` is unknown
+  * Ensure a zaak or document created without a ``vertrouwelijkheidaanduiding`` is
+    checked against the default ``vertrouwelijkheidaanduiding`` of its type
+
+* [:open-zaak:`2572`] Remove the fallback to unauthenticated requests for remote
+  resources without a configured Service, which allowed API clients to make Open Zaak
+  send requests to arbitrary URLs
+
+.. _GHSA-3f54-3jhw-7477: https://github.com/open-zaak/open-zaak/security/advisories
+
+**ZGW API upgrades**
+
+* Upgrade the Zaken API to version 1.7.0
+
+  * [:open-zaak:`2456`] Zaken API 1.6.0:
+
+    * The maximum length of the ``identificatie`` of a medewerker is now 254
+    * Deprecate the misspelled zaakobject ``identificatie`` in favour of
+      ``aoaIdentificatie``
+    * Fix the spelling of ``europese_cooperatieve_vennootschap``
+
+  * [:open-zaak:`2538`] Add ``expand`` to the list endpoints of ``/resultaten``,
+    ``/rollen``, ``/statussen``, ``/zaakinformatieobjecten``, ``/zaakobjecten`` and
+    ``/zaken/{uuid}/besluiten``. Open Zaak deviates from the standard: only the documented
+    expand paths are supported, up to three levels deep.
+  * [:open-zaak:`2539`] Add ``fields`` to ``/zaken/_zoek``. Open Zaak deviates from the
+    standard: nested selections are only supported for the documented expand paths.
+  * [:open-zaak:`2471`] ``ZaakEigenschap.waarde`` is now always validated against
+    ``Eigenschap.specificatie``. If it does not match, the zaakeigenschap is still saved
+    and a warning is returned in the ``X-Warning`` response header, as described in the
+    standard. With ``ZAAK_EIGENSCHAP_WAARDE_VALIDATION=true`` a mismatch is still rejected
+    with a ``waarde-incorrect-format`` error.
+
+* Upgrade the Documenten API to version 1.8.0
+
+  * [:open-zaak:`2455`] Add ``isGereedVoorPublicatie`` to EnkelvoudigInformatieObject
+  * [:open-zaak:`2635`] Add ``fields`` to ``/enkelvoudiginformatieobjecten/_zoek``
+
+* Upgrade the Catalogi API to version 1.4.0
+
+  * [:open-zaak:`2479`] Add the following read-only attributes:
+
+    * ``zaaktypeIdentificaties`` on ``/besluittypen``
+    * ``besluittypeOmschrijvingen`` on ``/catalogussen``, ``/zaaktypen`` and
+      ``/informatieobjecttypen``
+    * ``informatieobjecttypeOmschrijvingen`` on ``/besluittypen``, ``/catalogussen`` and
+      ``/zaaktypen``
+    * ``deelzaaktypeIdentificaties`` on ``/zaaktypen``
+    * ``zaaktypeIdentificatie`` on the ``zaaktypenrelaties`` of a zaaktype
+
+  * [:open-zaak:`2478`] Add ``expand`` to ``/besluittypen``, ``/catalogussen``,
+    ``/eigenschappen``, ``/informatieobjecttypen``, ``/resultaattypen``, ``/roltypen``,
+    ``/statustypen``, ``/zaakobjecttypen``, ``/zaaktype-informatieobjecttypen`` and
+    ``/zaaktypen``. Open Zaak deviates from the standard: expansion to an arbitrary depth
+    is not supported.
+  * [:open-zaak:`2478`] Add ``PUT`` and ``PATCH`` to ``/catalogussen``
+  * [:open-zaak:`2636`] Add ``DELETE`` to ``/catalogussen``
+  * [:open-zaak:`2636`] Mark the deprecated attributes of ZaakObjectType and
+    ``ResultaatType.indicatieSpecifiek`` as deprecated
+
+* [:open-zaak:`2452`] Upgrade the Autorisaties API to version 1.1.0: add
+  ``alleenIsGereedVoorPublicatie`` to Applicatie. Applicaties with it only see documents
+  (and their zaakinformatieobjecten) that are ``isGereedVoorPublicatie``.
+
+**Experimental features** (see :ref:`api_experimental`)
+
+* [:open-zaak:`2537`] Add ``tsaverwijzing`` to Zaak
+* [:open-zaak:`2603`] Add ``referentiecode`` to ResultaatType and StatusType. It must be
+  unique, but may be reused across versions of a zaaktype.
+* [:open-zaak:`2509`] Add ``primairSysteem`` to ZaakType
+
+**New features**
+
+* [:open-zaak:`2572`] Remote resources are fetched once per request and revalidated
+  after a write, instead of being loaded again for every use
+* [:open-zaak:`2647`] Only show a success message in the autorisaties admin form when
+  something has changed
+
+**Bugfixes**
+
+* [:open-zaak:`2572`] Send ``Accept-Crs`` when loading remote resources, so zaken from
+  another Zaken API can be loaded
+* [:open-zaak:`2647`] Reset the scopes checkboxes when adding a component in the
+  autorisaties admin form
+* [:open-zaak:`2668`] Fix valid jq expressions being rejected
+* [:open-zaak:`2599`] Fix deleting a ZaakBesluit in the admin: the zaak is now removed
+  from the besluit
+* [:open-zaak:`2542`] Fix a ``500`` when deleting a besluit linked to a zaak and an
+  informatieobject
+* [:open-zaak:`2530`] Validate the length of the ``inhoud`` file name of a document, and
+  allow file names up to 276 characters
+* [:open-zaak:`2654`] Mark the ``Accept-Crs`` header as required in the OAS
+* [:open-zaak:`2655`] Fix the template of ``ref/fouten/APIException/``
+* [:open-zaak:`2660`] [:open-zaak:`2676`] Fix the URLs to the VNG API specifications
+* [:open-zaak:`2652`] Log updates of zaakobjecten, updates and deletions of
+  zaakeigenschappen, and all changes to zaaknotities (also in the admin) in the audit
+  trail of the zaak
 
 **Project maintenance**
 
@@ -10,22 +120,36 @@ Changelog
     * Drop support for postgres 14 (EOL)
     * Drop support for postgis 3.2 and 3.5
     * Add support for postgres 18
-    * Add support for postgis 3.7
+    * Add support for postgis 3.6 and 3.7
+
+* [:open-api-framework:`237`] Rely on the structlog setup of ``maykin-common``
+* [:open-api-framework:`244`] Fix the CI job that updates the Docker Hub description
+* [:open-zaak:`2647`] Replace ``defaultProps`` with default parameters for React 19
+  compatibility
+* Add a CLA and update the governance documentation
 
 * Upgrade python dependencies
 
+    * ``commonground-api-common`` to 3.2.0
+    * ``maykin-common`` to 0.23.0
+    * ``notifications-api-common`` to 0.13.2
+    * ``djangorestframework`` to 3.18.3
+    * ``gitpython`` to 3.2.1
+    * ``opentelemetry-api`` to 1.45.2
+    * ``opentelemetry-exporter-otlp`` to 1.45.2
+
     * ``filelock`` to 4.6.1
     * ``django`` to 5.2.20
-    * ``virtualenv`` to TODO
+    * ``virtualenv`` to 21.14.7
+    * ``distlib`` to 0.4.5
+    * ``platformdirs`` to 4.15.1
+    * ``packaging`` to 26.4
     * ``soupsieve`` to 4.1.5
     * ``dnspython`` to 2.9.2
     * ``oauthlib`` to 4.0.1
     * ``tornado`` to 6.6.2
     * ``bracex`` to 3.3
     * ``wcmatch`` to 13.0.1
-
-
-
 
 1.31.2 (2026-11-09)
 -------------------
@@ -44,29 +168,6 @@ Changelog
 
 1.31.1 (2026-10-23)
 -------------------
-
-**New features**
-
-* [:open-zaak:`2471`] Upgrade the Zaken API to version 1.7.0.
-
-  * ``ZaakEigenschap.waarde`` is now always validated against ``Eigenschap.specificatie``.
-    If it does not match, the zaakeigenschap is still saved and a warning is returned in
-    the ``X-Warning`` response header, as described in the standard. With
-    ``ZAAK_EIGENSCHAP_WAARDE_VALIDATION=true`` a mismatch is still rejected with a
-    ``waarde-incorrect-format`` error.
-
-**New features**
-
-* [:open-zaak:`2479`] Upgrade the Catalogi API to version 1.3.3. The following read-only
-  attributes are added:
-
-  * ``zaaktypeIdentificaties`` on ``/besluittypen``
-  * ``besluittypeOmschrijvingen`` on ``/catalogussen``, ``/zaaktypen`` and
-    ``/informatieobjecttypen``
-  * ``informatieobjecttypeOmschrijvingen`` on ``/besluittypen``, ``/catalogussen`` and
-    ``/zaaktypen``
-  * ``deelzaaktypeIdentificaties`` on ``/zaaktypen``
-  * ``zaaktypeIdentificatie`` on the ``zaaktypenrelaties`` of a zaaktype
 
 **Bugfixes**
 
