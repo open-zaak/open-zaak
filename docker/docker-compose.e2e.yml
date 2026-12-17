@@ -34,7 +34,7 @@ x-foreign-env: &foreign-env
 
 services:
   db:
-    image: postgis/postgis:17-3.5
+    image: postgis/postgis:18-3.7
     environment:
       - POSTGRES_HOST_AUTH_METHOD=trust
     volumes:
