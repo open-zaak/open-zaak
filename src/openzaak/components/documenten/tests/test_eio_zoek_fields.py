@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2026 Dimpact
 from django.test import SimpleTestCase, tag
+from django.utils.translation import gettext as _
 
 from drf_spectacular.drainage import get_override
 from privates.test import temp_private_root
@@ -56,7 +57,10 @@ class EIOZoekFieldsValidationTests(SimpleTestCase):
 
         detail = error.exception.detail[0]
         self.assertEqual(detail.code, "not_nested")
-        self.assertEqual(str(detail), "Field titel does not support nested selection.")
+        self.assertEqual(
+            str(detail),
+            _("Field {name} does not support nested selection.").format(name="titel"),
+        )
 
     def test_unknown_field(self):
         with self.assertRaises(serializers.ValidationError) as error:
@@ -64,7 +68,10 @@ class EIOZoekFieldsValidationTests(SimpleTestCase):
 
         detail = error.exception.detail[0]
         self.assertEqual(detail.code, "unknown_field")
-        self.assertEqual(str(detail), "Unknown response field: doesNotExist.")
+        self.assertEqual(
+            str(detail),
+            _("Unknown response field: {name}.").format(name="doesNotExist"),
+        )
 
     def test_unknown_nested_field_reports_full_path(self):
         with self.assertRaises(serializers.ValidationError) as error:
@@ -75,7 +82,10 @@ class EIOZoekFieldsValidationTests(SimpleTestCase):
         detail = error.exception.detail[0]
         self.assertEqual(detail.code, "unknown_field")
         self.assertEqual(
-            str(detail), "Unknown response field: informatieobjecttype.nope."
+            str(detail),
+            _("Unknown response field: {name}.").format(
+                name="informatieobjecttype.nope"
+            ),
         )
 
 

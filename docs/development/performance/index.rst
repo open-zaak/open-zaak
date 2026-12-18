@@ -76,10 +76,12 @@ OZ version             Role      Relative change to median time compared to prev
 1.29.0 (fuzzy on)      Regular   +5.88%
 1.30.0 (fuzzy on)      Superuser -11.76%
 1.30.0 (fuzzy on)      Regular   -9.09%
-1.30.0 (fuzzy off)     Superuser -
-1.30.0 (fuzzy off)     Regular   -
+1.30.0 (fuzzy off)     Superuser
+1.30.0 (fuzzy off)     Regular
 1.31.0 (fuzzy off)     Superuser -15.15%
 1.31.0 (fuzzy off)     Regular   0.00%
+1.32.0 (fuzzy off)     Superuser -3.13%
+1.32.0 (fuzzy off)     Regular   0.00%
 ====================== ========= ======================
 
 16 users
@@ -114,10 +116,12 @@ OZ version             Role      Relative change to median time (compared to pre
 1.29.0 (fuzzy on)      Regular   +3.23%
 1.30.0 (fuzzy on)      Superuser -0.00%
 1.30.0 (fuzzy on)      Regular   -0.00%
-1.30.0 (fuzzy off)     Superuser -
-1.30.0 (fuzzy off)     Regular   -
+1.30.0 (fuzzy off)     Superuser
+1.30.0 (fuzzy off)     Regular
 1.31.0 (fuzzy off)     Superuser +5.56%
-1.31.0 (fuzzy off)     Regular   -
+1.31.0 (fuzzy off)     Regular   0.00%
+1.32.0 (fuzzy off)     Superuser -16.00%
+1.32.0 (fuzzy off)     Regular   0.00%
 ====================== ========= ======================
 
 Historical results for instance running in Docker

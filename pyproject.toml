@@ -1,6 +1,6 @@
 [project]
 requires-python = "~= 3.12.12"
-version = "1.31.0"
+version = "1.32.0"
 name = "open-zaak"
 
 # Bumpversion configuration
@@ -8,7 +8,7 @@ name = "open-zaak"
 [tool.bumpversion]
 commit = false
 tag = false
-current_version = "1.31.0"
+current_version = "1.32.0"
 pre_commit_hooks = [
     "npm i",  # ensure that package-lock.json is updated
 ]
@@ -28,7 +28,7 @@ filename = "pyproject.toml"
 filename = "README.rst"
 
 [[tool.bumpversion.files]]
-filename = "README.en.md"
+filename = "README.EN.rst"
 
 [[tool.bumpversion.files]]
 filename = "package.json"

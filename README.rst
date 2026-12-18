@@ -6,7 +6,7 @@ Open Zaak
     :height: 100px
     :alt: Open Zaak
 
-:Version: 1.31.0
+:Version: 1.32.0
 :Source: https://github.com/open-zaak/open-zaak
 :Keywords: zaken, zaakgericht werken, zaken-api, catalogi-api, besluiten-api, documenten-api
 :PythonVersion: 3.12
@@ -45,16 +45,16 @@ Open Zaak bevat meerdere componenten. Hieronder staan per component de API-versi
 ==================  ==========  ===================
 API-component       API versie  API specificatie
 ==================  ==========  ===================
-Zaken API           1.5.1       `ReDoc <https://redocly.github.io/redoc/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.30.0/src/openzaak/components/zaken/openapi.yaml>`_,
-                                `Swagger <https://petstore.swagger.io/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.30.0/src/openzaak/components/zaken/openapi.yaml>`_
-Documenten API      1.4.2       `ReDoc <https://redocly.github.io/redoc/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.30.0/src/openzaak/components/documenten/openapi.yaml>`_,
-                                `Swagger <https://petstore.swagger.io/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.30.0/src/openzaak/components/documenten/openapi.yaml>`_
-Besluiten API       1.1.0       `ReDoc <https://redocly.github.io/redoc/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.30.0/src/openzaak/components/besluiten/openapi.yaml>`_,
-                                `Swagger <https://petstore.swagger.io/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.30.0/src/openzaak/components/besluiten/openapi.yaml>`_
-Catalogi API        1.3.1       `ReDoc <https://redocly.github.io/redoc/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.30.0/src/openzaak/components/catalogi/openapi.yaml>`_,
-                                `Swagger <https://petstore.swagger.io/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.30.0/src/openzaak/components/catalogi/openapi.yaml>`_
-Autorisaties API    1.0.0       `ReDoc <https://redocly.github.io/redoc/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.30.0/src/openzaak/components/autorisaties/openapi.yaml>`_,
-                                `Swagger <https://petstore.swagger.io/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.30.0/src/openzaak/components/autorisaties/openapi.yaml>`_
+Zaken API           1.7.0       `ReDoc <https://redocly.github.io/redoc/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.32.0/src/openzaak/components/zaken/openapi.yaml>`_,
+                                `Swagger <https://petstore.swagger.io/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.32.0/src/openzaak/components/zaken/openapi.yaml>`_
+Documenten API      1.8.0       `ReDoc <https://redocly.github.io/redoc/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.32.0/src/openzaak/components/documenten/openapi.yaml>`_,
+                                `Swagger <https://petstore.swagger.io/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.32.0/src/openzaak/components/documenten/openapi.yaml>`_
+Besluiten API       1.1.0       `ReDoc <https://redocly.github.io/redoc/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.32.0/src/openzaak/components/besluiten/openapi.yaml>`_,
+                                `Swagger <https://petstore.swagger.io/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.32.0/src/openzaak/components/besluiten/openapi.yaml>`_
+Catalogi API        1.4.0       `ReDoc <https://redocly.github.io/redoc/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.32.0/src/openzaak/components/catalogi/openapi.yaml>`_,
+                                `Swagger <https://petstore.swagger.io/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.32.0/src/openzaak/components/catalogi/openapi.yaml>`_
+Autorisaties API    1.1.0       `ReDoc <https://redocly.github.io/redoc/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.32.0/src/openzaak/components/autorisaties/openapi.yaml>`_,
+                                `Swagger <https://petstore.swagger.io/?url=https://raw.githubusercontent.com/open-zaak/open-zaak/1.32.0/src/openzaak/components/autorisaties/openapi.yaml>`_
 ==================  ==========  ===================
 
 Vorige versies van Open Zaak worden nog 6 maanden ondersteund nadat de volgende versie

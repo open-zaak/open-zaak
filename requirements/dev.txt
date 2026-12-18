@@ -102,7 +102,7 @@ botocore==1.42.27
     #   -r requirements/ci.txt
     #   boto3
     #   s3transfer
-bracex==2.5.post1
+bracex==3.3
     # via wcmatch
 build==1.2.1
     # via pip-tools
@@ -237,9 +237,9 @@ dictdiffer==0.9.0
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
-distlib==0.3.9
+distlib==0.4.5
     # via virtualenv
-django==5.2.19
+django==5.2.20
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
@@ -510,7 +510,7 @@ djangorestframework-inclusions==1.2.0
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
-dnspython==2.9.1
+dnspython==2.9.2
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
@@ -576,7 +576,7 @@ faker==33.0.0
     #   -r requirements/ci.txt
     #   factory-boy
     #   zgw-consumers-oas
-filelock==4.2.6
+filelock==4.6.1
     # via
     #   python-discovery
     #   virtualenv
@@ -769,7 +769,7 @@ notifications-api-common==0.13.2
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
     #   commonground-api-common
-oauthlib==4.0.0
+oauthlib==4.0.1
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
@@ -915,7 +915,7 @@ oyaml==1.0
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
     #   commonground-api-common
-packaging==24.0
+packaging==26.4
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
@@ -931,7 +931,7 @@ pip==26.2.1
     # via pip-tools
 pip-tools==7.4.1
     # via -r requirements/dev.in
-platformdirs==4.3.8
+platformdirs==4.15.1
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
@@ -1260,7 +1260,7 @@ sortedcontainers==2.4.0
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
     #   hypothesis
-soupsieve==2.9.2
+soupsieve==4.1.5
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
@@ -1342,7 +1342,7 @@ textile==4.0.3
     #   django-markup
 tomlkit==0.13.2
     # via bump-my-version
-tornado==6.6
+tornado==6.6.2
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
@@ -1419,14 +1419,14 @@ vine==5.1.0
     #   amqp
     #   celery
     #   kombu
-virtualenv==21.14.5
+virtualenv==21.14.7
     # via pre-commit
 waitress==3.0.1
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
     #   webtest
-wcmatch==10.0
+wcmatch==13.0.1
     # via bump-my-version
 wcwidth==0.2.5
     # via

@@ -203,7 +203,7 @@ dictdiffer==0.9.0
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
-django==5.2.19
+django==5.2.20
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -464,7 +464,7 @@ djangorestframework-inclusions==1.2.0
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
-dnspython==2.9.1
+dnspython==2.9.2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -683,7 +683,7 @@ notifications-api-common==0.13.2
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   commonground-api-common
-oauthlib==4.0.0
+oauthlib==4.0.1
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -829,7 +829,7 @@ oyaml==1.0
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   commonground-api-common
-packaging==24.0
+packaging==26.4
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -839,7 +839,7 @@ packaging==24.0
     #   opentelemetry-instrumentation
     #   pytest
     #   sphinx
-platformdirs==4.3.8
+platformdirs==4.15.1
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -1110,7 +1110,7 @@ snowballstemmer==2.2.0
     # via sphinx
 sortedcontainers==2.4.0
     # via hypothesis
-soupsieve==2.9.2
+soupsieve==4.1.5
     # via beautifulsoup4
 sphinx==9.1.0
     # via
@@ -1167,7 +1167,7 @@ textile==4.0.3
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   django-markup
-tornado==6.6
+tornado==6.6.2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
