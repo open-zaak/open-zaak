@@ -497,7 +497,11 @@ class PerformanceTests(
 
     @classmethod
     def setUpTestData(cls):
-        cls.zaaktype = ZaakTypeFactory.create(concept=False)
+        cls.zaaktype = ZaakTypeFactory.create(
+            concept=False,
+            # the default of a zaak created without one, checked against the token
+            vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
+        )
 
         super().setUpTestData()
 

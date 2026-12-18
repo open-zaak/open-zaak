@@ -14,8 +14,11 @@ from vng_api_common.models import APIMixin as _APIMixin
 from .expansion import (
     EXPAND_QUERY_PARAM,
     ExpandJSONRenderer,
+    ExpandLoader,
+    InclusionViewset,
     fields_at_path,
     limit_serializer_fields,
+    split_inclusion_viewset,
 )
 from .permissions import ExpandAuthRequired
 
@@ -57,7 +60,7 @@ class APIMixin(_APIMixin):
 
 class ExpandMixin:
     expand_param = EXPAND_QUERY_PARAM
-    inclusion_viewsets = None
+    inclusion_viewsets: dict[str, InclusionViewset] | None = None
 
     def _remove_select_related(self, qs, lookup):
         """
@@ -156,16 +159,14 @@ class ExpandMixin:
             inclusions.sort(key=lambda inclusion: (inclusion.count("."), inclusion))
 
             for inclusion in inclusions:
-                related_viewset = inclusion_viewsets.get(inclusion)
-                if not related_viewset:
+                entry = inclusion_viewsets.get(inclusion)
+                if not entry:
                     continue
 
                 # The API expand name can differ from the lookup for reverse relations.
-                if isinstance(related_viewset, tuple):
-                    lookup, viewset_path = related_viewset
-                else:
-                    lookup = inclusion
-                    viewset_path = related_viewset
+                lookup, viewset_path = split_inclusion_viewset(inclusion, entry)
+                if lookup is None:
+                    continue
 
                 related_viewset = import_string(viewset_path)
                 qs = self._prefetch_inclusion(
@@ -179,6 +180,23 @@ class ExpandMixin:
         if self.action in EXPAND_SUPPORTED_ACTIONS:
             return [ExpandJSONRenderer()]
         return super().get_renderers()
+
+    def get_serializer(self, *args, **kwargs):
+        serializer = super().get_serializer(*args, **kwargs)
+        request = getattr(self, "request", None)
+        if (
+            request is not None
+            and getattr(serializer, "instance", None) is not None
+            and getattr(self, "action", None) in EXPAND_SUPPORTED_ACTIONS
+            and (self.has_expand(request) or self.get_requested_inclusions(request))
+        ):
+            inclusion_loader = ExpandLoader(
+                get_allowed_paths(request, view=self),
+                inclusion_viewsets=self.inclusion_viewsets,
+            )
+            self._expand_inclusions = inclusion_loader.inclusions_dict(serializer)
+
+        return serializer
 
     def include_allowed(self):
         return self.action in EXPAND_SUPPORTED_ACTIONS

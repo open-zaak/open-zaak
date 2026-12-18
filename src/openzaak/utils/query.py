@@ -142,6 +142,9 @@ class LooseFkAuthorizationsFilterMixin:
         if not use_va:
             return Q(**{f"{prefix}{loose_fk_field}__in": loose_fk_objecten})
 
+        if not va_mapping:
+            return Q(pk__in=[])
+
         # Combine the filters: group the minimum required confidentiality with
         # the instances (zaaktypen/informatieobjecttypen) for which this constraint
         # applies

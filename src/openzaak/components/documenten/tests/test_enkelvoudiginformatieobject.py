@@ -1479,10 +1479,12 @@ class EIOFilterTests(JWTAuthMixin, APITestCase):
     def test_permissions_expand(self):
         eio_url = reverse("enkelvoudiginformatieobject-list")
         informatieobjecttype = InformatieObjectTypeFactory.create()
-        EnkelvoudigInformatieObjectFactory.create(
+        informatieobjecttype_url = f"http://testserver{reverse(informatieobjecttype)}"
+        eio = EnkelvoudigInformatieObjectFactory.create(
             informatieobjecttype=informatieobjecttype,
             vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
         )
+        eio_detail_url = f"http://testserver{reverse(eio)}"
         # disable all autorisaties
         self.applicatie.heeft_alle_autorisaties = False
         self.applicatie.save()
@@ -1492,12 +1494,16 @@ class EIOFilterTests(JWTAuthMixin, APITestCase):
             applicatie=self.applicatie,
             component=ComponentTypes.drc,
             scopes=[SCOPE_DOCUMENTEN_ALLES_LEZEN],
-            informatieobjecttype=reverse(informatieobjecttype),
+            informatieobjecttype=informatieobjecttype_url,
             max_vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
         )
 
         response = self.client.get(eio_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [record["url"] for record in response.json()["results"]],
+            [eio_detail_url],
+        )
 
         # Read informatieobjecttype is NOT allowed with SCOPE_DOCUMENTEN_ALLES_LEZEN
         response = self.client.get(reverse("informatieobjecttype-list"))
@@ -1522,3 +1528,8 @@ class EIOFilterTests(JWTAuthMixin, APITestCase):
             {"expand": "informatieobjecttype"},
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        [record] = response.json()["results"]
+        self.assertEqual(record["url"], eio_detail_url)
+        self.assertEqual(
+            record["_expand"]["informatieobjecttype"]["url"], informatieobjecttype_url
+        )

@@ -232,7 +232,11 @@ class ZakenTests(JWTAuthMixin, APITestCase):
 
     @classmethod
     def setUpTestData(cls):
-        cls.zaaktype = ZaakTypeFactory.create(concept=False)
+        cls.zaaktype = ZaakTypeFactory.create(
+            concept=False,
+            # the default of a zaak created without one, checked against the token
+            vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
+        )
         cls.zaaktype_url = reverse(cls.zaaktype)
         cls.statustype = StatusTypeFactory.create(zaaktype=cls.zaaktype)
         cls.statustype_url = reverse(cls.statustype)

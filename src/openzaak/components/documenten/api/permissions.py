@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2019 - 2020 Dimpact
-from vng_api_common.permissions import bypass_permissions, get_required_scopes
+from django.db.models import Model
+
+from rest_framework.request import Request
 
 from openzaak.components.zaken.api.permissions import ZaakAuthRequired
 from openzaak.utils.permissions import AuthRequired, MultipleObjectsAuthRequired
+
+from ..models import EnkelvoudigInformatieObject
 
 
 class InformationObjectAuthRequired(AuthRequired):
@@ -20,33 +24,20 @@ class InformationObjectAuthRequired(AuthRequired):
     def get_main_object(self, obj, permission_main_object):
         return obj.get_informatieobject(permission_main_object)
 
-    def has_object_permission(self, request, view, obj):
-        if not super().has_object_permission(request, view, obj):
-            return False
-
-        if bypass_permissions(request):
-            return True
-
+    def has_main_object_permission(self, request: Request, main_object: Model) -> bool:
         # Autorisaties API 1.1.0 introduced `alleen_is_gereed_voor_publicatie`
         # When enabled, only include documents with `is_gereed_voor_publicatie=True`
-        has_alleen_is_gereed_voor_publicatie = any(
+        if not any(
             app.alleen_is_gereed_voor_publicatie for app in request.jwt_auth.applicaties
-        )
-        if not has_alleen_is_gereed_voor_publicatie:
+        ):
             return True
 
-        document = (
-            obj
-            if view.__class__ is self.get_main_resource(self.main_resource)
-            else self.get_main_object(obj, view.permission_main_object)
-        )
-
-        # Check if scopes_required are available and if the document `is_gereed_voor_publicatie`=True
-        scopes_required = get_required_scopes(request, view)
-        component = self.get_component(view)
+        # None means the readiness isn't known yet. An external document is a
+        # loose-fk proxy, a subclass with the field too: None if its response
+        # left it out.
         return (
-            request.jwt_auth.has_auth(scopes_required, component=component)
-            and document.is_gereed_voor_publicatie
+            isinstance(main_object, EnkelvoudigInformatieObject)
+            and main_object.is_gereed_voor_publicatie is True
         )
 
 

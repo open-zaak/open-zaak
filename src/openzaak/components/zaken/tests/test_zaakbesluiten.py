@@ -466,6 +466,9 @@ class ZaakBesluitenIncludePermissionsTests(JWTAuthMixin, APITestCase):
                     applicatie=self.applicatie,
                     component=ComponentTypes.brc,
                     scopes=[SCOPE_BESLUITEN_AANMAKEN],
+                    besluittype=(
+                        f"{self.host_prefix}{reverse(self.besluit.besluittype)}"
+                    ),
                 )
                 response = self.client.get(url, params, **ZAAK_READ_KWARGS)
                 self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

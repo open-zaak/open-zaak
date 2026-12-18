@@ -11,16 +11,16 @@ from django_loose_fk.virtual_models import ProxyMixin
 from djangorestframework_camel_case.render import CamelCaseJSONRenderer
 from djangorestframework_camel_case.settings import api_settings
 from djangorestframework_camel_case.util import camel_to_underscore
-from rest_framework import serializers
+from rest_framework import exceptions, serializers
 from rest_framework.request import Request
 from rest_framework.serializers import BaseSerializer, Field, Serializer
 from rest_framework_inclusions.core import InclusionLoader
 from rest_framework_inclusions.renderer import (
     InclusionJSONRenderer,
-    get_allowed_paths,
     should_skip_inclusions,
 )
 
+from openzaak.utils.permissions import has_expand_object_permission
 from openzaak.utils.serializer_fields import FKOrServiceUrlField
 
 logger = structlog.stdlib.get_logger(__name__)
@@ -114,6 +114,23 @@ class InclusionTree:
         return result
 
 
+type InclusionViewset = str | tuple[str | None, str]
+"""
+An ``inclusion_viewsets`` entry: the viewset of the objects at an expand path.
+Its object permissions authorize every object embedded at that path. A
+``(lookup, viewset)`` pair prefetches ``lookup`` with the viewset's queryset; a
+``None`` lookup checks permissions only, where that prefetch doesn't fit. A
+bare viewset prefetches the expand path itself.
+"""
+
+
+def split_inclusion_viewset(
+    path: str, entry: InclusionViewset
+) -> tuple[str | None, str]:
+    """The prefetch lookup (None for none) and viewset of an entry."""
+    return entry if isinstance(entry, tuple) else (path, entry)
+
+
 class ExpandLoader(InclusionLoader):
     """
     ExpandLoader is hugely inspired by 'InclusionLoader' from 'djangorestframework-inclusions'
@@ -126,12 +143,34 @@ class ExpandLoader(InclusionLoader):
 
     selected_fields: dict | None = None  # Use for FieldsMixin
 
-    def __init__(self, *args, **kwargs):
+    def __init__(
+        self,
+        *args,
+        inclusion_viewsets: dict[str, InclusionViewset] | None = None,
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
 
+        self._inclusion_viewsets = inclusion_viewsets or {}
         self._seen_external: Dict[str, ProxyMixin] = {}
         self._seen_local: dict[tuple[type[Serializer], int], models.Model] = {}
         self._serialized: dict[tuple[type[Serializer], int, str], dict] = {}
+
+    def _check_expand_permission(
+        self, request: Request, path: Tuple[str, ...], obj: models.Model
+    ) -> None:
+        name = ".".join(path)
+        entry = self._inclusion_viewsets.get(name)
+        if not entry:
+            # nothing to authorize the object with: deny, and see the
+            # ``inclusion_viewsets`` system check
+            logger.error("expand_path_without_inclusion_viewset", path=name)
+            raise exceptions.PermissionDenied()
+
+        _, viewset_path = split_inclusion_viewset(name, entry)
+        viewset_class = import_string(viewset_path)
+        if not has_expand_object_permission(request, viewset_class, obj):
+            raise exceptions.PermissionDenied()
 
     def inclusions_dict(self, serializer: Serializer) -> dict:
         """
@@ -179,6 +218,7 @@ class ExpandLoader(InclusionLoader):
         selections_by_path = {}
 
         for obj, inclusion_serializer, parent, path, many in entries:
+            self._check_expand_permission(request, path, obj)
             if isinstance(obj, ProxyMixin):
                 data = obj._initial_data
             else:
@@ -374,11 +414,9 @@ class ExpandLoader(InclusionLoader):
 
 class ExpandJSONRenderer(InclusionJSONRenderer, CamelCaseJSONRenderer):
     """
-    Ensure that the InclusionJSONRenderer produces camelCase and properly loads loose fk
-    objects
+    Ensure that the InclusionJSONRenderer produces camelCase, and adds the
+    inclusions ``ExpandMixin`` loaded in the view under ``_expand``
     """
-
-    loader_class = ExpandLoader
 
     def _render_inclusions(self, data, renderer_context):
         renderer_context = renderer_context or {}
@@ -425,8 +463,10 @@ class ExpandJSONRenderer(InclusionJSONRenderer, CamelCaseJSONRenderer):
         get_inclusions = getattr(view, "get_requested_inclusions", lambda request: ())
 
         if has_expand(request) or get_inclusions(request):
-            inclusion_loader = self.loader_class(get_allowed_paths(request, view=view))
-            inclusions = inclusion_loader.inclusions_dict(serializer)
+            # built and authorized inside the view by ExpandMixin.get_serializer,
+            # where a denial is a 403; anything raised here is a 500
+            assert view is not None
+            inclusions = view._expand_inclusions
 
             if isinstance(serializer_data, list):
                 for record in serializer_data:

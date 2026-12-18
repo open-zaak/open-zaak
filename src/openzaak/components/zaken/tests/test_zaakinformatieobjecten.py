@@ -1359,10 +1359,20 @@ class ZaakInformatieObjectenIncludePermissionsTests(JWTAuthMixin, APITestCase):
                     self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
                     # Only SCOPE_DOCUMENTEN_AANMAKEN is insufficient
+                    informatieobject = (
+                        self.zaakinformatieobject.informatieobject.latest_version
+                    )
                     documenten_auth = Autorisatie.objects.create(
                         applicatie=self.applicatie,
                         component=ComponentTypes.drc,
                         scopes=[SCOPE_DOCUMENTEN_AANMAKEN],
+                        informatieobjecttype=(
+                            f"{self.host_prefix}"
+                            f"{reverse(informatieobject.informatieobjecttype)}"
+                        ),
+                        max_vertrouwelijkheidaanduiding=(
+                            informatieobject.vertrouwelijkheidaanduiding
+                        ),
                     )
                     response = self.client.get(
                         url,

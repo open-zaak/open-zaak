@@ -2051,7 +2051,7 @@ class ZaakTypeAPITests(TypeCheckMixin, APITestCase):
         zaaktype.besluittypen.add(besluit_type)
         zaaktype.deelzaaktypen.add(deelzaaktype)
 
-        with self.assertNumQueries(79):
+        with self.assertNumQueries(78):
             response = self.client.get(
                 reverse(zaaktype),
                 {

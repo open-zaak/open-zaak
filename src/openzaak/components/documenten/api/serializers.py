@@ -546,17 +546,30 @@ class EnkelvoudigInformatieObjectSerializer(serializers.HyperlinkedModelSerializ
             BestandsDeel.objects.create(omvang=chunk_size, volgnummer=i + 1, **kwargs)
             full_size -= chunk_size
 
+    @staticmethod
+    def vertrouwelijkheidaanduiding_on_create(validated_data: dict) -> str | None:
+        """
+        The vertrouwelijkheidaanduiding a new INFORMATIEOBJECT gets: the given
+        one, or else its INFORMATIEOBJECTTYPE's. ``AuthRequired.validate_create``
+        checks this one.
+        """
+        match validated_data:
+            case {"vertrouwelijkheidaanduiding": given}:
+                return given
+            case {"informatieobjecttype": informatieobjecttype}:
+                return informatieobjecttype.vertrouwelijkheidaanduiding
+            case _:
+                return None
+
     @transaction.atomic
     def create(self, validated_data):
         """
         Handle nested writes.
         """
         # add vertrouwelijkheidaanduiding
-        if "vertrouwelijkheidaanduiding" not in validated_data:
-            informatieobjecttype = validated_data["informatieobjecttype"]
-            validated_data["vertrouwelijkheidaanduiding"] = (
-                informatieobjecttype.vertrouwelijkheidaanduiding
-            )
+        validated_data["vertrouwelijkheidaanduiding"] = (
+            self.vertrouwelijkheidaanduiding_on_create(validated_data)
+        )
 
         canonical = EnkelvoudigInformatieObjectCanonical.objects.create()
         validated_data["canonical"] = canonical

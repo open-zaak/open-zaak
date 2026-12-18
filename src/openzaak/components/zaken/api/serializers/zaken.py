@@ -667,13 +667,25 @@ class ZaakSerializer(
 
         return attrs
 
+    @staticmethod
+    def vertrouwelijkheidaanduiding_on_create(validated_data: dict) -> str | None:
+        """
+        The vertrouwelijkheidaanduiding a new ZAAK gets: the given one, or else
+        its ZAAKTYPE's. ``AuthRequired.validate_create`` checks this one.
+        """
+        match validated_data:
+            case {"vertrouwelijkheidaanduiding": given}:
+                return given
+            case {"zaaktype": zaaktype}:
+                return zaaktype.vertrouwelijkheidaanduiding
+            case _:
+                return None
+
     def create(self, validated_data: dict):
         # set the derived value from ZTC
-        if "vertrouwelijkheidaanduiding" not in validated_data:
-            zaaktype = validated_data["zaaktype"]
-            validated_data["vertrouwelijkheidaanduiding"] = (
-                zaaktype.vertrouwelijkheidaanduiding
-            )
+        validated_data["vertrouwelijkheidaanduiding"] = (
+            self.vertrouwelijkheidaanduiding_on_create(validated_data)
+        )
 
         # set by the ZaakViewSet via create and get_serializer_context
         if generated_identificatie := self.context["generated_identificatie"]:
