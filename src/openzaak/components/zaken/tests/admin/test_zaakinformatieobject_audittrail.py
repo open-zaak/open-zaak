@@ -9,6 +9,7 @@ from maykin_2fa.test import disable_admin_mfa
 from privates.test import temp_private_root
 from vng_api_common.audittrails.models import AuditTrail
 
+from openzaak.components.documenten.models import ObjectInformatieObject
 from openzaak.components.documenten.tests.factories import (
     EnkelvoudigInformatieObjectFactory,
 )
@@ -155,6 +156,22 @@ class ZaakInformatieObjectAdminTests(AdminTestMixin, TestCase):
         old_data = audittrail.oud
 
         self.assertEqual(old_data["beschrijving"], "description")
+
+    def test_delete_zaakinformatieobject_action_without_objectinformatieobject(self):
+        zaakinformatieobject = ZaakInformatieObjectFactory.create()
+        ObjectInformatieObject.objects.get().delete()
+        change_list_url = reverse("admin:zaken_zaakinformatieobject_changelist")
+        data = {
+            "action": "delete_selected",
+            "_selected_action": [zaakinformatieobject.id],
+            "post": "yes",
+        }
+
+        response = self.client.post(change_list_url, data)
+
+        self.assertRedirects(response, change_list_url)
+        self.assertEqual(ZaakInformatieObject.objects.count(), 0)
+        self.assertEqual(AuditTrail.objects.get().actie, "destroy")
 
     def test_delete_zaakinformatieobject(self):
         zaakinformatieobject = ZaakInformatieObjectFactory.create(
