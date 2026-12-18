@@ -677,7 +677,7 @@ class ZaakKenmerkAdmin(admin.ModelAdmin):
 
 
 @admin.register(ZaakNotitie)
-class ZaakNotitieAdmin(admin.ModelAdmin):
+class ZaakNotitieAdmin(AuditTrailAdminMixin, admin.ModelAdmin):
     list_display = [
         "onderwerp",
         "notitie_type",
@@ -697,6 +697,7 @@ class ZaakNotitieAdmin(admin.ModelAdmin):
         "status",
     )
     raw_id_fields = ["gerelateerd_aan"]
+    viewset = "openzaak.components.zaken.api.viewsets.ZaakNotitieViewSet"
 
 
 # inline classes for Zaak
