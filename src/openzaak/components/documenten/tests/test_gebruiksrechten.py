@@ -184,6 +184,36 @@ class GebruiksrechtenTests(JWTAuthMixin, APITestCase):
         )
 
 
+class GebruiksrechtenPermissionTests(JWTAuthMixin, APITestCase):
+    component = ComponentTypes.drc
+    scopes = [SCOPE_DOCUMENTEN_ALLES_LEZEN]
+    informatieobjecttype = "https://catalogus.example/informatieobjecttypen/1"
+    max_vertrouwelijkheidaanduiding = VertrouwelijkheidsAanduiding.openbaar
+
+    def test_retrieve_uses_latest_document_version_for_permissions(self):
+        document = EnkelvoudigInformatieObjectFactory.create(
+            informatieobjecttype=self.informatieobjecttype,
+            vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
+            inhoud=None,
+        )
+        gebruiksrechten = GebruiksrechtenFactory.create(
+            informatieobject=document.canonical
+        )
+        url = reverse(gebruiksrechten)
+        self.assertEqual(self.client.get(url).status_code, status.HTTP_200_OK)
+
+        EnkelvoudigInformatieObjectFactory.create(
+            canonical=document.canonical,
+            uuid=document.uuid,
+            versie=2,
+            informatieobjecttype=self.informatieobjecttype,
+            vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.vertrouwelijk,
+            inhoud=None,
+        )
+
+        self.assertEqual(self.client.get(url).status_code, status.HTTP_403_FORBIDDEN)
+
+
 class GebruiksrechtenFilterTests(JWTAuthMixin, APITestCase):
     heeft_alle_autorisaties = True
     url = reverse_lazy("gebruiksrechten-list")

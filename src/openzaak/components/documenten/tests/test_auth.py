@@ -6,11 +6,13 @@ Guarantee that the proper authorization amchinery is in place.
 
 from django.test import override_settings, tag
 
+from hypothesis import given, strategies as st
+from hypothesis.extra.django import TestCase as HypothesisTestCase
 from privates.test import temp_private_root
 from rest_framework import status
 from rest_framework.renderers import BrowsableAPIRenderer
 from rest_framework.request import Request
-from rest_framework.test import APIRequestFactory, APITestCase
+from rest_framework.test import APIClient, APIRequestFactory, APITestCase
 from vng_api_common.authorizations.models import Autorisatie
 from vng_api_common.constants import ComponentTypes, VertrouwelijkheidsAanduiding
 from vng_api_common.tests import (
@@ -1957,3 +1959,50 @@ class AlleenIsGereedVoorPublicatieTests(JWTAuthMixin, APITestCase):
         # Should be able to delete the document
         response = self.client.delete(url)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+
+@tag("gh-2611")
+@temp_private_root()
+class InformatieObjectPermissionHypothesisTests(JWTAuthMixin, HypothesisTestCase):
+    client_class = APIClient
+    component = ComponentTypes.drc
+    scopes = [SCOPE_DOCUMENTEN_ALLES_LEZEN]
+    max_vertrouwelijkheidaanduiding = VertrouwelijkheidsAanduiding.vertrouwelijk
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.informatieobjecttype = InformatieObjectTypeFactory.create()
+        super().setUpTestData()
+
+    def setUp(self):
+        pass
+
+    def setup_example(self):
+        # Run setup example because we need to create a new zaak for each example
+        super().setup_example()
+        super().setUp()
+
+    @given(
+        confidentiality=st.sampled_from(VertrouwelijkheidsAanduiding.values),
+        external_type=st.booleans(),
+    )
+    def test_retrieve_checks_informatieobjecttype_and_confidentiality(
+        self, confidentiality, external_type
+    ):
+        document = EnkelvoudigInformatieObjectFactory.create(
+            informatieobjecttype=IOTYPE_EXTERNAL
+            if external_type
+            else self.informatieobjecttype,
+            vertrouwelijkheidaanduiding=confidentiality,
+        )
+
+        response = self.client.get(reverse(document))
+
+        levels = VertrouwelijkheidsAanduiding.values
+        allowed = (
+            levels.index(confidentiality)
+            <= levels.index(self.max_vertrouwelijkheidaanduiding)
+            and not external_type
+        )
+        expected_status = status.HTTP_200_OK if allowed else status.HTTP_403_FORBIDDEN
+        self.assertEqual(response.status_code, expected_status)

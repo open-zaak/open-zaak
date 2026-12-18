@@ -7,9 +7,11 @@ Guarantee that the proper authorization machinery is in place.
 from django.test import override_settings, tag
 from django.utils.translation import gettext as _
 
+from hypothesis import given, strategies as st
+from hypothesis.extra.django import TestCase as HypothesisTestCase
 from privates.test import temp_private_root
 from rest_framework import status
-from rest_framework.test import APITestCase
+from rest_framework.test import APIClient, APITestCase
 from vng_api_common.authorizations.models import Autorisatie
 from vng_api_common.constants import ComponentTypes, VertrouwelijkheidsAanduiding
 from vng_api_common.tests import AuthCheckMixin, get_validation_errors, reverse
@@ -2830,3 +2832,48 @@ class KlantContactTests(JWTAuthMixin, APITestCase):
                 error["reason"],
                 _("Incorrect resource. Expected: {expected}").format(expected="Zaak"),
             )
+
+
+@tag("gh-2611")
+class ZaakPermissionHypothesisTests(JWTAuthMixin, HypothesisTestCase):
+    client_class = APIClient
+    scopes = [SCOPE_ZAKEN_ALLES_LEZEN]
+    max_vertrouwelijkheidaanduiding = VertrouwelijkheidsAanduiding.vertrouwelijk
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.zaaktype = ZaakTypeFactory.create()
+        super().setUpTestData()
+
+    def setUp(self):
+        pass
+
+    def setup_example(self):
+        # Run setup example because we need to create a new zaak for each example
+        super().setup_example()
+        super().setUp()
+
+    @given(
+        confidentiality=st.sampled_from(VertrouwelijkheidsAanduiding.values),
+        external_type=st.booleans(),
+    )
+    def test_retrieve_checks_zaaktype_and_confidentiality(
+        self, confidentiality, external_type
+    ):
+        zaak = ZaakFactory.create(
+            zaaktype="https://catalogus.example/zaaktypen/1"
+            if external_type
+            else self.zaaktype,
+            vertrouwelijkheidaanduiding=confidentiality,
+        )
+
+        response = self.client.get(reverse(zaak), **ZAAK_READ_KWARGS)
+
+        levels = VertrouwelijkheidsAanduiding.values
+        allowed = (
+            levels.index(confidentiality)
+            <= levels.index(self.max_vertrouwelijkheidaanduiding)
+            and not external_type
+        )
+        expected_status = status.HTTP_200_OK if allowed else status.HTTP_403_FORBIDDEN
+        self.assertEqual(response.status_code, expected_status)
