@@ -5,10 +5,12 @@ from django.test import TestCase, tag
 
 from privates.test import temp_private_root
 
+from openzaak.components.besluiten.models import BesluitInformatieObject
 from openzaak.components.besluiten.tests.factories import (
     BesluitFactory,
     BesluitInformatieObjectFactory,
 )
+from openzaak.components.zaken.models import ZaakInformatieObject
 from openzaak.components.zaken.tests.factories import (
     ZaakFactory,
     ZaakInformatieObjectFactory,
@@ -73,6 +75,26 @@ class OIOTests(TestCase):
         bio.delete()
 
         self.assertEqual(ObjectInformatieObject.objects.count(), 0)
+
+    def test_zio_delete_without_oio(self):
+        zio = ZaakInformatieObjectFactory.create()
+        other_zio = ZaakInformatieObjectFactory.create()
+        ObjectInformatieObject.objects.get(_zaak=zio.zaak).delete()
+
+        zio.delete()
+
+        self.assertFalse(ZaakInformatieObject.objects.filter(pk=zio.pk).exists())
+        # unrelated relations are left alone
+        oio = ObjectInformatieObject.objects.get()
+        self.assertEqual(oio.object, other_zio.zaak)
+
+    def test_bio_delete_without_oio(self):
+        bio = BesluitInformatieObjectFactory.create()
+        ObjectInformatieObject.objects.get().delete()
+
+        bio.delete()
+
+        self.assertFalse(BesluitInformatieObject.objects.filter(pk=bio.pk).exists())
 
 
 class BlockChangeTestCase(TestCase):
