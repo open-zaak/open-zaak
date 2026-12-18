@@ -9,6 +9,11 @@
 {% block content %}
 
     {% block content_header %}
+        <div class="container container--left">
+          <a href="{% url 'home' %}" class="button button-left">
+            <i class="fas fa-chevron-left"></i> {% trans 'Home' %}
+          </a>
+        </div>
         {{ block.super }}
     {% endblock content_header %}
 
