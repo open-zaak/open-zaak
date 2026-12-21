@@ -6,6 +6,7 @@ import sentry_sdk
 from celery.schedules import crontab
 from maykin_common.branding import ProductDefinition
 from notifications_api_common.settings import *  # noqa
+from upgrade_check import UpgradeCheck, VersionRange
 
 os.environ["_USE_STRUCTLOG"] = "True"
 
@@ -913,3 +914,12 @@ AWS_S3_CUSTOM_DOMAIN = config(
         group="Documenten API S3 Storage",
     ),
 )
+
+#
+# DJANGO UPGRADE CHECKS
+#
+# The migrations up to and including 1.28.0 are squashed [open-zaak/open-zaak#2680),
+# so instances must first upgrade to at least 1.28.0 before upgrading to 1.33.0 or newer.
+UPGRADE_CHECK_PATHS = {
+    "1.33.0": UpgradeCheck(VersionRange(minimum="1.28.0")),
+}
