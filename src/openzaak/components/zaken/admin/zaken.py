@@ -810,6 +810,14 @@ class ZaakForm(forms.ModelForm):
 
         return cleaned_data
 
+    def _get_validation_exclusions(self):
+        exclude = super()._get_validation_exclusions()
+        # An empty identificatie on a new zaak is generated in Zaak.save(), so skip
+        # the identificatie_not_empty / unique constraints for it.
+        if self.instance._state.adding and not self.cleaned_data.get("identificatie"):
+            exclude.add("identificatie")
+        return exclude
+
 
 @admin.register(Zaak)
 class ZaakAdmin(

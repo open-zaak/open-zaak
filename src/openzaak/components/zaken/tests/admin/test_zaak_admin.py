@@ -30,7 +30,7 @@ from openzaak.components.zaken.models.betrokkenen import (
 )
 from openzaak.tests.utils.admin import AdminTestMixin
 
-from ...models import ZaakBesluit
+from ...models import Zaak, ZaakBesluit
 from ..factories import (
     ResultaatFactory,
     RolFactory,
@@ -447,3 +447,55 @@ class ZaakAdminTests(AdminTestMixin, WebTest):
 
                 zaak.refresh_from_db()
                 self.assertIsNone(zaak.tsaverwijzing)
+
+    def _fill_add_form(self, form, identificatie=""):
+        zaaktype = ZaakTypeFactory.create(concept=False)
+        form["_zaaktype"] = zaaktype.pk
+        form["vertrouwelijkheidaanduiding"] = VertrouwelijkheidsAanduiding.openbaar
+        form["bronorganisatie"] = "517439943"
+        form["identificatie"] = identificatie
+        form["verantwoordelijke_organisatie"] = "517439943"
+        form["startdatum"] = "2023-01-01"
+        form["registratiedatum"] = "2023-01-01"
+
+    def test_create_without_identificatie_generates_one(self):
+        form = self.app.get(reverse("admin:zaken_zaak_add")).forms["zaak_form"]
+        self._fill_add_form(form)
+
+        response = form.submit()
+
+        self.assertEqual(response.status_code, 302)
+        zaak = Zaak.objects.get()
+        self.assertEqual(zaak.identificatie, "ZAAK-2023-0000000001")
+
+    @override_settings(ZAAK_IDENTIFICATIE_GENERATOR="use-uwv-identification")
+    def test_create_without_identificatie_generates_uwv(self):
+        form = self.app.get(reverse("admin:zaken_zaak_add")).forms["zaak_form"]
+        self._fill_add_form(form)
+
+        response = form.submit()
+
+        self.assertEqual(response.status_code, 302)
+        self.assertRegex(Zaak.objects.get().identificatie, r"^[A-Z]{1,2}\d{8}-01$")
+
+    def test_create_with_duplicate_identificatie_still_fails(self):
+        ZaakFactory.create(identificatie="ZAAK1", bronorganisatie="517439943")
+        form = self.app.get(reverse("admin:zaken_zaak_add")).forms["zaak_form"]
+        self._fill_add_form(form, identificatie="ZAAK1")
+
+        response = form.submit()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Zaak.objects.count(), 1)
+
+    def test_change_with_empty_identificatie_fails(self):
+        zaak = ZaakFactory.create()
+        url = reverse("admin:zaken_zaak_change", args=(zaak.pk,))
+        form = self.app.get(url).forms["zaak_form"]
+        form["identificatie"] = ""
+
+        response = form.submit()
+
+        self.assertEqual(response.status_code, 200)
+        zaak.refresh_from_db()
+        self.assertNotEqual(zaak.identificatie, "")
