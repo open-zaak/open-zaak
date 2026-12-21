@@ -11179,12 +11179,16 @@ components:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum waarop de eerst versie van het object ontstaan is.
+          deprecated: true
         eindeObject:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum van de aller laatste versie van het object.
+          deprecated: true
         zaaktypeIdentificaties:
           type: array
           items:
@@ -11853,12 +11857,16 @@ components:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum waarop de eerst versie van het object ontstaan is.
+          deprecated: true
         eindeObject:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum van de aller laatste versie van het object.
+          deprecated: true
       required:
       - beginObject
       - catalogus
@@ -12500,12 +12508,16 @@ components:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum waarop de eerst versie van het object ontstaan is.
+          deprecated: true
         eindeObject:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum van de aller laatste versie van het object.
+          deprecated: true
       required:
       - beginGeldigheid
       - beginObject
@@ -14127,12 +14139,16 @@ components:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum waarop de eerst versie van het object ontstaan is.
+          deprecated: true
         eindeObject:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum van de aller laatste versie van het object.
+          deprecated: true
         referentiecode:
           type: string
           nullable: true
@@ -14355,12 +14371,16 @@ components:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum waarop de eerst versie van het object ontstaan is.
+          deprecated: true
         eindeObject:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum van de aller laatste versie van het object.
+          deprecated: true
       required:
       - beginObject
       - catalogus
@@ -14524,12 +14544,16 @@ components:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum waarop de eerst versie van het object ontstaan is.
+          deprecated: true
         eindeObject:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum van de aller laatste versie van het object.
+          deprecated: true
         referentiecode:
           type: string
           nullable: true
@@ -14754,12 +14778,16 @@ components:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum waarop de eerst versie van het object ontstaan is.
+          deprecated: true
         eindeObject:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum van de aller laatste versie van het object.
+          deprecated: true
       required:
       - anderObjecttype
       - beginObject
@@ -15027,12 +15055,16 @@ components:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum waarop de eerst versie van het object ontstaan is.
+          deprecated: true
         eindeObject:
           type: string
           format: date
           readOnly: true
+          nullable: true
           description: De datum van de aller laatste versie van het object.
+          deprecated: true
         catalogus:
           type: string
           format: uri

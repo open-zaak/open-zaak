@@ -2,6 +2,7 @@
 # Copyright (C) 2019 - 2020 Dimpact
 from django.utils.translation import gettext_lazy as _
 
+from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 from vng_api_common.serializers import CachedHyperlinkedRelatedField
 from vng_api_common.utils import get_help_text
@@ -17,6 +18,7 @@ from ..validators import (
 )
 
 
+@extend_schema_serializer(deprecate_fields=["begin_object", "einde_object"])
 class BesluitTypeSerializer(serializers.HyperlinkedModelSerializer):
     informatieobjecttypen = CachedHyperlinkedRelatedField(
         view_name="informatieobjecttype-detail",
@@ -63,10 +65,12 @@ class BesluitTypeSerializer(serializers.HyperlinkedModelSerializer):
     )
     begin_object = serializers.DateField(
         read_only=True,
+        allow_null=True,
         help_text=_("De datum waarop de eerst versie van het object ontstaan is."),
     )
     einde_object = serializers.DateField(
         read_only=True,
+        allow_null=True,
         help_text=_("De datum van de aller laatste versie van het object."),
     )
     zaaktype_identificaties = serializers.SlugRelatedField(

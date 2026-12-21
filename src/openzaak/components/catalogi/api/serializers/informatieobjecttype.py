@@ -3,6 +3,7 @@
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
+from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 from vng_api_common.constants import VertrouwelijkheidsAanduiding
 from vng_api_common.serializers import add_choice_values_help_text
@@ -50,6 +51,7 @@ class OmschrijvingGeneriekSerializer(serializers.ModelSerializer):
         }
 
 
+@extend_schema_serializer(deprecate_fields=["begin_object", "einde_object"])
 class InformatieObjectTypeSerializer(serializers.HyperlinkedModelSerializer):
     omschrijving_generiek = OmschrijvingGeneriekSerializer(
         source="*",
@@ -58,10 +60,12 @@ class InformatieObjectTypeSerializer(serializers.HyperlinkedModelSerializer):
     )
     begin_object = serializers.DateField(
         read_only=True,
+        allow_null=True,
         help_text=_("De datum waarop de eerst versie van het object ontstaan is."),
     )
     einde_object = serializers.DateField(
         read_only=True,
+        allow_null=True,
         help_text=_("De datum van de aller laatste versie van het object."),
     )
     inclusion_serializers = {

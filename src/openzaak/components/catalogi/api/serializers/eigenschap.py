@@ -2,6 +2,7 @@
 # Copyright (C) 2019 - 2020 Dimpact
 from django.utils.translation import gettext_lazy as _
 
+from drf_spectacular.utils import extend_schema_serializer
 from drf_writable_nested import NestedCreateMixin, NestedUpdateMixin
 from rest_framework import serializers
 from vng_api_common.serializers import (
@@ -40,6 +41,7 @@ class EigenschapSpecificatieSerializer(serializers.ModelSerializer):
         return attrs
 
 
+@extend_schema_serializer(deprecate_fields=["begin_object", "einde_object"])
 class EigenschapSerializer(
     NestedCreateMixin, NestedUpdateMixin, serializers.HyperlinkedModelSerializer
 ):
@@ -64,11 +66,13 @@ class EigenschapSerializer(
     begin_object = serializers.DateField(
         source="datum_begin_geldigheid",
         read_only=True,
+        allow_null=True,
         help_text=_("De datum waarop de eerst versie van het object ontstaan is."),
     )
     einde_object = serializers.DateField(
         source="datum_einde_geldigheid",
         read_only=True,
+        allow_null=True,
         help_text=_("De datum van de aller laatste versie van het object."),
     )
     inclusion_serializers = {

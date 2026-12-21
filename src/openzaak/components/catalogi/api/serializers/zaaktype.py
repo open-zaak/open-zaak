@@ -7,7 +7,7 @@ from django.db.models import Manager
 from django.utils.translation import gettext_lazy as _
 
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema_field
+from drf_spectacular.utils import extend_schema_field, extend_schema_serializer
 from drf_writable_nested import NestedCreateMixin, NestedUpdateMixin
 from rest_framework.serializers import (
     DateField,
@@ -147,6 +147,7 @@ class NullableDurationField(DurationField):
     """
 
 
+@extend_schema_serializer(deprecate_fields=["begin_object", "einde_object"])
 class ZaakTypeSerializer(
     NestedGegevensGroepMixin,
     NestedCreateMixin,
@@ -278,10 +279,12 @@ class ZaakTypeSerializer(
     )
     begin_object = DateField(
         read_only=True,
+        allow_null=True,
         help_text=_("De datum waarop de eerst versie van het object ontstaan is."),
     )
     einde_object = DateField(
         read_only=True,
+        allow_null=True,
         help_text=_("De datum van de aller laatste versie van het object."),
     )
     deelzaaktype_identificaties = SlugRelatedField(
