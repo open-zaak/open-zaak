@@ -30,5 +30,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(fill_documenten_service_urls, migrations.RunPython.noop)
+        migrations.RunPython(fill_documenten_service_urls, migrations.RunPython.noop, elidable=True)
     ]

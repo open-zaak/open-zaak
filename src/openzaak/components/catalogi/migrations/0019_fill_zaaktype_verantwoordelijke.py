@@ -28,7 +28,7 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunPython(
-            fill_zaaktype_verantwoordelijke, migrations.RunPython.noop
+            fill_zaaktype_verantwoordelijke, migrations.RunPython.noop, elidable=True
         ),
         migrations.AlterField(
             model_name="zaaktype",

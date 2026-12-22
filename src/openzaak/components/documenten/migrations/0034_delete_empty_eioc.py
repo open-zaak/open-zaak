@@ -30,4 +30,4 @@ class Migration(migrations.Migration):
         ("documenten", "0033_alter_enkelvoudiginformatieobject_identificatie"),
     ]
 
-    operations = [migrations.RunPython(forward, migrations.RunPython.noop)]
+    operations = [migrations.RunPython(forward, migrations.RunPython.noop, elidable=True)]
