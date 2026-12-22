@@ -6,6 +6,7 @@ from openzaak.tests.utils import TestMigrations
 
 
 class MigrateCompositeUrlsForwardTest(TestMigrations):
+    squashed_migration = ("besluiten", "squashed_0002_to_0014_v1_28_0")
     migrate_from = "0007_auto_20220804_1522"
     migrate_to = "0008_fill_besluit_service_urls"
     app = "besluiten"

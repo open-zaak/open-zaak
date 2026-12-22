@@ -17,6 +17,7 @@ from ..constants import AardZaakRelatie
 
 
 class MigrateCompositeUrlsForwardTest(TestMigrations):
+    squashed_migration = ("zaken", "squashed_0006_to_0017_v1_28_0")
     migrate_from = "0010_auto_20220815_1742"
     migrate_to = "0011_fill_service_urls"
     app = "zaken"

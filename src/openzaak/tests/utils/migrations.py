@@ -2,6 +2,7 @@
 # Copyright (C) 2022 Dimpact
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
+from django.db.migrations.loader import MigrationLoader
 from django.test import TestCase, override_settings
 
 unset = object()
@@ -17,8 +18,15 @@ class TestMigrations(TestCase):
     migrate_from = unset
     migrate_to = unset
     setting_overrides = None
+    squashed_migration = None
 
     def setUp(self):
+        # Skip tests if from squashed migration
+        loader = MigrationLoader(connection)
+
+        if self.squashed_migration in loader.graph.nodes:
+            self.skipTest("Squashed migration is active, skipping this test.")
+
         _checks = (
             self.migrate_from is not unset,
             self.migrate_to is not unset,

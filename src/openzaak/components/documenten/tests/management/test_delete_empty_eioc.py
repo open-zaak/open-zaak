@@ -76,6 +76,7 @@ class DeleteEmptyEIOCMigrationTests(TestMigrations):
     regression test for https://github.com/open-zaak/open-zaak/issues/1766
     """
 
+    squashed_migration = ("documenten", "squashed_0026_to_0036_v1_28_0")
     migrate_from = "0033_alter_enkelvoudiginformatieobject_identificatie"
     migrate_to = "0034_delete_empty_eioc"
     app = "documenten"
