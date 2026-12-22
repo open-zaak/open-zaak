@@ -200,26 +200,24 @@ class ZaakZoekTests(JWTAuthMixin, TypeCheckMixin, APITestCase):
         # Expand in body should be a list[str], should not accept str
         # Expand in query params should be a str, should not accept list
         combinations = (
-            ("deelzaken", {}),
-            ("deelzaken", {"expand": "zaaktype"}),
-            ([42], {}),
-            ("deelzaken", {"expand": "deelzaken"}),
-            (None, {"expand": "deelzaken"}),
+            ("deelzaken", {}, "expand", "not_a_list"),
+            ("deelzaken", {"expand": "zaaktype"}, "expand", "not_a_list"),
+            ("deelzaken", {"expand": "deelzaken"}, "expand", "not_a_list"),
+            ({"deelzaken": True}, {}, "expand", "not_a_list"),
+            (None, {"expand": "deelzaken"}, "expand", "null"),
+            ([None], {}, "expand.0", "null"),
+            ([["deelzaken"]], {}, "expand.0", "invalid"),
         )
-        for expand, query_params in combinations:
+        for expand, query_params, field, code in combinations:
             with self.subTest(expand=expand, query_params=query_params):
                 response = self.client.post(
                     url, {"expand": expand}, query_params=query_params, **POST_KWARGS
                 )
 
                 self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-                error = get_validation_errors(response, "expand")
-                assert error is not None
-                self.assertEqual(error["code"], "invalid")
-                self.assertEqual(
-                    error["reason"],
-                    "Invalid expand value in the query parameters or request body.",
-                )
+                error = get_validation_errors(response, field)
+                assert error is not None, response.json()
+                self.assertEqual(error["code"], code)
 
     @tag("gh-2675")
     def test_zoek_multiple_comma_separated_expands(self):
