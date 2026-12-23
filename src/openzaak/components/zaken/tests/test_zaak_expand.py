@@ -3,13 +3,19 @@
 from unittest.mock import patch
 
 from django.contrib.gis.geos import Point
+from django.db import connection
 from django.test import override_settings, tag
+from django.test.utils import CaptureQueriesContext
 
 import requests_mock
 from rest_framework import status
 from rest_framework.test import APITestCase
 from vng_api_common.authorizations.models import Autorisatie
-from vng_api_common.constants import ComponentTypes, VertrouwelijkheidsAanduiding
+from vng_api_common.constants import (
+    ComponentTypes,
+    RolTypes,
+    VertrouwelijkheidsAanduiding,
+)
 from vng_api_common.tests import reverse, reverse_lazy
 
 from openzaak.components.catalogi.api.scopes import (
@@ -28,6 +34,13 @@ from ..api.scopes import (
     SCOPE_ZAKEN_CREATE,
 )
 from ..api.serializers import RolSerializer
+from ..models import (
+    Adres,
+    NatuurlijkPersoon,
+    NietNatuurlijkPersoon,
+    SubVerblijfBuitenland,
+    Vestiging,
+)
 from .constants import POLYGON_AMSTERDAM_CENTRUM
 from .factories import (
     ResultaatFactory,
@@ -380,6 +393,52 @@ class ZakenExpandPerformanceTests(JWTAuthMixin, APITestCase):
         }
         self.assertEqual(len(rollen), 6)
         self.assertEqual(mock_get_fields.call_count, 1)
+
+    def _create_zaak_with_relations(self):
+        zaak = ZaakFactory.create()
+        ZaakEigenschapFactory.create(zaak=zaak)
+        natuurlijk_persoon = NatuurlijkPersoon.objects.create(
+            rol=RolFactory.create(
+                zaak=zaak, betrokkene_type=RolTypes.natuurlijk_persoon
+            )
+        )
+        Adres.objects.create(
+            natuurlijkpersoon=natuurlijk_persoon, identificatie="1", huisnummer=1
+        )
+        SubVerblijfBuitenland.objects.create(
+            natuurlijkpersoon=natuurlijk_persoon, lnd_landcode="UK"
+        )
+        SubVerblijfBuitenland.objects.create(
+            nietnatuurlijkpersoon=NietNatuurlijkPersoon.objects.create(
+                rol=RolFactory.create(
+                    zaak=zaak, betrokkene_type=RolTypes.niet_natuurlijk_persoon
+                )
+            ),
+            lnd_landcode="UK",
+        )
+        SubVerblijfBuitenland.objects.create(
+            vestiging=Vestiging.objects.create(
+                rol=RolFactory.create(zaak=zaak, betrokkene_type=RolTypes.vestiging)
+            ),
+            lnd_landcode="UK",
+        )
+
+    def test_number_of_queries_does_not_depend_on_number_of_zaken(self):
+        params = {"expand": "rollen,eigenschappen"}
+        self._create_zaak_with_relations()
+        # fill the caches that outlive a request
+        self.client.get(self.url, params, **ZAAK_READ_KWARGS)
+
+        with CaptureQueriesContext(connection) as queries_for_one_zaak:
+            self.client.get(self.url, params, **ZAAK_READ_KWARGS)
+
+        self._create_zaak_with_relations()
+        self._create_zaak_with_relations()
+
+        with self.assertNumQueries(len(queries_for_one_zaak)):
+            response = self.client.get(self.url, params, **ZAAK_READ_KWARGS)
+
+        self.assertEqual(response.json()["count"], 3)
 
 
 @tag("expand-authorization")

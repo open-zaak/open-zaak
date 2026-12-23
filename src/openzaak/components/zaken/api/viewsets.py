@@ -1325,9 +1325,9 @@ class ZaakEigenschapViewSet(
     Opvragen en bewerken van ZAAKEIGENSCHAPpen
     """
 
-    queryset = ZaakEigenschap.objects.select_related("zaak", "_eigenschap").order_by(
-        "-pk"
-    )
+    queryset = ZaakEigenschap.objects.select_related(
+        "zaak", "zaak___zaaktype", "_eigenschap"
+    ).order_by("-pk")
     serializer_class = ZaakEigenschapSerializer
     permission_classes = (ZaakNestedAuthRequired,)
     permission_main_object = "zaak"
@@ -1524,9 +1524,12 @@ class RolViewSet(
     queryset = (
         Rol.objects.select_related("_roltype", "zaak", "zaak___zaaktype")
         .prefetch_related(
-            "natuurlijkpersoon",
-            "nietnatuurlijkpersoon",
-            "vestiging",
+            "natuurlijkpersoon__verblijfsadres",
+            "natuurlijkpersoon__sub_verblijf_buitenland",
+            "nietnatuurlijkpersoon__verblijfsadres",
+            "nietnatuurlijkpersoon__sub_verblijf_buitenland",
+            "vestiging__verblijfsadres",
+            "vestiging__sub_verblijf_buitenland",
             "organisatorischeeenheid",
             "medewerker",
             "statussen",
