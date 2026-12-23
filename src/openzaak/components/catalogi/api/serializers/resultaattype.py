@@ -53,7 +53,9 @@ class BrondatumArchiefprocedureSerializer(GegevensGroepSerializer):
         return fields
 
 
-@extend_schema_serializer(deprecate_fields=["indicatie_specifiek"])
+@extend_schema_serializer(
+    deprecate_fields=["indicatie_specifiek", "begin_object", "einde_object"]
+)
 class ResultaatTypeSerializer(
     NestedGegevensGroepMixin, serializers.HyperlinkedModelSerializer
 ):
@@ -100,11 +102,13 @@ class ResultaatTypeSerializer(
     begin_object = serializers.DateField(
         source="datum_begin_geldigheid",
         read_only=True,
+        allow_null=True,
         help_text=_("De datum waarop de eerst versie van het object ontstaan is."),
     )
     einde_object = serializers.DateField(
         source="datum_einde_geldigheid",
         read_only=True,
+        allow_null=True,
         help_text=_("De datum van de aller laatste versie van het object."),
     )
     inclusion_serializers = {
