@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2022 Dimpact
+from unittest.mock import patch
+
 from django.contrib.gis.geos import Point
 from django.test import override_settings, tag
 
@@ -25,9 +27,11 @@ from ..api.scopes import (
     SCOPE_ZAKEN_ALLES_LEZEN,
     SCOPE_ZAKEN_CREATE,
 )
+from ..api.serializers import RolSerializer
 from .constants import POLYGON_AMSTERDAM_CENTRUM
 from .factories import (
     ResultaatFactory,
+    RolFactory,
     StatusFactory,
     ZaakEigenschapFactory,
     ZaakFactory,
@@ -347,6 +351,35 @@ class ZakenIncludeTests(JWTAuthMixin, APITestCase):
             },
         }
         self.assertEqual(data, expected_results)
+
+
+@tag("expand", "gh-1926")
+class ZakenExpandPerformanceTests(JWTAuthMixin, APITestCase):
+    heeft_alle_autorisaties = True
+    url = reverse_lazy("zaak-list")
+
+    def test_expanded_resources_share_one_serializer(self):
+        for zaak in ZaakFactory.create_batch(3):
+            RolFactory.create_batch(2, zaak=zaak)
+
+        with patch.object(
+            RolSerializer,
+            "get_fields",
+            autospec=True,
+            side_effect=RolSerializer.get_fields,
+        ) as mock_get_fields:
+            response = self.client.get(
+                self.url, {"expand": "rollen"}, **ZAAK_READ_KWARGS
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        rollen = {
+            rol["url"]
+            for zaak in response.json()["results"]
+            for rol in zaak["_expand"]["rollen"]
+        }
+        self.assertEqual(len(rollen), 6)
+        self.assertEqual(mock_get_fields.call_count, 1)
 
 
 @tag("expand-authorization")

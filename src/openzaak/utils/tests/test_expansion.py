@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2026 Dimpact
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, tag
 
 from rest_framework import serializers
 
@@ -81,3 +81,19 @@ class ExpandLoaderCacheTests(SimpleTestCase):
 
         self.assertEqual(inclusions, [zaaktype])
         self.assertIs(inclusions[0], zaaktype)
+
+
+@tag("gh-1926")
+class ExpandLoaderNestedInclusionsTests(SimpleTestCase):
+    def test_nested_inclusions_only_below_a_requested_path(self):
+        loader = ExpandLoader(allowed_paths=[("status", "statustype"), ("rollen",)])
+
+        self.assertTrue(loader._has_nested_inclusions(("status",)))
+        self.assertFalse(loader._has_nested_inclusions(("status", "statustype")))
+        self.assertFalse(loader._has_nested_inclusions(("rollen",)))
+        self.assertFalse(loader._has_nested_inclusions(("zaaktype",)))
+
+    def test_nested_inclusions_when_every_path_is_allowed(self):
+        self.assertTrue(
+            ExpandLoader(allowed_paths=None)._has_nested_inclusions(("status",))
+        )
