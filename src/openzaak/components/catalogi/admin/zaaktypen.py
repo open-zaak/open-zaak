@@ -144,6 +144,8 @@ class ZaakTypeAdmin(
     model = ZaakType
     form = ZaakTypeForm
 
+    jsonschema_fields = ["zaakdetailschema"]
+
     # List
     list_display = (
         "zaaktype_omschrijving",
@@ -211,6 +213,7 @@ class ZaakTypeAdmin(
                 ),
             },
         ),
+        (_("Zaakdetail"), {"fields": ("zaakdetailschema",)}),
         (
             _("Opschorten/verlengen"),
             {
@@ -476,3 +479,10 @@ class ZaakTypeAdmin(
 
         if "_besluittypen" in form.cleaned_data:
             zaaktype.besluittypen.set(form.cleaned_data["_besluittypen"])
+
+    def get_readonly_fields(self, request, obj=None):
+        return tuple(
+            field
+            for field in super().get_readonly_fields(request, obj)
+            if field not in self.jsonschema_fields
+        )

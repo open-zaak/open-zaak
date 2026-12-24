@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2019 - 2020 Dimpact
-from typing import Optional, Tuple
+import json
+from typing import Any, Optional, Tuple
 from urllib.parse import urlencode
 
 from django.contrib import admin
@@ -13,9 +14,12 @@ from django.utils.module_loading import import_string
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 
+from jsonsuit.widgets import ReadonlyJSONSuit
 from rest_framework.settings import api_settings
 from vng_api_common.audittrails.models import AuditTrail
 from vng_api_common.constants import CommonResourceAction
+
+from openzaak.components.zaken.models.zaken import ZaakDetail
 
 
 def link_to_related_objects(
@@ -446,3 +450,27 @@ class AuditTrailAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request: HttpRequest):
         return False
+
+
+class ReadonlyJSONSuitMixin:
+    """
+    Generic mixin to render JSON values in read-only admin display methods and inlines
+    """
+
+    readonly_json_widget = ReadonlyJSONSuit()
+
+    @property
+    def media(self):
+        # Django only collects widget assets automatically for form fields
+        return super().media + self.readonly_json_widget.media  # pyright: ignore[reportAttributeAccessIssue]
+
+    def render_readonly_json(self, name: str, value: Any) -> str:
+        return self.readonly_json_widget.render(name, json.dumps(value))
+
+
+class ZaakDetailDisplayMixin(ReadonlyJSONSuitMixin):
+    readonly_fields = ("formatted_detail",)
+
+    @admin.display(description=_("Zaakdetail"))
+    def formatted_detail(self, obj: ZaakDetail) -> str:
+        return self.render_readonly_json("detail", obj.detail)

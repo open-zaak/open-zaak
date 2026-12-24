@@ -28,7 +28,11 @@ from notifications_api_common.viewsets import (
 )
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import (
+    MethodNotAllowed,
+    PermissionDenied,
+    ValidationError,
+)
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.reverse import reverse
@@ -42,12 +46,12 @@ from vng_api_common.audittrails.viewsets import (
 from vng_api_common.caching import batched_invalidation, conditional_retrieve
 from vng_api_common.client import to_internal_data
 from vng_api_common.constants import CommonResourceAction
+from vng_api_common.exceptions import Conflict
 from vng_api_common.filters_backend import Backend
 from vng_api_common.geo import GeoMixin
 from vng_api_common.notes.api.viewsets import NotitieViewSetMixin
 from vng_api_common.search import SearchMixin
-from vng_api_common.utils import lookup_kwargs_to_filters
-from vng_api_common.viewsets import CheckQueryParamsMixin, NestedViewSetMixin
+from vng_api_common.viewsets import CheckQueryParamsMixin
 
 from openzaak.client import get_client
 from openzaak.components.catalogi.models import ZaakType
@@ -91,6 +95,7 @@ from ..models import (
     Zaak,
     ZaakBesluit,
     ZaakContactMoment,
+    ZaakDetail,
     ZaakEigenschap,
     ZaakIdentificatie,
     ZaakInformatieObject,
@@ -128,7 +133,12 @@ from .filters import (
     ZaakVerzoekFilter,
 )
 from .kanalen import KANAAL_ZAKEN
-from .mixins import BatchedWritesMixin, ClosedZaakMixin, UpdateOnlyModelMixin
+from .mixins import (
+    BatchedWritesMixin,
+    ClosedZaakMixin,
+    NestedZaakMixin,
+    UpdateOnlyModelMixin,
+)
 from .permissions import (
     ZaakActionAuthRequired,
     ZaakAuthRequired,
@@ -136,6 +146,7 @@ from .permissions import (
 )
 from .scopes import (
     SCOPE_STATUSSEN_TOEVOEGEN,
+    SCOPE_ZAAKDETAIL_LEZEN,
     SCOPE_ZAKEN_ALLES_LEZEN,
     SCOPE_ZAKEN_ALLES_VERWIJDEREN,
     SCOPE_ZAKEN_BIJWERKEN,
@@ -155,6 +166,7 @@ from .serializers import (
     ZaakBesluitSerializer,
     ZaakBijwerkenSerializer,
     ZaakContactMomentSerializer,
+    ZaakDetailSerializer,
     ZaakEigenschapSerializer,
     ZaakInformatieObjectSerializer,
     ZaakNotitieSerializer,
@@ -598,16 +610,27 @@ class ZaakViewSet(
         """
         zaak = self.get_object()
         zaak_data = self.get_serializer(zaak).data
+        auth_context = {
+            "zaaktype": zaak_data["zaaktype"],
+            "vertrouwelijkheidaanduiding": zaak_data["vertrouwelijkheidaanduiding"],
+            "component": self.queryset.model._meta.app_label,
+        }
 
-        if not self.request.jwt_auth.has_auth(
-            scopes=SCOPE_ZAKEN_GEFORCEERD_BIJWERKEN,
-            zaaktype=zaak_data["zaaktype"],
-            vertrouwelijkheidaanduiding=zaak_data["vertrouwelijkheidaanduiding"],
-            component=self.queryset.model._meta.app_label,
+        if zaak.is_closed and not self.request.jwt_auth.has_auth(
+            scopes=SCOPE_ZAKEN_GEFORCEERD_BIJWERKEN, **auth_context
         ):
-            if zaak.is_closed:
-                msg = "Modifying a closed case with current scope is forbidden"
-                raise PermissionDenied(detail=msg)
+            raise PermissionDenied(
+                "Modifying a closed case with current scope is forbidden"
+            )
+
+        # Explicit null deletes the detail and requires the delete scope
+        if serializer.validated_data.get("zaakdetail", serializers.empty) is None:
+            if not self.request.jwt_auth.has_auth(
+                scopes=SCOPE_ZAKEN_ALLES_VERWIJDEREN, **auth_context
+            ):
+                raise PermissionDenied(
+                    _("Insufficient permissions to delete the zaakdetail.")
+                )
 
         if (
             serializer.partial
@@ -1317,8 +1340,7 @@ class ZaakEigenschapViewSet(
     CacheQuerysetMixin,  # should be applied before other mixins
     NotificationViewSetMixin,
     AuditTrailViewsetMixin,
-    NestedViewSetMixin,
-    ClosedZaakMixin,
+    NestedZaakMixin,
     viewsets.ModelViewSet,
 ):
     """
@@ -1340,26 +1362,8 @@ class ZaakEigenschapViewSet(
         "update": SCOPE_ZAKEN_BIJWERKEN | SCOPE_ZAKEN_GEFORCEERD_BIJWERKEN,
         "partial_update": SCOPE_ZAKEN_BIJWERKEN | SCOPE_ZAKEN_GEFORCEERD_BIJWERKEN,
     }
-    parent_retrieve_kwargs = {"zaak_uuid": "uuid"}
     notifications_kanaal = KANAAL_ZAKEN
     audit = AUDIT_ZRC
-
-    def get_queryset(self):
-        if not self.kwargs:  # this happens during schema generation, and causes crashes
-            return self.queryset.none()
-        return super().get_queryset()
-
-    def _get_zaak(self):
-        if not hasattr(self, "_zaak"):
-            filters = lookup_kwargs_to_filters(self.parent_retrieve_kwargs, self.kwargs)
-            self._zaak = get_object_or_404(Zaak, **filters)
-        return self._zaak
-
-    def initialize_request(self, request, *args, **kwargs):
-        # workaround for drf-nested-viewset injecting the URL kwarg into request.data
-        return super(viewsets.ModelViewSet, self).initialize_request(
-            request, *args, **kwargs
-        )
 
     def perform_create(self, serializer):
         super().perform_create(serializer)
@@ -1811,8 +1815,7 @@ class ZaakBesluitViewSet(
     NotificationCreateMixin,
     AuditTrailCreateMixin,
     AuditTrailDestroyMixin,
-    NestedViewSetMixin,
-    ClosedZaakMixin,
+    NestedZaakMixin,
     mixins.CreateModelMixin,
     mixins.DestroyModelMixin,
     viewsets.ReadOnlyModelViewSet,
@@ -1831,7 +1834,6 @@ class ZaakBesluitViewSet(
     serializer_class = ZaakBesluitSerializer
     filterset_class = ZaakBesluitFilter
     lookup_field = "uuid"
-    parent_retrieve_kwargs = {"zaak_uuid": "uuid"}
     permission_classes = (ZaakNestedAuthRequired,)
     required_scopes = {
         "list": SCOPE_ZAKEN_ALLES_LEZEN,
@@ -1841,18 +1843,6 @@ class ZaakBesluitViewSet(
     }
     notifications_kanaal = KANAAL_ZAKEN
     audit = AUDIT_ZRC
-
-    def get_queryset(self):
-        if (
-            "zaak_uuid" not in self.kwargs
-        ):  # this happens during schema generation, and causes crashes
-            return self.queryset.none()
-        return super().get_queryset()
-
-    def _get_zaak(self):
-        if not hasattr(self, "_zaak"):
-            self._zaak = get_object_or_404(Zaak, uuid=self.kwargs["zaak_uuid"])
-        return self._zaak
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -1959,12 +1949,6 @@ class ZaakBesluitViewSet(
             client_id=self.request.jwt_auth.client_id,
         )
         super().perform_destroy(instance)
-
-    def initialize_request(self, request, *args, **kwargs):
-        # workaround for drf-nested-viewset injecting the URL kwarg into request.data
-        return super(viewsets.GenericViewSet, self).initialize_request(
-            request, *args, **kwargs
-        )
 
 
 @extend_schema_view(
@@ -2865,4 +2849,128 @@ class ZaakAfsluitenViewSet(ZaakUpdateActionViewSet):
             audit=AUDIT_ZRC,
             basename="resultaat",
             main_object=serializer.data["zaak"]["url"],
+        )
+
+
+@extend_schema(parameters=[ZAAK_UUID_PARAMETER])
+@extend_schema_view(
+    retrieve=extend_schema(
+        summary="Een specifiek ZAAKDETAIL opvragen.",
+        description=mark_experimental("Een specifiek ZAAKDETAIL opvragen."),
+    ),
+    create=extend_schema(
+        summary="Maak een ZAAKDETAIL bij een ZAAK aan.",
+        description=mark_experimental(
+            "Een ZAAK kan maximaal één ZAAKDETAIL hebben. Als er al een "
+            "ZAAKDETAIL bestaat, volgt HTTP 409."
+            "Het JSON-object in `zaakdetail` voldoet aan het `zaakdetailschema` "
+            "van de gekoppelde lokaal geregistreerde zaaktype."
+        ),
+    ),
+    update=extend_schema(
+        summary="Werk een ZAAKDETAIL in zijn geheel bij.",
+        description=mark_experimental(
+            "Het JSON-object in `zaakdetail` voldoet aan het `zaakdetailschema` "
+            "van de gekoppelde lokaal geregistreerde zaaktype."
+        ),
+    ),
+    partial_update=extend_schema(
+        summary="Werk een ZAAKDETAIL deels bij.",
+        description=mark_experimental(
+            "Alleen de meegestuurde velden in `zaakdetail` worden gewijzigd, volgens "
+            "JSON Merge Patch (RFC 7396): geneste objecten worden samengevoegd, "
+            "`null` verwijdert een veld en arrays worden in hun geheel vervangen."
+        ),
+    ),
+    destroy=extend_schema(
+        summary="Verwijder het ZAAKDETAIL van een ZAAK.",
+        description=mark_experimental(
+            "Verwijder het ZAAKDETAIL van een ZAAK. De ZAAK zelf blijft behouden."
+        ),
+    ),
+)
+class ZaakDetailViewSet(
+    NestedZaakMixin,
+    viewsets.ModelViewSet,
+):
+    """
+    Opvragen en bewerken van het ZAAKDETAIL van een ZAAK.
+
+    A zaak has at most one detail: creating a second one results in a conflict.
+    The detail of a closed zaak is read-only.
+    """
+
+    queryset = ZaakDetail.objects.all()
+    serializer_class = ZaakDetailSerializer
+    permission_classes = (ZaakNestedAuthRequired,)
+    required_scopes = {
+        "list": SCOPE_ZAAKDETAIL_LEZEN,
+        "retrieve": SCOPE_ZAAKDETAIL_LEZEN,
+        "create": ZaakViewSet.required_scopes["create"],
+        "update": ZaakViewSet.required_scopes["update"],
+        # The response contains the merged detail, including fields the client didn't send
+        "partial_update": ZaakViewSet.required_scopes["partial_update"]
+        & SCOPE_ZAAKDETAIL_LEZEN,
+        "destroy": ZaakViewSet.required_scopes["destroy"],
+    }
+    lookup_field = "uuid"
+
+    @extend_schema(exclude=True)
+    def list(self, request, *args, **kwargs):
+        raise MethodNotAllowed("GET")
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.action in {"update", "partial_update", "destroy"}:
+            queryset = queryset.select_related("zaak")
+        if self.action == "partial_update":
+            # Prevent concurrent merges from overwriting each other
+            queryset = queryset.select_for_update(of=("self",))
+        return queryset
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if not getattr(self, "swagger_fake_view", False):
+            context["zaak"] = self._get_zaak()
+        return context
+
+    def _has_override(self, zaak: Zaak) -> bool:
+        # ClosedZaakMixin allows forced updates to closed zaak,
+        # but zaakdetail must remain immutable once a zaak is closed.
+        return False
+
+    @transaction.atomic
+    def partial_update(self, request, *args, **kwargs):
+        return super().partial_update(request, *args, **kwargs)
+
+    def perform_create(self, serializer):
+        zaak = self._get_zaak()
+        self._check_zaak_closed(zaak)
+
+        # The one-to-one constraint also protects concurrent requests.
+        serializer.instance, created = ZaakDetail.objects.get_or_create(
+            zaak=zaak, defaults=serializer.validated_data
+        )
+        if not created:
+            raise Conflict(_("Deze ZAAK heeft al een ZAAKDETAIL."))
+
+        self._log_change("zaakdetail_created", serializer.instance)
+
+    def perform_update(self, serializer):
+        super().perform_update(serializer)
+        self._log_change(
+            "zaakdetail_updated", serializer.instance, partial=serializer.partial
+        )
+
+    def perform_destroy(self, instance):
+        super().perform_destroy(instance)
+        self._log_change("zaakdetail_deleted", instance)
+
+    def _log_change(self, event: str, instance: ZaakDetail, **kwargs) -> None:
+        logger.info(
+            event,
+            zaak_uuid=str(instance.zaak.uuid),
+            zaakdetail_uuid=str(instance.uuid),
+            client_id=self.request.jwt_auth.client_id,
+            **kwargs,
         )

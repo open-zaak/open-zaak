@@ -37,6 +37,7 @@ from openzaak.tests.utils import JWTAuthMixin, mock_ztc_oas_get
 
 from ..api.scopes import (
     SCOPE_ZAKEN_ALLES_LEZEN,
+    SCOPE_ZAKEN_ALLES_VERWIJDEREN,
     SCOPE_ZAKEN_BIJWERKEN,
     SCOPE_ZAKEN_CREATE,
     SCOPEN_ZAKEN_HEROPENEN,
@@ -49,6 +50,7 @@ from ..models import (
     OrganisatorischeEenheid,
     Vestiging,
     Zaak,
+    ZaakDetail,
     ZaakIdentificatie,
 )
 from .constants import POLYGON_AMSTERDAM_CENTRUM
@@ -1277,6 +1279,101 @@ class ZakenTests(JWTAuthMixin, APITestCase):
 
                 zaak.refresh_from_db()
                 self.assertIsNone(zaak.tsaverwijzing)
+
+    @tag("gh-2355")
+    def test_create_zaak_with_zaakdetail_requires_schema(self):
+        data = {
+            "zaaktype": f"http://testserver{self.zaaktype_url}",
+            "bronorganisatie": "517439943",
+            "verantwoordelijkeOrganisatie": "517439943",
+            "registratiedatum": "2018-06-11",
+            "startdatum": "2018-06-11",
+            "zaakdetail": {},
+        }
+
+        response = self.client.post(reverse("zaak-list"), data, **ZAAK_WRITE_KWARGS)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            get_validation_errors(response, "zaakdetail")["code"], "missing-schema"
+        )
+
+        self.zaaktype.zaakdetailschema = {"additionalProperties": False}
+        self.zaaktype.save(update_fields=["zaakdetailschema"])
+
+        response = self.client.post(reverse("zaak-list"), data, **ZAAK_WRITE_KWARGS)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        zaak = Zaak.objects.get(uuid=response.json()["uuid"])
+        self.assertEqual(zaak.detail.detail, {})
+
+    @tag("gh-2355")
+    def test_patch_zaak_validates_detail_date(self):
+        self.zaaktype.zaakdetailschema = {
+            "properties": {"decision_date": {"type": "string", "format": "date"}},
+            "additionalProperties": False,
+        }
+        self.zaaktype.save(update_fields=["zaakdetailschema"])
+        zaak = ZaakFactory.create(zaaktype=self.zaaktype)
+        url = reverse(zaak)
+
+        invalid = {"decision_date": "2026-02-29"}
+        response = self.client.patch(url, {"zaakdetail": invalid}, **ZAAK_WRITE_KWARGS)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(ZaakDetail.objects.filter(zaak=zaak).exists())
+
+        valid = {"decision_date": "2026-02-28"}
+        response = self.client.patch(url, {"zaakdetail": valid}, **ZAAK_WRITE_KWARGS)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(ZaakDetail.objects.get(zaak=zaak).detail, valid)
+
+    @tag("gh-2355")
+    def test_patch_null_zaakdetail_requires_delete_scope(self):
+        zaak = ZaakFactory.create(zaaktype=self.zaaktype, omschrijving="Original")
+        detail = ZaakDetail.objects.create(zaak=zaak, detail={"naam": "Ada"})
+        payload = {"zaakdetail": None, "omschrijving": "Updated"}
+
+        response = self.client.patch(reverse(zaak), payload, **ZAAK_WRITE_KWARGS)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        zaak.refresh_from_db()
+        self.assertEqual(zaak.omschrijving, "Original")
+        self.assertEqual(zaak.detail, detail)
+
+        self.autorisatie.scopes = [SCOPE_ZAKEN_BIJWERKEN, SCOPE_ZAKEN_ALLES_VERWIJDEREN]
+        self.autorisatie.save(update_fields=["scopes"])
+
+        response = self.client.patch(reverse(zaak), payload, **ZAAK_WRITE_KWARGS)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        zaak.refresh_from_db()
+        self.assertEqual(zaak.omschrijving, "Updated")
+        self.assertFalse(ZaakDetail.objects.filter(zaak=zaak).exists())
+
+    @tag("gh-2355")
+    def test_patch_omitting_zaakdetail_preserves_detail_without_delete_scope(self):
+        zaak = ZaakFactory.create(zaaktype=self.zaaktype)
+        detail = ZaakDetail.objects.create(zaak=zaak, detail={"naam": "Ada"})
+
+        response = self.client.patch(
+            reverse(zaak), {"omschrijving": "Updated"}, **ZAAK_WRITE_KWARGS
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        detail.refresh_from_db()
+        self.assertEqual(detail.detail, {"naam": "Ada"})
+
+    @tag("gh-2355")
+    def test_closed_zaak_rejects_detail_deletion_with_update_and_delete_scopes(self):
+        zaak = ZaakFactory.create(zaaktype=self.zaaktype, einddatum=date.today())
+        detail = ZaakDetail.objects.create(zaak=zaak, detail={"naam": "Ada"})
+        self.autorisatie.scopes = [SCOPE_ZAKEN_BIJWERKEN, SCOPE_ZAKEN_ALLES_VERWIJDEREN]
+        self.autorisatie.save(update_fields=["scopes"])
+
+        response = self.client.patch(
+            reverse(zaak), {"zaakdetail": None}, **ZAAK_WRITE_KWARGS
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertTrue(ZaakDetail.objects.filter(pk=detail.pk).exists())
 
 
 class ZakenFilterTests(JWTAuthMixin, APITestCase):
