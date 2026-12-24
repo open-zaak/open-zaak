@@ -11,6 +11,8 @@ from rest_framework_inclusions.renderer import (
 from vng_api_common.audittrails.models import AuditTrail
 from vng_api_common.models import APIMixin as _APIMixin
 
+from openzaak.utils.serializers import ExpandSerializer
+
 from .expansion import (
     EXPAND_QUERY_PARAM,
     ExpandJSONRenderer,
@@ -211,10 +213,15 @@ class ExpandMixin:
         # Pull expand parameter from request body and/or query_param in case of _zoek operation
         if request.method == "POST":
             if isinstance(request.data, dict):
+                serializer = ExpandSerializer(data=request.data)
+                serializer.is_valid(raise_exception=True)
                 return ",".join(
-                    request.data.get(self.expand_param, [])
+                    serializer.validated_data.get(self.expand_param, [])
                     + [request.query_params.get(self.expand_param, "")]
                 )
+
+        # Only accepts string values (e.g. expand=zaaktype)
+        # Non-string values will not trigger expansion
         return request.GET.get(self.expand_param)
 
     def get_permissions(self):

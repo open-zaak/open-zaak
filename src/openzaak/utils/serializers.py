@@ -92,3 +92,7 @@ class ConvenienceSerializer(serializers.Serializer):
 
         if found_errors:
             raise ValidationError(found_errors)
+
+
+class ExpandSerializer(serializers.Serializer):
+    expand = serializers.ListField(child=serializers.CharField(), required=False)
