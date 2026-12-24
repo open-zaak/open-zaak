@@ -110,6 +110,7 @@ INSTALLED_APPS = (
         "django_loose_fk",
         "django_celery_beat",
         "capture_tag",
+        "jsonsuit.apps.JSONSuitConfig",
         # Project applications.
         "openzaak.accounts",
         "openzaak.import_data",
