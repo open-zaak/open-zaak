@@ -13,6 +13,7 @@ from ..constants import ObjectInformatieObjectTypes
 
 
 class MigrateCompositeUrlsForwardTest(TestMigrations):
+    squashed_migration = ("documenten", "squashed_0002_to_0023_v1_28_0")
     migrate_from = "0018_auto_20220906_1531"
     migrate_to = "0019_fill_documenten_service_urls"
     app = "documenten"
@@ -139,6 +140,7 @@ class MigrateCompositeUrlsForwardTest(TestMigrations):
 
 
 class MigrateLatestVersionTest(TestMigrations):
+    squashed_migration = ("documenten", "squashed_0026_to_0036_v1_28_0")
     migrate_from = "0036_reserveddocument"
     migrate_to = "0037_enkelvoudiginformatieobjectcanonical_latest_version"
     app = "documenten"

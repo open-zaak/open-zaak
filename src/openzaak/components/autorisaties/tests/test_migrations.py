@@ -23,6 +23,7 @@ from openzaak.tests.utils import TestMigrations
 
 @tag("gh-1661")
 class MigrateAutorisatieSpecsToCatalogusAutorisatiesTest(TestMigrations):
+    squashed_migration = ("autorisaties", "squashed_0002_to_0014_v1_28_0")
     migrate_from = "0010_catalogusautorisatie"
     migrate_to = "0011_autorisatiespec_to_catalogusautorisatie"
     app = "autorisaties"
@@ -197,6 +198,7 @@ class MigrateAutorisatieSpecsToCatalogusAutorisatiesTest(TestMigrations):
 
 @tag("gh-1661")
 class MigrateCatalogusAutorisatiesToAutorisatieSpecsTest(TestMigrations):
+    squashed_migration = ("autorisaties", "squashed_0002_to_0014_v1_28_0")
     migrate_from = "0013_alter_catalogusautorisatie_component"
     migrate_to = "0010_catalogusautorisatie"
     app = "autorisaties"
@@ -251,6 +253,7 @@ class MigrateCatalogusAutorisatiesToAutorisatieSpecsTest(TestMigrations):
 
 
 class RemoveOrphanedJwtSecretsTest(TestMigrations):
+    squashed_migration = ("autorisaties", "squashed_0002_to_0014_v1_28_0")
     migrate_from = "0013_alter_catalogusautorisatie_component"
     migrate_to = "0014_remove_orphaned_jwtsecrets"
     app = "autorisaties"

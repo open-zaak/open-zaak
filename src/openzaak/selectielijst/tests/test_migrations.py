@@ -6,6 +6,7 @@ from openzaak.tests.utils import TestMigrations
 
 
 class MigrateSelectielijstApiRootToService(TestMigrations):
+    squashed_migration = ("selectielijst", "squashed_0001_to_0009_v1_28_0")
     migrate_from = "0007_alter_referentielijstconfig_default_year"
     migrate_to = "0008_remove_referentielijstconfig_api_root_and_more"
     app = "selectielijst"
@@ -47,6 +48,7 @@ class MigrateSelectielijstApiRootToService(TestMigrations):
 
 
 class MigrateSelectielijstApiRootToServiceMissingService(TestMigrations):
+    squashed_migration = ("selectielijst", "squashed_0001_to_0009_v1_28_0")
     migrate_from = "0007_alter_referentielijstconfig_default_year"
     migrate_to = "0008_remove_referentielijstconfig_api_root_and_more"
     app = "selectielijst"

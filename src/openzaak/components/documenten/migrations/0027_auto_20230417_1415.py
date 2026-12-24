@@ -21,6 +21,6 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunPython(
-            populate_private_voltooid_attribute, migrations.RunPython.noop
+            populate_private_voltooid_attribute, migrations.RunPython.noop, elidable=True
         ),
     ]

@@ -44,5 +44,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(copy_to_generic_field, copy_from_generic_field),
+        migrations.RunPython(copy_to_generic_field, copy_from_generic_field, elidable=True),
     ]
