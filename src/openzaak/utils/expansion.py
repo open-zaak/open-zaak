@@ -216,6 +216,7 @@ class ExpandLoader(InclusionLoader):
             serializer.context.get("view"), "_selected_fields", None
         )
         selections_by_path = {}
+        child_serializers: dict[tuple[type[Serializer], str], Serializer] = {}
 
         for obj, inclusion_serializer, parent, path, many in entries:
             self._check_expand_permission(request, path, obj)
@@ -229,12 +230,19 @@ class ExpandLoader(InclusionLoader):
                 fields, selection_key = selections_by_path[path]
                 cache_key = (inclusion_serializer, obj.pk, selection_key)
                 if cache_key not in self._serialized:
-                    child_serializer = inclusion_serializer(
-                        instance=obj, context=serializer.context
-                    )
-                    if fields is not None:
-                        limit_serializer_fields(child_serializer, fields)
-                    self._serialized[cache_key] = child_serializer.data
+                    # Building a serializer costs more than using it: share one
+                    # for all objects, like the child of a ListSerializer.
+                    serializer_key = (inclusion_serializer, selection_key)
+                    if serializer_key not in child_serializers:
+                        child_serializer = inclusion_serializer(
+                            context=serializer.context
+                        )
+                        if fields is not None:
+                            limit_serializer_fields(child_serializer, fields)
+                        child_serializers[serializer_key] = child_serializer
+                    self._serialized[cache_key] = child_serializers[
+                        serializer_key
+                    ].to_representation(obj)
                 data = self._serialized[cache_key]
             tree.add_node(
                 id=data["url"],
@@ -304,6 +312,8 @@ class ExpandLoader(InclusionLoader):
             new_path, field, instance, inclusion_serializer
         ):
             yield obj, inclusion_serializer, instance, new_path, many
+            if not self._has_nested_inclusions(new_path):
+                continue
             # when we do inclusions in inclusions, we base path off our
             # parent object path, not the sub-field
             yield from self._instance_inclusions(
@@ -312,6 +322,12 @@ class ExpandLoader(InclusionLoader):
                 obj,
                 inclusion_serializers,
             )
+
+    def _has_nested_inclusions(self, path: Tuple[str, ...]) -> bool:
+        return self.allowed_paths is None or any(
+            len(allowed) > len(path) and allowed[: len(path)] == path
+            for allowed in self.allowed_paths
+        )
 
     def _some_related_field_inclusions(
         self,
