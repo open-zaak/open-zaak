@@ -123,12 +123,14 @@ class ObjectInformatieObjectQuerySet(BlockChangeMixin, InformatieobjectRelatedQu
         object_type = self.RELATIONS[type(relation)]
         relation_field = {f"_{object_type}": getattr(relation, object_type)}
 
-        # fetch the instance
-        obj = self.get(
+        # the relation can already be deleted, e.g. through the admin
+        obj = self.filter(
             informatieobject=relation.informatieobject,
             object_type=object_type,
             **relation_field,
-        )
+        ).first()
+        if obj is None:
+            return (0, {})
         return obj.delete()
 
 
