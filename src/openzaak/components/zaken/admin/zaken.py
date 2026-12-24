@@ -8,13 +8,16 @@ from django.db.models import CharField, F, Prefetch
 from django.db.models.functions import Concat
 from django.utils.translation import gettext_lazy as _
 
+from openzaak.forms.widgets import JSONSuitWidget
 from openzaak.utils.admin import (
     AuditTrailAdminMixin,
     EditInlineAdminMixin,
     ListObjectActionsAdminMixin,
     UUIDAdminMixin,
+    ZaakDetailDisplayMixin,
     link_to_related_objects,
 )
+from openzaak.utils.jsonschema_validators import validate_zaakdetail
 
 from ...besluiten.models import Besluit
 from ..api.validators import match_eigenschap_specificatie
@@ -36,7 +39,7 @@ from ..models import (
     ZaakRelatie,
     ZaakVerzoek,
 )
-from ..models.zaken import ZaakKenmerk
+from ..models.zaken import ZaakDetail, ZaakKenmerk
 from .betrokkenen import (
     MedewerkerInline,
     NatuurlijkPersoonInline,
@@ -700,6 +703,73 @@ class ZaakNotitieAdmin(AuditTrailAdminMixin, admin.ModelAdmin):
     viewset = "openzaak.components.zaken.api.viewsets.ZaakNotitieViewSet"
 
 
+class ZaakDetailForm(forms.ModelForm):
+    class Meta:
+        model = ZaakDetail
+        fields = ("zaak", "detail")
+        widgets = {"detail": JSONSuitWidget}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Preserve the original value as a fallback for invalid JSON
+        if "detail" in self.fields:
+            self.fields["detail"].widget.initial = self.initial.get("detail")
+
+    def clean(self):
+        cleaned_data = super().clean()
+        zaak = cleaned_data.get("zaak")
+
+        if zaak is not None and "detail" in cleaned_data:
+            if zaak.is_closed:
+                raise forms.ValidationError(
+                    _("Het zaakdetail van een afgesloten zaak is alleen-lezen."),
+                    code="zaak-closed",
+                )
+            schema = zaak._zaaktype.zaakdetailschema if zaak._zaaktype else None
+            try:
+                validate_zaakdetail(cleaned_data["detail"], schema)
+            except forms.ValidationError as exc:
+                self.add_error("detail", exc)
+        return cleaned_data
+
+
+@admin.register(ZaakDetail)
+class ZaakDetailAdmin(ZaakDetailDisplayMixin, admin.ModelAdmin):
+    list_display = [
+        "zaak",
+        "zaak___zaaktype",
+        "zaak_is_closed",
+        "uuid",
+    ]
+    list_select_related = ["zaak"]
+    search_fields = ("uuid", "zaak__identificatie", "zaak___zaaktype__identificatie")
+    raw_id_fields = ["zaak"]
+    form = ZaakDetailForm
+    readonly_fields = (*ZaakDetailDisplayMixin.readonly_fields, "uuid")
+
+    def has_change_permission(self, request, obj=None):
+        if obj is not None and obj.zaak.is_closed:
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and obj.zaak.is_closed:
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_fields(self, request, obj=None):
+        if obj is None:
+            return ("zaak", "detail")
+        detail = (
+            "detail" if self.has_change_permission(request, obj) else "formatted_detail"
+        )
+        return ("uuid", "zaak", detail)
+
+    @admin.display(boolean=True, description=_("Zaak afgesloten"))
+    def zaak_is_closed(self, obj: ZaakDetail) -> bool:
+        return obj.zaak.is_closed
+
+
 # inline classes for Zaak
 class StatusInline(EditInlineAdminMixin, admin.TabularInline):
     model = Status
@@ -791,6 +861,14 @@ class ZaakNotitieInline(EditInlineAdminMixin, admin.TabularInline):
     fk_name = "gerelateerd_aan"
 
 
+class ZaakDetailInline(
+    EditInlineAdminMixin, ZaakDetailDisplayMixin, admin.TabularInline
+):
+    model = ZaakDetail
+    fields = ("formatted_detail",)
+    fk_name = "zaak"
+
+
 class ZaakForm(forms.ModelForm):
     class Meta:
         model = Zaak
@@ -806,6 +884,19 @@ class ZaakForm(forms.ModelForm):
             raise forms.ValidationError(
                 "Je moet een zaaktype opgeven: "
                 "selecteer een zaaktype of vul een externe URL in."
+            )
+
+        # The existing detail was validated against this zaaktype version's
+        # schema and may be invalid for a different zaaktype
+        if hasattr(self.instance, "detail") and {
+            "_zaaktype",
+            "_zaaktype_base_url",
+            "_zaaktype_relative_url",
+        }.intersection(self.changed_data):
+            raise forms.ValidationError(
+                _(
+                    "Het zaaktype van een zaak met een zaakdetail kan niet worden gewijzigd."
+                )
             )
 
         return cleaned_data
@@ -855,6 +946,7 @@ class ZaakAdmin(
     list_filter = ("startdatum", "archiefstatus", "vertrouwelijkheidaanduiding")
     ordering = ("-identificatie", "startdatum")
     inlines = [
+        ZaakDetailInline,
         StatusInline,
         SubStatusInline,
         ZaakObjectInline,
@@ -913,6 +1005,7 @@ class ZaakAdmin(
             link_to_related_objects(ZaakBesluit, obj),
             link_to_related_objects(RelevanteZaakRelatie, obj, rel_field_name="zaak"),
             link_to_related_objects(ZaakNotitie, obj, rel_field_name="gerelateerd_aan"),
+            link_to_related_objects(ZaakDetail, obj),
         )
 
     def get_queryset(self, request):

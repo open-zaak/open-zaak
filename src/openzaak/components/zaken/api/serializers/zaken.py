@@ -70,6 +70,7 @@ from openzaak.utils.exceptions import DetermineProcessEndDateException
 from openzaak.utils.help_text import mark_experimental
 from openzaak.utils.serializer_fields import (
     FKOrServiceUrlField,
+    JSONObjectField,
     ZoekFieldsSerializer,
     zoek_fields_schema,
 )
@@ -78,6 +79,7 @@ from openzaak.utils.serializers import (
     ReadOnlyMixin,
     SubSerializerMixin,
 )
+from openzaak.utils.typing import JSONObject, JSONValue
 from openzaak.utils.validators import (
     LooseFkIsImmutableValidator,
     LooseFkResourceValidator,
@@ -103,6 +105,7 @@ from ...models import (
     Zaak,
     ZaakBesluit,
     ZaakContactMoment,
+    ZaakDetail,
     ZaakEigenschap,
     ZaakIdentificatie,
     ZaakInformatieObject,
@@ -112,6 +115,7 @@ from ...models import (
     ZaakVerzoek,
 )
 from ...models.identification_classes import get_base_identification_class
+from ..exceptions import ZaakClosed
 from ..validators import (
     DateNotInFutureValidator,
     DeelzaakReopenValidator,
@@ -131,7 +135,9 @@ from ..validators import (
     UniekeIdentificatieValidator,
     ZaakArchiefStatusValidator,
     ZaakArchiveIOsArchivedValidator,
+    ZaakDetailValidator,
     ZaakEigenschapValueValidator,
+    validate_zaakdetail_for_zaaktype,
 )
 from . import ZaakObjectSerializer, ZaakObjectSubSerializer
 from .betrokkenen import (
@@ -432,6 +438,13 @@ class ZaakSerializer(
             "bepalend is voor de start van de archiefactietermijn."
         ),
     )
+    zaakdetail = JSONObjectField(
+        required=False,
+        allow_null=True,
+        write_only=True,
+        help_text=get_help_text("zaken.ZaakDetail", "detail")
+        + _(" Het zaakdetail van een afgesloten zaak is alleen-lezen."),
+    )
 
     inclusion_serializers = {
         # 1 level
@@ -494,6 +507,7 @@ class ZaakSerializer(
             "communicatiekanaal",
             "communicatiekanaal_naam",
             "tsaverwijzing",
+            "zaakdetail",
             # TODO: add shape validator once we know the shape
             "producten_of_diensten",
             "vertrouwelijkheidaanduiding",
@@ -650,6 +664,13 @@ class ZaakSerializer(
         zaaktype = attrs.get("zaaktype", default_zaaktype)
         assert zaaktype, "Should not have passed validation - a zaaktype is needed"
 
+        if "zaakdetail" in attrs:
+            # Explicit null deletes the detail, so it is also a write.
+            if self.instance is not None and self.instance.is_closed:
+                raise ZaakClosed()
+            if attrs["zaakdetail"] is not None:
+                validate_zaakdetail_for_zaaktype(attrs["zaakdetail"], zaaktype)
+
         producten_of_diensten = attrs.get("producten_of_diensten")
         if producten_of_diensten:
             if not set(producten_of_diensten).issubset(
@@ -718,7 +739,11 @@ class ZaakSerializer(
         # the nested relations, and their reverse relations, would each invalidate
         # the zaak's ETag on their own
         with batched_invalidation(savepoint=False):
+            # ZaakDetail is stored separately and requires a saved Zaak
+            detail = validated_data.pop("zaakdetail", None)
             obj = super().create(validated_data)
+            if detail is not None:
+                ZaakDetail.objects.create(zaak=obj, detail=detail)
 
         # ⚡️ - a just created zaak cannot have a result, so we can avoid this DB query
         # by caching it as absent. Assigning None to a reverse one-to-one descriptor
@@ -741,6 +766,17 @@ class ZaakSerializer(
             self.fields[field].source_attrs.append("none")
 
         return obj
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        # Omitting zaakdetail preserves the existing detail, an explicit null deletes it.
+        detail = validated_data.pop("zaakdetail", serializers.empty)
+        zaak = super().update(instance, validated_data)
+        if detail is None:
+            ZaakDetail.objects.filter(zaak=zaak).delete()
+        elif detail is not serializers.empty:
+            ZaakDetail.objects.update_or_create(zaak=zaak, defaults={"detail": detail})
+        return zaak
 
 
 class ZaakSubSerializer(SubSerializerMixin, ZaakSerializer):
@@ -2156,3 +2192,48 @@ class ZaakVerlengenSerializer(ConvenienceSerializer):
             "zaak": zaak,
             "status": status,
         }
+
+
+class ZaakDetailSerializer(serializers.ModelSerializer):
+    """
+    Het ZAAKDETAIL van een ZAAK.
+    """
+
+    parent_lookup_kwargs = {"zaak_uuid": "zaak__uuid"}
+
+    zaakdetail = JSONObjectField(
+        source="detail", help_text=get_help_text("zaken.ZaakDetail", "detail")
+    )
+
+    class Meta:
+        model = ZaakDetail
+        fields = ("uuid", "zaakdetail")
+        validators = [ZaakDetailValidator()]
+        read_only_fields = ("uuid",)
+
+    def _json_merge_patch(self, target: JSONValue, patch: JSONObject) -> JSONObject:
+        """
+        Apply ``patch`` to ``target`` as described in RFC 7396 (JSON Merge Patch).
+
+        Objects are merged recursively, ``null`` removes a key and any other value
+        (including arrays) replaces the existing value.
+        """
+        result = dict(target) if isinstance(target, dict) else {}
+        for key, value in patch.items():
+            if value is None:
+                result.pop(key, None)
+            elif isinstance(value, dict):
+                result[key] = self._json_merge_patch(result.get(key), value)
+            else:
+                result[key] = value
+        return result
+
+    def to_internal_value(self, data):
+        attrs = super().to_internal_value(data)
+        # Merge before the validators run, so that the complete result is validated
+        # against the zaakdetailschema instead of only the submitted fields.
+        if self.partial and "detail" in attrs:
+            attrs["detail"] = self._json_merge_patch(
+                self.instance.detail, attrs["detail"]
+            )
+        return attrs

@@ -3,11 +3,13 @@
 from typing import Optional
 
 from django.db import models
+from django.shortcuts import get_object_or_404
 
 from rest_framework import serializers
 from rest_framework.response import Response
 from vng_api_common.caching import batched_invalidation
 from vng_api_common.constants import ComponentTypes
+from vng_api_common.viewsets import NestedViewSetMixin
 
 from openzaak.components.zaken.api.scopes import SCOPE_ZAKEN_GEFORCEERD_BIJWERKEN
 from openzaak.components.zaken.models import Zaak
@@ -124,3 +126,25 @@ class UpdateOnlyModelMixin:
 
     def perform_update(self, serializer):
         serializer.save()
+
+
+class NestedZaakMixin(NestedViewSetMixin, ClosedZaakMixin):
+    """
+    Scope nested resources to the zaak in the URL and enforce closed zaak rules
+    """
+
+    def get_queryset(self):
+        if "zaak_uuid" not in self.kwargs:  # Schema generation
+            return self.queryset.none()
+        return super().get_queryset()
+
+    def _get_zaak(self):
+        if not hasattr(self, "_zaak"):
+            self._zaak = get_object_or_404(Zaak, uuid=self.kwargs["zaak_uuid"])
+        return self._zaak
+
+    def initialize_request(self, request, *args, **kwargs):
+        # Skip drf-nested's injection of the parent UUID into data and query params.
+        return super(NestedViewSetMixin, self).initialize_request(
+            request, *args, **kwargs
+        )

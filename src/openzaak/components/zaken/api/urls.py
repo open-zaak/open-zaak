@@ -26,6 +26,7 @@ from .viewsets import (
     ZaakBesluitViewSet,
     ZaakBijwerkenViewset,
     ZaakContactMomentViewSet,
+    ZaakDetailViewSet,
     ZaakEigenschapViewSet,
     ZaakInformatieObjectViewSet,
     ZaakNotitieViewSet,
@@ -45,6 +46,7 @@ router.register(
         routers.Nested("zaakeigenschappen", ZaakEigenschapViewSet),
         routers.Nested("audittrail", ZaakAuditTrailViewSet),
         routers.Nested("besluiten", ZaakBesluitViewSet),
+        routers.Nested("zaakdetail", ZaakDetailViewSet),
     ],
 )
 router.register("statussen", StatusViewSet)
@@ -70,7 +72,6 @@ zaakopschorten_view = ZaakOpschortenViewset.as_view({"post": "post"})
 zaakafsluiten_view = ZaakAfsluitenViewSet.as_view({"post": "post"})
 zaakbijwerken_view = ZaakBijwerkenViewset.as_view({"post": "post"})
 zaakverlengen_view = ZaakVerlengenViewset.as_view({"post": "post"})
-
 
 urlpatterns = [
     re_path(
