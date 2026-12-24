@@ -641,7 +641,7 @@ class HoofdzaakAfsluitingTests(JWTAuthMixin, APITestCase):
             )
 
     def test_queries_with_no_deelzaken(self):
-        with self.assertNumQueries(68):
+        with self.assertNumQueries(58):
             response = self.client.post(
                 self.status_list_url,
                 {
@@ -653,21 +653,19 @@ class HoofdzaakAfsluitingTests(JWTAuthMixin, APITestCase):
             self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_queries_with_one_deelzaak_with_internal_catalogi(self):
-        self._generate_deelzaken(1, True)
         """
-        An Deelzaak with an external catalogi has 5 extra queries compared to no deelzaken.
+        One deelzaak with an internal catalogus adds 7 queries to the 58-query baseline.
 
-        (1) 39: deelzaak reopen filter query
-        (2) 40: deelzaak eindstatus filter query
-        (3) 41: cursor from exist()
-        (4) 54-55: savepoints transaction management
-        (5) 70: update the deelzaak
-        (6) 71: cursor from exist()
-        (7) 76: savepoint transaction management
-        (8) 77: archiving recalculation query
-        (9) 78: savepoints transaction management for archiving update
+        (1) 29: filter deelzaken for reopening
+        (2) 30: filter deelzaken by end status
+        (3) 31: open a cursor for the deelzaak lookup
+        (4) 54: select deelzaken with their results and result types
+        (5) 55: update the archiving fields in bulk
+        (6) 56: check for deelzaken
+        (7) 57: open a cursor for the deelzaak lookup
         """
-        with self.assertNumQueries(75):
+        self._generate_deelzaken(1, True)
+        with self.assertNumQueries(65):
             response = self.client.post(
                 self.status_list_url,
                 {
@@ -682,20 +680,16 @@ class HoofdzaakAfsluitingTests(JWTAuthMixin, APITestCase):
     @override_settings(ALLOWED_HOSTS=["testserver"])
     def test_queries_with_one_deelzaak_with_external_catalogi(self):
         """
-        An Deelzaak with an external catalogi has 12 extra queries compared to a deelzaak with an internal catalogi.
+        One deelzaak with an external catalogus uses 72 queries, 7 more than one
+        deelzaak with an internal catalogus.
 
-        (1) 42: Lookup the current status
-        (2-3) 43-44: select from zgw_consumers_service
-        (4) 57-58: savepoints transaction management
-        (8) 75: lookup the deelzaak resultaat
-        (9-10) 76-77: select from zgw_consumers_service
-        (11) 78: update the deelzaak
-        (12) 84-85: savepoints transaction management
-        (13-17) 85-86 select related zaak data
-        (17) 87-91: archiving recalculation query
+        (1) 32: look up the current status
+        (2) 33-34: look up the service for the external status type
+        (3) 57-64: select the deelzaak and its result, look up the service for the
+            external result type, and update the deelzaak's archiving fields
         """
         self._generate_deelzaken(1, False)
-        with self.assertNumQueries(82):
+        with self.assertNumQueries(72):
             response = self.client.post(
                 self.status_list_url,
                 {
@@ -708,20 +702,15 @@ class HoofdzaakAfsluitingTests(JWTAuthMixin, APITestCase):
 
     def test_queries_with_many_deelzaken_with_internal_catalogi(self):
         """
-        An Deelzaak with an external catalogi has 5 extra queries compared to no deelzaken.
+        Ten deelzaken with an internal catalogus use the same 65 queries as one.
 
-        (1) 39: deelzaak reopen filter query
-        (2) 40: deelzaak eindstatus filter query
-        (3) 41: cursor from exist()
-        (4) 54-55: savepoints transaction management
-        (5) 70: update the deelzaak
-        (6) 71: cursor from exist()
-        (7) 76: savepoint transaction management
-        (9) 77: archiving recalculation query
-        (10) 78: savepoint transaction management for archiving update
+        (1) 29-31: filter deelzaken for reopening and by end status, then open a
+            cursor for the deelzaak lookup
+        (2) 54-57: select the deelzaken and their results, update the archiving
+            fields in bulk, check for deelzaken, and open a cursor
         """
         self._generate_deelzaken(10, True)
-        with self.assertNumQueries(75):
+        with self.assertNumQueries(65):
             response = self.client.post(
                 self.status_list_url,
                 {
@@ -736,12 +725,11 @@ class HoofdzaakAfsluitingTests(JWTAuthMixin, APITestCase):
     @override_settings(ALLOWED_HOSTS=["testserver"])
     def test_queries_with_many_deelzaken_with_external_catalogi(self):
         """
-        A single deelzaak with external catalogi costs 82 queries, and each further one 7:
-        the shared external statustype and resultaattype are fetched once (#2572).
-        82 + (9*7) = 145
+        A single deelzaak with external catalogi costs 72 queries, and each further one 7.
+        72 + (9*7) = 135
         """
         self._generate_deelzaken(10, False)
-        with self.assertNumQueries(145):
+        with self.assertNumQueries(135):
             response = self.client.post(
                 self.status_list_url,
                 {
@@ -758,7 +746,7 @@ class HoofdzaakAfsluitingTests(JWTAuthMixin, APITestCase):
         self._generate_deelzaken(10, True)
         self._generate_deelzaken(10, False)
 
-        with self.assertNumQueries(147):
+        with self.assertNumQueries(137):
             response = self.client.post(
                 self.status_list_url,
                 {

@@ -393,7 +393,7 @@ class ZaakInformatieObjectenExpandTests(JWTAuthMixin, APITestCase):
             }
         ]
 
-        with self.assertNumQueries(18):
+        with self.assertNumQueries(8):
             response = self.client.get(
                 self.url,
                 {"expand": "besluit"},
