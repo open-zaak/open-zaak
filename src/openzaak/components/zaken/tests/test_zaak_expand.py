@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2022 Dimpact
+import json
+
 from django.contrib.gis.geos import Point
 from django.test import override_settings, tag
 
@@ -156,6 +158,34 @@ class ZakenIncludeTests(JWTAuthMixin, APITestCase):
         }
 
         self.assertEqual(data, expected_results)
+
+    def test_zaak_list_malformed_json_body(self):
+        for body in ("None", "True", "random string", "{"):
+            with self.subTest(body=body):
+                response = self.client.generic(
+                    "GET",
+                    self.url,
+                    data=body,
+                    content_type="application/json",
+                    **ZAAK_READ_KWARGS,
+                )
+
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(response.data["code"], "parse_error")
+
+    def test_zaak_list_non_object_json_body(self):
+        for body in (None, True, 1, "random string", []):
+            with self.subTest(body=body):
+                response = self.client.generic(
+                    "GET",
+                    self.url,
+                    data=json.dumps(body),
+                    content_type="application/json",
+                    **ZAAK_READ_KWARGS,
+                )
+
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(response.data["code"], "parse_error")
 
     def test_zaak_zoek_include(self):
         """

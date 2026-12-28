@@ -1,10 +1,14 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2019 - 2020 Dimpact
 
+from collections.abc import Mapping
+
 from django.db.models import Prefetch, QuerySet
 from django.utils.module_loading import import_string
+from django.utils.translation import gettext_lazy as _
 
 from dictdiffer import diff
+from rest_framework.exceptions import ParseError
 from rest_framework_inclusions.renderer import (
     get_allowed_paths,
 )
@@ -202,10 +206,11 @@ class ExpandMixin:
         return self.action in EXPAND_SUPPORTED_ACTIONS
 
     def has_expand(self, request) -> bool:
-        return (
-            self.expand_param in request.data
-            or self.expand_param in request.query_params
-        )
+        data = request.data
+        if not isinstance(data, Mapping):
+            raise ParseError(_("JSON parse error - Expecting JSON object"))
+
+        return self.expand_param in data or self.expand_param in request.query_params
 
     def get_requested_inclusions(self, request):
         # Pull expand parameter from request body and/or query_param in case of _zoek operation
