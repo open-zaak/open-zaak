@@ -29,7 +29,6 @@ from notifications_api_common.viewsets import (
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import (
-    MethodNotAllowed,
     PermissionDenied,
     ValidationError,
 )
@@ -46,7 +45,6 @@ from vng_api_common.audittrails.viewsets import (
 from vng_api_common.caching import batched_invalidation, conditional_retrieve
 from vng_api_common.client import to_internal_data
 from vng_api_common.constants import CommonResourceAction
-from vng_api_common.exceptions import Conflict
 from vng_api_common.filters_backend import Backend
 from vng_api_common.geo import GeoMixin
 from vng_api_common.notes.api.viewsets import NotitieViewSetMixin
@@ -2854,6 +2852,10 @@ class ZaakAfsluitenViewSet(ZaakUpdateActionViewSet):
 
 @extend_schema(parameters=[ZAAK_UUID_PARAMETER])
 @extend_schema_view(
+    list=extend_schema(
+        summary="Alle ZAAKDETAILs van een ZAAK opvragen.",
+        description=mark_experimental("Alle ZAAKDETAILs opvragen."),
+    ),
     retrieve=extend_schema(
         summary="Een specifiek ZAAKDETAIL opvragen.",
         description=mark_experimental("Een specifiek ZAAKDETAIL opvragen."),
@@ -2861,17 +2863,16 @@ class ZaakAfsluitenViewSet(ZaakUpdateActionViewSet):
     create=extend_schema(
         summary="Maak een ZAAKDETAIL bij een ZAAK aan.",
         description=mark_experimental(
-            "Een ZAAK kan maximaal één ZAAKDETAIL hebben. Als er al een "
-            "ZAAKDETAIL bestaat, volgt HTTP 409."
+            "Een ZAAK kan maximaal één ZAAKDETAIL hebben. "
             "Het JSON-object in `zaakdetail` voldoet aan het `zaakdetailschema` "
-            "van de gekoppelde lokaal geregistreerde zaaktype."
+            "van het gekoppelde lokaal geregistreerde zaaktype."
         ),
     ),
     update=extend_schema(
         summary="Werk een ZAAKDETAIL in zijn geheel bij.",
         description=mark_experimental(
             "Het JSON-object in `zaakdetail` voldoet aan het `zaakdetailschema` "
-            "van de gekoppelde lokaal geregistreerde zaaktype."
+            "van het gekoppelde lokaal geregistreerde zaaktype."
         ),
     ),
     partial_update=extend_schema(
@@ -2895,9 +2896,7 @@ class ZaakDetailViewSet(
 ):
     """
     Opvragen en bewerken van het ZAAKDETAIL van een ZAAK.
-
-    A zaak has at most one detail: creating a second one results in a conflict.
-    The detail of a closed zaak is read-only.
+    A zaak has at most one detail. The detail of a closed zaak is read-only.
     """
 
     queryset = ZaakDetail.objects.all()
@@ -2906,18 +2905,14 @@ class ZaakDetailViewSet(
     required_scopes = {
         "list": SCOPE_ZAAKDETAIL_LEZEN,
         "retrieve": SCOPE_ZAAKDETAIL_LEZEN,
-        "create": ZaakViewSet.required_scopes["create"],
-        "update": ZaakViewSet.required_scopes["update"],
+        "create": SCOPE_ZAKEN_CREATE,
+        "update": SCOPE_ZAKEN_BIJWERKEN | SCOPE_ZAKEN_GEFORCEERD_BIJWERKEN,
         # The response contains the merged detail, including fields the client didn't send
-        "partial_update": ZaakViewSet.required_scopes["partial_update"]
+        "partial_update": (SCOPE_ZAKEN_BIJWERKEN | SCOPE_ZAKEN_GEFORCEERD_BIJWERKEN)
         & SCOPE_ZAAKDETAIL_LEZEN,
-        "destroy": ZaakViewSet.required_scopes["destroy"],
+        "destroy": SCOPE_ZAKEN_ALLES_VERWIJDEREN,
     }
     lookup_field = "uuid"
-
-    @extend_schema(exclude=True)
-    def list(self, request, *args, **kwargs):
-        raise MethodNotAllowed("GET")
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -2930,8 +2925,9 @@ class ZaakDetailViewSet(
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
-        if not getattr(self, "swagger_fake_view", False):
-            context["zaak"] = self._get_zaak()
+        if not getattr(self, "kwargs", None) or "zaak_uuid" not in self.kwargs:
+            return context
+        context["zaak"] = self._get_zaak()
         return context
 
     def _has_override(self, zaak: Zaak) -> bool:
@@ -2944,16 +2940,8 @@ class ZaakDetailViewSet(
         return super().partial_update(request, *args, **kwargs)
 
     def perform_create(self, serializer):
-        zaak = self._get_zaak()
-        self._check_zaak_closed(zaak)
-
-        # The one-to-one constraint also protects concurrent requests.
-        serializer.instance, created = ZaakDetail.objects.get_or_create(
-            zaak=zaak, defaults=serializer.validated_data
-        )
-        if not created:
-            raise Conflict(_("Deze ZAAK heeft al een ZAAKDETAIL."))
-
+        self._check_zaak_closed(self._get_zaak())
+        serializer.save()
         self._log_change("zaakdetail_created", serializer.instance)
 
     def perform_update(self, serializer):
@@ -2966,11 +2954,11 @@ class ZaakDetailViewSet(
         super().perform_destroy(instance)
         self._log_change("zaakdetail_deleted", instance)
 
-    def _log_change(self, event: str, instance: ZaakDetail, **kwargs) -> None:
-        logger.info(
-            event,
-            zaak_uuid=str(instance.zaak.uuid),
-            zaakdetail_uuid=str(instance.uuid),
-            client_id=self.request.jwt_auth.client_id,
+    def _log_change(self, event: str, instance, **kwargs) -> None:
+        log_data = {
+            "zaak_uuid": str(instance.zaak.uuid),
+            "zaakdetail_uuid": str(instance.uuid),
+            "client_id": self.request.jwt_auth.client_id,
             **kwargs,
-        )
+        }
+        transaction.on_commit(lambda: logger.info(event, **log_data))

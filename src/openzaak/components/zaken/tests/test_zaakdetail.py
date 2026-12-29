@@ -3,9 +3,11 @@
 
 from uuid import uuid4
 
+from django.db import IntegrityError, transaction
 from django.test import tag
 
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APITestCase
 from vng_api_common.authorizations.models import Autorisatie
 from vng_api_common.constants import VertrouwelijkheidsAanduiding
@@ -22,6 +24,7 @@ from ..api.scopes import (
     SCOPE_ZAKEN_CREATE,
     SCOPE_ZAKEN_GEFORCEERD_BIJWERKEN,
 )
+from ..api.serializers.zaken import ZaakDetailSerializer
 from ..models import Zaak, ZaakDetail
 from .factories import ZaakFactory
 from .utils import ZAAK_WRITE_KWARGS
@@ -81,6 +84,29 @@ class ZaakDetailTests(JWTAuthMixin, APITestCase):
         self.assertIsNotNone(error, response.data)
         self.assertEqual(error["code"], code)
 
+    def test_only_one_zaakdetail_per_zaak(self):
+        zaak = ZaakFactory.create()
+        ZaakDetail.objects.create(zaak=zaak, detail={})
+
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            ZaakDetail.objects.create(zaak=zaak, detail={"another": True})
+
+    def test_duplicate_created_between_validation_and_save(self):
+        zaaktype = ZaakTypeFactory.create(
+            concept=False, zaakdetailschema=SAMPLE_TEST_SCHEMA
+        )
+        zaak = ZaakFactory.create(zaaktype=zaaktype)
+        serializer = ZaakDetailSerializer(
+            data={"zaakdetail": {"decision_code": "approved"}}, context={"zaak": zaak}
+        )
+        serializer.is_valid(raise_exception=True)
+        ZaakDetail.objects.create(zaak=zaak, detail={"decision_code": "rejected"})
+
+        with self.assertRaises(ValidationError) as error:
+            serializer.save()
+
+        self.assertEqual(error.exception.get_codes(), {"zaakdetail": "unique"})
+
     def test_post_creates_detail_once(self):
         zaaktype = ZaakTypeFactory.create(
             concept=False, zaakdetailschema=SAMPLE_TEST_SCHEMA
@@ -98,7 +124,7 @@ class ZaakDetailTests(JWTAuthMixin, APITestCase):
 
         response = self.client.post(url, {"zaakdetail": {"decision_code": "rejected"}})
 
-        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self._assert_detail_error(response, "unique")
         self.assertEqual(
             ZaakDetail.objects.get(zaak=zaak).detail, payload["zaakdetail"]
         )
@@ -145,19 +171,28 @@ class ZaakDetailTests(JWTAuthMixin, APITestCase):
         self._assert_detail_error(response, "missing-schema")
         self.assertFalse(ZaakDetail.objects.filter(zaak=zaak).exists())
 
-    def test_list_is_not_allowed(self):
+    def test_list_returns_only_detail_for_requested_zaak(self):
         zaaktype = ZaakTypeFactory.create(
             concept=False, zaakdetailschema=SAMPLE_TEST_SCHEMA
         )
         zaak = ZaakFactory.create(zaaktype=zaaktype)
-        ZaakDetail.objects.create(zaak=zaak, detail={})
-        set_scope(
-            self.autorisatie, zaaktype, SCOPE_ZAAKDETAIL_LEZEN, SCOPE_ZAKEN_ALLES_LEZEN
+        other = ZaakFactory.create(zaaktype=zaaktype)
+        ZaakDetail.objects.create(zaak=other, detail={})
+        set_scope(self.autorisatie, zaaktype, SCOPE_ZAAKDETAIL_LEZEN)
+        url = get_create_url(zaak)
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json(), [])
+
+        detail = ZaakDetail.objects.create(zaak=zaak, detail={})
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.json(), [{"uuid": str(detail.uuid), "zaakdetail": {}}]
         )
-
-        response = self.client.get(get_create_url(zaak))
-
-        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
 
     def test_detail_url_must_match_zaak(self):
         zaaktype = ZaakTypeFactory.create(

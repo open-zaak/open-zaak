@@ -44,6 +44,7 @@ from openzaak.utils.typing import JSONObject
 from ...catalogi.models import StatusType, ZaakType
 from ..constants import AardZaakRelatie, IndicatieMachtiging
 from ..models import Status, Zaak
+from .exceptions import ZaakClosed
 
 logger = structlog.stdlib.get_logger(__name__)
 
@@ -765,28 +766,24 @@ class StatusBelongsToZaakValidator:
             raise serializers.ValidationError(self.message, self.code)
 
 
-def validate_zaakdetail_for_zaaktype(
-    detail: JSONObject, zaaktype: ZaakType | None
-) -> None:
-    """Validate the zaakdetail against the schema of a locally registered zaaktype."""
-    schema = (
-        zaaktype.zaakdetailschema
-        if zaaktype and not isinstance(zaaktype, ProxyMixin)
-        else None
-    )
-    try:
-        validate_zaakdetail(detail, schema)
-    except DjangoValidationError as exc:
-        raise serializers.ValidationError(
-            {"zaakdetail": get_error_detail(exc)}
-        ) from exc
-
-
 class ZaakDetailValidator:
-    requires_context = True
+    def __call__(
+        self, detail: JSONObject | None, zaak: Zaak | None, zaaktype: ZaakType
+    ) -> None:
+        # Explicit null deletes the detail, so it is also a write.
+        if zaak is not None and zaak.is_closed:
+            raise ZaakClosed()
 
-    def __call__(self, attrs, serializer):
-        if "detail" in attrs:
-            validate_zaakdetail_for_zaaktype(
-                attrs["detail"], serializer.context["zaak"]._zaaktype
+        # Validate zaakdetail from the zaaktype zaakdetailschema
+        if detail is not None:
+            schema = (
+                zaaktype.zaakdetailschema
+                if zaaktype and not isinstance(zaaktype, ProxyMixin)
+                else None
             )
+            try:
+                validate_zaakdetail(detail, schema)
+            except DjangoValidationError as exc:
+                raise serializers.ValidationError(
+                    {"zaakdetail": get_error_detail(exc)}
+                ) from exc

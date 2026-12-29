@@ -115,7 +115,6 @@ from ...models import (
     ZaakVerzoek,
 )
 from ...models.identification_classes import get_base_identification_class
-from ..exceptions import ZaakClosed
 from ..validators import (
     DateNotInFutureValidator,
     DeelzaakReopenValidator,
@@ -137,7 +136,6 @@ from ..validators import (
     ZaakArchiveIOsArchivedValidator,
     ZaakDetailValidator,
     ZaakEigenschapValueValidator,
-    validate_zaakdetail_for_zaaktype,
 )
 from . import ZaakObjectSerializer, ZaakObjectSubSerializer
 from .betrokkenen import (
@@ -665,11 +663,9 @@ class ZaakSerializer(
         assert zaaktype, "Should not have passed validation - a zaaktype is needed"
 
         if "zaakdetail" in attrs:
-            # Explicit null deletes the detail, so it is also a write.
-            if self.instance is not None and self.instance.is_closed:
-                raise ZaakClosed()
-            if attrs["zaakdetail"] is not None:
-                validate_zaakdetail_for_zaaktype(attrs["zaakdetail"], zaaktype)
+            ZaakDetailValidator()(
+                attrs["zaakdetail"], zaak=self.instance, zaaktype=zaaktype
+            )
 
         producten_of_diensten = attrs.get("producten_of_diensten")
         if producten_of_diensten:
@@ -2208,8 +2204,14 @@ class ZaakDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = ZaakDetail
         fields = ("uuid", "zaakdetail")
-        validators = [ZaakDetailValidator()]
         read_only_fields = ("uuid",)
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        if "detail" in attrs:
+            zaak = self.context["zaak"]
+            ZaakDetailValidator()(attrs["detail"], zaak=zaak, zaaktype=zaak.zaaktype)
+        return attrs
 
     def _json_merge_patch(self, target: JSONValue, patch: JSONObject) -> JSONObject:
         """
@@ -2237,3 +2239,13 @@ class ZaakDetailSerializer(serializers.ModelSerializer):
                 self.instance.detail, attrs["detail"]
             )
         return attrs
+
+    def create(self, validated_data) -> ZaakDetail:
+        detail, created = ZaakDetail.objects.get_or_create(
+            zaak=self.context["zaak"], defaults=validated_data
+        )
+        if not created:
+            raise serializers.ValidationError(
+                {"zaakdetail": _("Deze ZAAK heeft al een ZAAKDETAIL.")}, code="unique"
+            )
+        return detail

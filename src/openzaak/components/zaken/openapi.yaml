@@ -11581,12 +11581,151 @@ paths:
                 $ref: '#/components/schemas/Fout'
           description: Internal server error
   /zaken/{zaak_uuid}/zaakdetail:
+    get:
+      operationId: zaakdetail_list
+      description: '**EXPERIMENTEEL** Alle ZAAKDETAILs opvragen.'
+      summary: Alle ZAAKDETAILs van een ZAAK opvragen.
+      parameters:
+      - in: path
+        name: zaak_uuid
+        schema:
+          type: string
+          format: uuid
+        description: Unieke resource identifier (UUID4)
+        required: true
+      tags:
+      - zaken
+      security:
+      - JWT-Claims:
+        - zaken.zaakdetail.lezen
+      responses:
+        '200':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ZaakDetail'
+          description: OK
+        '400':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidatieFout'
+          description: Bad request
+        '401':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Unauthorized
+        '403':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Forbidden
+        '406':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Not acceptable
+        '409':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Conflict
+        '410':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Gone
+        '415':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Unsupported media type
+        '429':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Too many requests
+        '500':
+          headers:
+            API-version:
+              schema:
+                type: string
+              description: 'Geeft een specifieke API-versie aan in de context van
+                een specifieke aanroep. Voorbeeld: 1.2.1.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Fout'
+          description: Internal server error
     post:
       operationId: zaakdetail_create
       description: '**EXPERIMENTEEL** Een ZAAK kan maximaal één ZAAKDETAIL hebben.
-        Als er al een ZAAKDETAIL bestaat, volgt HTTP 409.Het JSON-object in `zaakdetail`
-        voldoet aan het `zaakdetailschema` van de gekoppelde lokaal geregistreerde
-        zaaktype.'
+        Het JSON-object in `zaakdetail` voldoet aan het `zaakdetailschema` van het
+        gekoppelde lokaal geregistreerde zaaktype.'
       summary: Maak een ZAAKDETAIL bij een ZAAK aan.
       parameters:
       - in: header
@@ -11890,7 +12029,7 @@ paths:
     put:
       operationId: zaakdetail_update
       description: '**EXPERIMENTEEL** Het JSON-object in `zaakdetail` voldoet aan
-        het `zaakdetailschema` van de gekoppelde lokaal geregistreerde zaaktype.'
+        het `zaakdetailschema` van het gekoppelde lokaal geregistreerde zaaktype.'
       summary: Werk een ZAAKDETAIL in zijn geheel bij.
       parameters:
       - in: header
