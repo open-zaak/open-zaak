@@ -82,3 +82,9 @@ SCOPEN_ZAKEN_HEROPENEN = Scope(
 * reopen cases via creating new statuses after the final one
 """,
 )
+
+
+SCOPE_ZAAKDETAIL_LEZEN = Scope(
+    "zaken.zaakdetail.lezen",
+    description="Het zaakdetail lezen bij een zaak.",
+)

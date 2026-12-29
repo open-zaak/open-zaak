@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2019 - 2020 Dimpact
+import json
 from typing import Optional, Union
 
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from dateutil.relativedelta import relativedelta
+from jsonsuit.widgets import JSONSuit
 from relativedeltafield.utils import format_relativedelta, parse_relativedelta
 
 
@@ -151,3 +153,18 @@ class NonZeroSplitRelativeDeltaWidget(SplitRelativeDeltaWidget):
         if value == "P0D":
             return None
         return value
+
+
+class JSONSuitWidget(JSONSuit):
+    initial = None
+
+    def render(self, name, value, attrs=None, renderer=None):
+        if attrs is None:
+            attrs = {}
+        try:
+            json.loads(value)
+        except ValueError:
+            # The supplied value is not valid JSON, use the original value as
+            # a fallback
+            value = json.dumps(self.initial)
+        return super().render(name, value, attrs)

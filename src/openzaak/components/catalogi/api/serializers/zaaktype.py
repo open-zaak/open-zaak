@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2019 - 2020 Dimpact
+import json
 from uuid import UUID
 
 from django.conf import settings
@@ -16,6 +17,7 @@ from rest_framework.serializers import (
     ModelSerializer,
     SerializerMethodField,
     SlugRelatedField,
+    ValidationError,
 )
 from vng_api_common.constants import VertrouwelijkheidsAanduiding
 from vng_api_common.serializers import (
@@ -25,7 +27,10 @@ from vng_api_common.serializers import (
     NestedGegevensGroepMixin,
     add_choice_values_help_text,
 )
+from vng_api_common.utils import get_help_text
 
+from openzaak.utils.jsonschema_validators import validate_zaakdetail_schema
+from openzaak.utils.serializer_fields import JSONObjectField
 from openzaak.utils.validators import ResourceValidator
 
 from ...constants import AardRelatieChoices, RichtingChoices
@@ -147,6 +152,29 @@ class NullableDurationField(DurationField):
     """
 
 
+@extend_schema_field(
+    {
+        "type": "object",
+        "required": ["additionalProperties"],
+        "properties": {
+            "additionalProperties": {"type": "boolean", "enum": [False]},
+        },
+        "example": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "naam": {"type": "string"},
+                "geboortedatum": {"type": "string", "format": "date"},
+            },
+            "required": ["naam"],
+        },
+    }
+)
+class ZaakDetailSchemaField(JSONObjectField):
+    # DRF doesn't inherit model validators for explicitly declared serializer fields.
+    default_validators = [validate_zaakdetail_schema]
+
+
 @extend_schema_serializer(deprecate_fields=["begin_object", "einde_object"])
 class ZaakTypeSerializer(
     NestedGegevensGroepMixin,
@@ -184,7 +212,15 @@ class ZaakTypeSerializer(
             "Het ZAAKTYPE binnen de CATALOGUS waaraan dit ZAAKTYPE is ontleend."
         ),
     )
-
+    zaakdetailschema = ZaakDetailSchemaField(
+        required=False,
+        allow_null=True,
+        help_text=_(
+            "%(description)s Gebruik JSON Schema Draft202012. "
+            "Na publicatie kan het schema alleen via een nieuwe zaaktype worden gewijzigd."
+        )
+        % {"description": get_help_text("catalogi.ZaakType", "zaakdetailschema")},
+    )
     # relations
     informatieobjecttypen = CachedHyperlinkedRelatedField(
         many=True,
@@ -341,6 +377,7 @@ class ZaakTypeSerializer(
             "primair_systeem",
             "broncatalogus",
             "bronzaaktype",
+            "zaakdetailschema",
             # dates
             "begin_geldigheid",
             "einde_geldigheid",
@@ -390,6 +427,21 @@ class ZaakTypeSerializer(
             VerlengingsValidator(),
             BronZaakTypeValidator(),
         ]
+
+    def validate_zaakdetailschema(self, value):
+        if (
+            self.instance
+            and not self.instance.concept  # concept=True (not published)
+            and json.dumps(value, sort_keys=True)
+            != json.dumps(self.instance.zaakdetailschema, sort_keys=True)
+        ):
+            raise ValidationError(
+                _(
+                    "Maak een nieuwe zaaktype versie om het zaakdetailschema te wijzigen."
+                ),
+                code="published-schema",
+            )
+        return value
 
     def get_fields(self):
         fields = super().get_fields()

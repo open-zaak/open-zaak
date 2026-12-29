@@ -15,6 +15,9 @@ from django.utils.translation import gettext_lazy as _
 
 import requests
 from django_loose_fk.loaders import BaseLoader
+from jsonsuit.widgets import (
+    ReadonlyJSONSuit,
+)
 from rest_framework.exceptions import ValidationError
 from vng_api_common.client import ClientError, get_client, to_internal_data
 from vng_api_common.constants import (
@@ -22,10 +25,15 @@ from vng_api_common.constants import (
 )
 from vng_api_common.tests import reverse as _reverse
 
-from openzaak.forms.widgets import BooleanRadio, NonZeroSplitRelativeDeltaWidget
+from openzaak.forms.widgets import (
+    BooleanRadio,
+    JSONSuitWidget,
+    NonZeroSplitRelativeDeltaWidget,
+)
 from openzaak.selectielijst.admin_fields import get_selectielijst_resultaat_choices
 from openzaak.selectielijst.models import ReferentieLijstConfig
 from openzaak.utils import build_absolute_url
+from openzaak.utils.jsonschema_validators import validate_zaakdetail_schema
 from openzaak.utils.validators import ResourceValidator
 
 from ..models import (
@@ -83,7 +91,7 @@ class ZaakTypeForm(forms.ModelForm):
             rel=ManyToManyRel(
                 field=ZaakType._meta.get_field("besluittypen"),
                 to=BesluitType,
-                through=ZaakType,
+                through=BesluitType.zaaktypen.through,
             ),
             admin_site=admin.site,
         ),
@@ -101,6 +109,12 @@ class ZaakTypeForm(forms.ModelForm):
             "verlenging_mogelijk": BooleanRadio,
             "publicatie_indicatie": BooleanRadio,
             "servicenorm_behandeling": NonZeroSplitRelativeDeltaWidget,
+            "zaakdetailschema": JSONSuitWidget,
+        }
+        error_messages = {
+            "zaakdetailschema": {
+                "invalid": _("'%(value)s' value must be valid JSON"),
+            },
         }
 
     def __init__(self, *args, **kwargs):
@@ -122,6 +136,13 @@ class ZaakTypeForm(forms.ModelForm):
                 referentielijst_config.default_year
             )
 
+        # Pass the initial value to the widget, this value is used in case
+        # the new value is invalid JSON which causes the widget to break
+        if "zaakdetailschema" in self.initial:
+            self.fields["zaakdetailschema"].widget.initial = self.initial[
+                "zaakdetailschema"
+            ]
+
         if self.instance.pk:
             self.fields["_besluittypen"].initial = self.instance.besluittypen.all()
 
@@ -130,11 +151,18 @@ class ZaakTypeForm(forms.ModelForm):
                     rel=ManyToManyRel(
                         field=ZaakType._meta.get_field("besluittypen"),
                         to=BesluitType,
-                        through=ZaakType,
+                        through=BesluitType.zaaktypen.through,
                     ),
                     admin_site=admin.site,
                 )
                 self.fields["_besluittypen"].disabled = True
+
+                # When zaaktype has concept=False (already published)
+                # zaakdetailschema should be readOnly
+                schema_field = self.fields.get("zaakdetailschema")
+                if schema_field is not None:
+                    schema_field.widget = ReadonlyJSONSuit()
+                    schema_field.disabled = True
 
     def _make_required(self, field: str):
         if field not in self.fields:
@@ -169,6 +197,12 @@ class ZaakTypeForm(forms.ModelForm):
         ]
 
         return bool(changed_data)
+
+    def clean_zaakdetailschema(self):
+        schema = self.cleaned_data["zaakdetailschema"]
+        if schema is not None:
+            validate_zaakdetail_schema(schema)
+        return schema
 
     def clean_selectielijst_procestype(self):
         # #970 -- check that if the procestype from selectielijst changes, this does

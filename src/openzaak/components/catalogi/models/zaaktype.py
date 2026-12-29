@@ -18,6 +18,7 @@ from openzaak.client import get_client
 from openzaak.components.autorisaties.models import CatalogusAutorisatie
 from openzaak.utils.fields import DurationField
 from openzaak.utils.help_text import mark_experimental
+from openzaak.utils.jsonschema_validators import validate_zaakdetail_schema
 from openzaak.utils.mixins import APIMixin
 
 from ..constants import InternExtern
@@ -363,6 +364,19 @@ class ZaakType(ETagMixin, APIMixin, ConceptMixin, GeldigheidMixin, models.Model)
             "identificatie": bronzaaktype_identificatie,
             "omschrijving": bronzaaktype_omschrijving,
         },
+    )
+
+    zaakdetailschema = models.JSONField(
+        _("zaakdetailschema"),
+        blank=True,
+        null=True,
+        validators=[validate_zaakdetail_schema],
+        help_text=mark_experimental(
+            _(
+                "JSON-schema voor het zaakdetail van zaken die bij deze "
+                "versie van het zaaktype horen. Stel additionalProperties in op false."
+            )
+        ),
     )
 
     objects = SyncAutorisatieManager.from_queryset(GeldigheidQuerySet)()

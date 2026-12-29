@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta
 from typing import Iterable, Optional
 
 from django.conf import settings
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import models
 from django.db.models import F, IntegerField, Max, OuterRef, Subquery
 from django.utils import timezone
@@ -13,8 +14,10 @@ from django.utils.translation import gettext_lazy as _
 
 import jsonschema
 import structlog
+from django_loose_fk.virtual_models import ProxyMixin
 from rest_framework import serializers
 from rest_framework.exceptions import ErrorDetail
+from rest_framework.fields import get_error_detail
 from vng_api_common.constants import Archiefstatus
 from vng_api_common.validators import (
     UniekeIdentificatieValidator as _UniekeIdentificatieValidator,
@@ -33,12 +36,15 @@ from openzaak.utils.jq_wrappers import (
     JQInvalidExpressionError,
     get_first_jq_result,
 )
+from openzaak.utils.jsonschema_validators import validate_zaakdetail
 from openzaak.utils.middleware import add_x_warning
 from openzaak.utils.serializers import get_from_serializer_data_or_instance
+from openzaak.utils.typing import JSONObject
 
-from ...catalogi.models import StatusType
+from ...catalogi.models import StatusType, ZaakType
 from ..constants import AardZaakRelatie, IndicatieMachtiging
 from ..models import Status, Zaak
+from .exceptions import ZaakClosed
 
 logger = structlog.stdlib.get_logger(__name__)
 
@@ -758,3 +764,26 @@ class StatusBelongsToZaakValidator:
 
         if status.zaak != zaak:
             raise serializers.ValidationError(self.message, self.code)
+
+
+class ZaakDetailValidator:
+    def __call__(
+        self, detail: JSONObject | None, zaak: Zaak | None, zaaktype: ZaakType
+    ) -> None:
+        # Explicit null deletes the detail, so it is also a write.
+        if zaak is not None and zaak.is_closed:
+            raise ZaakClosed()
+
+        # Validate zaakdetail from the zaaktype zaakdetailschema
+        if detail is not None:
+            schema = (
+                zaaktype.zaakdetailschema
+                if zaaktype and not isinstance(zaaktype, ProxyMixin)
+                else None
+            )
+            try:
+                validate_zaakdetail(detail, schema)
+            except DjangoValidationError as exc:
+                raise serializers.ValidationError(
+                    {"zaakdetail": get_error_detail(exc)}
+                ) from exc
