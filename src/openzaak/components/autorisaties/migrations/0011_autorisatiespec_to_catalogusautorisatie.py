@@ -89,5 +89,6 @@ class Migration(migrations.Migration):
         migrations.RunPython(
             migrate_autorisatiespecs_to_catalogus_autorisaties,
             migrate_catalogus_autorisaties_to_autorisatiespecs,
+            elidable=True
         )
     ]

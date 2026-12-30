@@ -42,6 +42,6 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunPython(
-            copy_config_to_zgw_consumers, copy_config_from_zgw_consumers
+            copy_config_to_zgw_consumers, copy_config_from_zgw_consumers, elidable=True
         ),
     ]

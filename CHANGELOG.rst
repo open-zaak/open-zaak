@@ -1,6 +1,17 @@
 Changelog
 =========
 
+1.33.0 (unreleased)
+-------------------
+
+.. warning::
+
+    Database migrations up to and including Open Zaak 1.28.0 have been squashed.
+
+    Installations running a version older than 1.28.0 must first upgrade to 
+    at least 1.28.0 and complete all database migrations before upgrading to 1.33.0 or newer.
+
+
 1.32.0 (2026-12-18)
 -------------------
 

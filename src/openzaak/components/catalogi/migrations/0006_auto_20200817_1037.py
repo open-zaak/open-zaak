@@ -21,6 +21,6 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunPython(
-            set_selectieklasse_procestype_default_year, migrations.RunPython.noop
+            set_selectieklasse_procestype_default_year, migrations.RunPython.noop, elidable=True
         )
     ]

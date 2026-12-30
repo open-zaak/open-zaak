@@ -26,5 +26,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(rewrite_file_size, migrations.RunPython.noop),
+        migrations.RunPython(rewrite_file_size, migrations.RunPython.noop, elidable=True),
     ]

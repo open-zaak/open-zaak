@@ -17,4 +17,4 @@ class Migration(migrations.Migration):
         ("config", "0001_initial"),
     ]
 
-    operations = [migrations.RunPython(rename)]
+    operations = [migrations.RunPython(rename, elidable=True)]

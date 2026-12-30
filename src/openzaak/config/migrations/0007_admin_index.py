@@ -25,4 +25,4 @@ class Migration(migrations.Migration):
         ("config", "0006_auto_20200327_1125"),
     ]
 
-    operations = [migrations.RunPython(fill_admin_index, migrations.RunPython.noop)]
+    operations = [migrations.RunPython(fill_admin_index, migrations.RunPython.noop, elidable=True)]
