@@ -2,6 +2,8 @@
 # Copyright (C) 2020 Dimpact
 from uuid import uuid4
 
+from django.db import connection
+from django.test import tag
 from django.utils import timezone
 
 from vng_api_common.constants import (
@@ -315,4 +317,194 @@ class MigrateCompositeUrlsForwardTest(TestMigrations):
         self.assertEqual(
             self.zaak_besluit_unknown._besluit_relative_url,
             "besluiten/9b235f85-4f39-49df-ab6e-9c2d32123cf5",
+        )
+
+
+@tag("gh-2621")
+class MigrateZaakRelatieToRelevanteZaakRelatieTest(TestMigrations):
+    migrate_from = "0052_zaak_tsaverwijzing"
+    migrate_to = "0053_merge_zaakrelaties"
+    app = "zaken"
+
+    def setUpBeforeMigration(self, apps):
+        Service = apps.get_model("zgw_consumers", "Service")
+        Zaak = apps.get_model("zaken", "Zaak")
+        ZaakRelatie = apps.get_model("zaken", "ZaakRelatie")
+        RelevanteZaakRelatie = apps.get_model("zaken", "RelevanteZaakRelatie")
+
+        ztc = Service.objects.create(
+            label="external Catalogi",
+            slug="external-catalogi",
+            api_type=APITypes.ztc,
+            api_root="https://externe.catalogus.nl/api/v1/",
+        )
+        self.zrc = Service.objects.create(
+            label="external Zaken",
+            slug="external-zaken",
+            api_type=APITypes.zrc,
+            api_root="https://externe.zaken.nl/api/v1/",
+        )
+
+        ZaakIdentificatie = apps.get_model("zaken", "ZaakIdentificatie")
+
+        def create_zaak(identificatie):
+            return Zaak.objects.create(
+                _zaaktype_base_url=ztc,
+                _zaaktype_relative_url="zaaktypen/7ebd86f8-ce22-4ecf-972b-b2ac20b219c0",
+                identificatie_ptr=ZaakIdentificatie.objects.create(
+                    identificatie=identificatie, bronorganisatie="517439943"
+                ),
+                _identificatie=identificatie,
+                _bronorganisatie="517439943",
+                verantwoordelijke_organisatie="517439943",
+                startdatum="2020-01-01",
+                vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
+            )
+
+        zaak_a, zaak_b, zaak_c = (create_zaak(i) for i in ("A", "B", "C"))
+        self.zaak_a_id, self.zaak_b_id, self.zaak_c_id = (
+            zaak_a.pk,
+            zaak_b.pk,
+            zaak_c.pk,
+        )
+
+        # a relation between local zaken is stored in both directions
+        ZaakRelatie.objects.create(zaak=zaak_a, _gerelateerde_zaak=zaak_b)
+        ZaakRelatie.objects.create(zaak=zaak_b, _gerelateerde_zaak=zaak_a)
+        # one-sided relation between local zaken
+        ZaakRelatie.objects.create(zaak=zaak_c, _gerelateerde_zaak=zaak_a)
+        # relation to an external zaak
+        ZaakRelatie.objects.create(
+            zaak=zaak_a,
+            _gerelateerde_zaak_base_url=self.zrc,
+            _gerelateerde_zaak_relative_url="zaken/50c9a565-51dc-49ec-804c-99ac72f9ae6e",
+        )
+        # existing relevanteAndereZaak between the same zaken is kept separately
+        self.existing_id = RelevanteZaakRelatie.objects.create(
+            zaak=zaak_a,
+            _relevant_zaak=zaak_b,
+            aard_relatie=AardZaakRelatie.vervolg,
+        ).pk
+
+        self.identical_id = RelevanteZaakRelatie.objects.create(
+            zaak=zaak_a,
+            _relevant_zaak=zaak_b,
+            aard_relatie=AardZaakRelatie.overig,
+            overige_relatie="gerelateerd",
+        ).pk
+
+        # TestCase wraps fixture creation and the table drop in one transaction.
+        connection.check_constraints()
+
+    def test_zaakrelaties_migrated(self):
+        RelevanteZaakRelatie = self.apps.get_model("zaken", "RelevanteZaakRelatie")
+
+        self.assertEqual(RelevanteZaakRelatie.objects.count(), 5)
+        relaties = {
+            (
+                relatie.zaak_id,
+                relatie._relevant_zaak_id,
+                relatie._relevant_zaak_base_url_id,
+                relatie._relevant_zaak_relative_url,
+                relatie.aard_relatie,
+                relatie.overige_relatie,
+            )
+            for relatie in RelevanteZaakRelatie.objects.exclude(
+                pk__in=[self.existing_id, self.identical_id]
+            )
+        }
+
+        self.assertEqual(
+            relaties,
+            {
+                (
+                    self.zaak_a_id,
+                    self.zaak_b_id,
+                    None,
+                    None,
+                    AardZaakRelatie.overig,
+                    "gerelateerd",
+                ),
+                (
+                    self.zaak_c_id,
+                    self.zaak_a_id,
+                    None,
+                    None,
+                    AardZaakRelatie.overig,
+                    "gerelateerd",
+                ),
+                (
+                    self.zaak_a_id,
+                    None,
+                    self.zrc.pk,
+                    "zaken/50c9a565-51dc-49ec-804c-99ac72f9ae6e",
+                    AardZaakRelatie.overig,
+                    "gerelateerd",
+                ),
+            },
+        )
+        existing = RelevanteZaakRelatie.objects.get(pk=self.existing_id)
+        self.assertEqual(existing.aard_relatie, AardZaakRelatie.vervolg)
+
+
+@tag("gh-2621")
+class MigrateZaakRelatieToRelevanteZaakRelatieBackwardTest(TestMigrations):
+    migrate_from = "0053_merge_zaakrelaties"
+    migrate_to = "0052_zaak_tsaverwijzing"
+    app = "zaken"
+
+    def setUpBeforeMigration(self, apps):
+        Service = apps.get_model("zgw_consumers", "Service")
+        Zaak = apps.get_model("zaken", "Zaak")
+        ZaakIdentificatie = apps.get_model("zaken", "ZaakIdentificatie")
+        RelevanteZaakRelatie = apps.get_model("zaken", "RelevanteZaakRelatie")
+
+        ztc = Service.objects.create(
+            label="external Catalogi",
+            slug="external-catalogi",
+            api_type=APITypes.ztc,
+            api_root="https://externe.catalogus.nl/api/v1/",
+        )
+
+        def create_zaak(identificatie):
+            return Zaak.objects.create(
+                _zaaktype_base_url=ztc,
+                _zaaktype_relative_url="zaaktypen/7ebd86f8-ce22-4ecf-972b-b2ac20b219c0",
+                identificatie_ptr=ZaakIdentificatie.objects.create(
+                    identificatie=identificatie, bronorganisatie="517439943"
+                ),
+                _identificatie=identificatie,
+                _bronorganisatie="517439943",
+                verantwoordelijke_organisatie="517439943",
+                startdatum="2020-01-01",
+                vertrouwelijkheidaanduiding=VertrouwelijkheidsAanduiding.openbaar,
+            )
+
+        zaak_a, zaak_b = create_zaak("A"), create_zaak("B")
+        self.zaak_a_id, self.zaak_b_id = zaak_a.pk, zaak_b.pk
+
+        RelevanteZaakRelatie.objects.create(
+            zaak=zaak_a,
+            _relevant_zaak=zaak_b,
+            aard_relatie=AardZaakRelatie.overig,
+            overige_relatie="gerelateerd",
+        )
+        self.other_id = RelevanteZaakRelatie.objects.create(
+            zaak=zaak_a, _relevant_zaak=zaak_b, aard_relatie=AardZaakRelatie.vervolg
+        ).pk
+
+        # the table is created in the same transaction as these fixtures
+        connection.check_constraints()
+
+    def test_zaakrelaties_restored(self):
+        ZaakRelatie = self.apps.get_model("zaken", "ZaakRelatie")
+        RelevanteZaakRelatie = self.apps.get_model("zaken", "RelevanteZaakRelatie")
+
+        self.assertEqual(
+            set(ZaakRelatie.objects.values_list("zaak_id", "_gerelateerde_zaak_id")),
+            {(self.zaak_a_id, self.zaak_b_id), (self.zaak_b_id, self.zaak_a_id)},
+        )
+        self.assertEqual(
+            list(RelevanteZaakRelatie.objects.values_list("pk", flat=True)),
+            [self.other_id],
         )
