@@ -32,6 +32,7 @@ from openzaak.components.documenten.tests.factories import (
 )
 from openzaak.tests.utils import get_spec
 
+from ..constants import AardZaakRelatie
 from ..models import Resultaat, Status, SubStatus, ZaakInformatieObject, ZaakObject
 from .factories import (
     ResultaatFactory,
@@ -143,7 +144,10 @@ class ZaakCacheTests(CacheMixin, JWTAuthMixin, APITestCase):
                 "verantwoordelijkeOrganisatie": "517439943",
                 "startdatum": "2018-06-11",
                 "gerelateerdeZaken": [
-                    {"url": f"http://testserver{reverse(gerelateerde_zaak)}"}
+                    {
+                        "url": f"http://testserver{reverse(gerelateerde_zaak)}",
+                        "aardRelatie": AardZaakRelatie.vervolg,
+                    }
                 ],
             },
             **ZAAK_WRITE_KWARGS,

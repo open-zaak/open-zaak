@@ -114,6 +114,17 @@ class AardZaakRelatie(models.TextChoices):
     overig = ("overig", mark_experimental(_("Overig")))
 
 
+class RichtingZaakRelatie(models.TextChoices):
+    inkomend = (
+        "inkomend",
+        _("De relatie is vanuit de andere zaak naar deze zaak gelegd."),
+    )
+    uitgaand = (
+        "uitgaand",
+        _("De relatie is vanuit deze zaak naar de andere zaak gelegd."),
+    )
+
+
 class Doelgroep(models.TextChoices):
     betrokkenen = "betrokkenen", "betrokkenen"
     intern = "intern", "Intern"

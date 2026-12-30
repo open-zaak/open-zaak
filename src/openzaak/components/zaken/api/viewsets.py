@@ -96,7 +96,6 @@ from ..models import (
     ZaakInformatieObject,
     ZaakNotitie,
     ZaakObject,
-    ZaakRelatie,
     ZaakVerzoek,
 )
 from .audits import AUDIT_ZRC
@@ -296,7 +295,11 @@ X_WARNING_PARAMETER = OpenApiParameter(
         ),
     ),
 )
-@conditional_retrieve(extra_depends_on={"status"}, variant_params={EXPAND_QUERY_PARAM})
+@conditional_retrieve(
+    # `gerelateerdeZaken` also shows the incoming relations of other zaken
+    extra_depends_on={"status", "inkomende_relevante_zaken"},
+    variant_params={EXPAND_QUERY_PARAM},
+)
 class ZaakViewSet(
     CacheQuerysetMixin,  # should be applied before other mixins
     FieldsMixin,
@@ -330,8 +333,8 @@ class ZaakViewSet(
                 queryset=RelevanteZaakRelatie.objects.select_related("_relevant_zaak"),
             ),
             models.Prefetch(
-                "gerelateerde_zaken",
-                queryset=ZaakRelatie.objects.select_related("_gerelateerde_zaak"),
+                "inkomende_relevante_zaken",
+                queryset=RelevanteZaakRelatie.objects.select_related("zaak"),
             ),
             "zaakkenmerk_set",
             "resultaat",
