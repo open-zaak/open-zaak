@@ -35,7 +35,10 @@ from openzaak.components.zaken.api.scopes import (
     SCOPE_ZAKEN_CREATE,
     SCOPE_ZAKEN_GEFORCEERD_BIJWERKEN,
 )
-from openzaak.components.zaken.constants import AardZaakRelatie
+from openzaak.components.zaken.constants import (
+    AardZaakRelatie,
+    RichtingZaakRelatie,
+)
 from openzaak.components.zaken.models import (
     Rol,
     Status,
@@ -269,10 +272,6 @@ class ZaakRegistrerenValidationTests(JWTAuthMixin, APITestCase):
                     "overigeRelate": "",
                 }
             ],
-            # Should be ignored, because `relevanteAndereZaken` takes precedence over this
-            "gerelateerdeZaken": [
-                {"url": f"http://testserver{reverse(self.related_case2)}"}
-            ],
         }
 
         self.rol = {
@@ -408,8 +407,15 @@ class ZaakRegistrerenValidationTests(JWTAuthMixin, APITestCase):
                         "toelichting": "",
                     }
                 ],
+                # same relations as `relevanteAndereZaken`
                 "gerelateerdeZaken": [
-                    {"url": f"http://testserver{reverse(self.related_case2)}"}
+                    {
+                        "url": f"http://testserver{reverse(self.related_case1)}",
+                        "richting": RichtingZaakRelatie.uitgaand,
+                        "aardRelatie": AardZaakRelatie.vervolg,
+                        "overigeRelatie": "",
+                        "toelichting": "",
+                    }
                 ],
                 "resultaat": None,
                 "rollen": [

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: EUPL-1.2
 # Copyright (C) 2019 - 2022 Dimpact
+from collections import Counter
 from datetime import date
 from typing import Optional
 from uuid import UUID
@@ -15,6 +16,7 @@ from django.db.models import (
     OuterRef,
     Subquery,
     Value,
+    prefetch_related_objects,
 )
 from django.db.models.functions import Cast
 from django.utils.dateparse import parse_datetime
@@ -92,6 +94,7 @@ from ...constants import (
     AardZaakRelatie,
     BetalingsIndicatie,
     IndicatieMachtiging,
+    RichtingZaakRelatie,
 )
 from ...models import (
     KlantContact,
@@ -108,7 +111,6 @@ from ...models import (
     ZaakInformatieObject,
     ZaakKenmerk,
     ZaakNotitie,
-    ZaakRelatie,
     ZaakVerzoek,
 )
 from ...models.identification_classes import get_base_identification_class
@@ -195,6 +197,18 @@ class RelevanteZaakSerializer(serializers.HyperlinkedModelSerializer):
         }
         validators = [OverigeRelevanteZaakRelatieValidator()]
 
+    def validate(self, attrs):
+        # DRF doesn't check required fields for PATCH, but the list is replaced entirely
+        if missing := {"url", "aard_relatie"} - attrs.keys():
+            raise serializers.ValidationError(
+                {
+                    name: self.fields[name].error_messages["required"]
+                    for name in missing
+                },
+                code="required",
+            )
+        return attrs
+
     def get_fields(self):
         fields = super().get_fields()
 
@@ -204,29 +218,32 @@ class RelevanteZaakSerializer(serializers.HyperlinkedModelSerializer):
         return fields
 
 
-class GerelateerdeZaakSerializer(serializers.HyperlinkedModelSerializer):
-    class Meta:
-        model = ZaakRelatie
-        fields = ("url",)
-        extra_kwargs: dict[str, object] = {
-            "url": {
-                "lookup_field": "uuid",
-                "max_length": 1000,
-                "min_length": 1,
-                "validators": [
-                    LooseFkResourceValidator("Zaak", settings.ZRC_API_STANDARD)
-                ],
-            },
-        }
+class GerelateerdeZaakSerializer(RelevanteZaakSerializer):
+    richting = serializers.ChoiceField(
+        choices=RichtingZaakRelatie.choices,
+        default=RichtingZaakRelatie.uitgaand,
+        help_text=_(
+            "De richting van de relatie, gezien vanuit deze ZAAK. Alleen `uitgaand` "
+            "relaties kunnen aangemaakt of gewijzigd worden."
+        ),
+    )
 
-    def create(self, validated_data: dict[str, object]) -> ZaakRelatie:
-        # Ensure no duplicate relations are created
-        instance, _ = self.Meta.model.objects.get_or_create(
-            zaak=validated_data.pop("zaak"),
-            url=validated_data.pop("url"),
-            defaults=validated_data,
-        )
-        return instance
+    class Meta(RelevanteZaakSerializer.Meta):
+        fields = ("url", "richting", "aard_relatie", "overige_relatie", "toelichting")
+
+    def get_fields(self):
+        fields = super().get_fields()
+
+        value_display_mapping = add_choice_values_help_text(RichtingZaakRelatie)
+        fields["richting"].help_text += f"\n\n{value_display_mapping}"
+
+        return fields
+
+    def to_representation(self, instance: RelevanteZaakRelatie) -> dict:
+        data = super().to_representation(instance)
+        if instance.richting == RichtingZaakRelatie.inkomend:
+            data["url"] = self.fields["url"].to_representation(instance.zaak)
+        return data
 
 
 class GenerateZaakIdentificatieSerializer(serializers.ModelSerializer):
@@ -417,8 +434,11 @@ class ZaakSerializer(
         required=False,
         help_text=mark_experimental(
             _(
-                "Lijst van zaken die gerelateerd zijn aan deze zaak. Deze relatie is "
-                "automatisch wederkerig als beide zaken afkomsting zijn uit hetzelfde zaaksysteem."
+                "Lijst van zaken die gerelateerd zijn aan deze zaak, in beide richtingen. "
+                "Alleen `uitgaand` relaties kunnen gewijzigd worden, `inkomend` relaties "
+                "mogen enkel ongewijzigd meegestuurd worden. Dit attribuut gebruikt "
+                "dezelfde gegevens als `relevanteAndereZaken`, ze kunnen niet tegelijk "
+                "gewijzigd worden."
             )
         ),
     )
@@ -629,6 +649,8 @@ class ZaakSerializer(
     def validate(self, attrs):
         super().validate(attrs)
 
+        self._validate_zaak_relaties(attrs)
+
         default_betalingsindicatie = (
             self.instance.betalingsindicatie if self.instance else None
         )
@@ -681,6 +703,81 @@ class ZaakSerializer(
             case _:
                 return None
 
+    def to_representation(self, instance: Zaak) -> dict:
+        # ⚡️ shown in both `relevanteAndereZaken` and `gerelateerdeZaken`
+        prefetch_related_objects([instance], "relevante_andere_zaken___relevant_zaak")
+        return super().to_representation(instance)
+
+    @staticmethod
+    def _zaak_relatie_key(relatie: RelevanteZaakRelatie, inkomend=False) -> tuple:
+        uitgaand_zaak = relatie._relevant_zaak or relatie._relevant_zaak_url
+        return (
+            relatie.zaak if inkomend else uitgaand_zaak,
+            relatie.aard_relatie,
+            relatie.overige_relatie,
+            relatie.toelichting,
+        )
+
+    def _validate_zaak_relaties(self, attrs: dict) -> None:
+        """
+        Only allow changes to outgoing relations, through one of the two attributes.
+        Unchanged relations are accepted, so that a zaak can be read and written back.
+        """
+        if "gerelateerde_zaken" not in attrs:
+            return
+
+        current_uitgaand, current_inkomend = Counter(), []
+        if self.instance:
+            current_uitgaand = Counter(
+                self._zaak_relatie_key(relatie)
+                for relatie in self.instance.relevante_andere_zaken.all()
+            )
+            current_inkomend = [
+                self._zaak_relatie_key(relatie, inkomend=True)
+                for relatie in self.instance.inkomende_relevante_zaken.all()
+            ]
+
+        uitgaand = []
+        uitgaand_count = Counter()
+        for index, data in enumerate(attrs["gerelateerde_zaken"]):
+            richting = data.pop("richting", RichtingZaakRelatie.uitgaand)
+            key = self._zaak_relatie_key(RelevanteZaakRelatie(**data))
+            if richting == RichtingZaakRelatie.uitgaand:
+                # ignore duplicates, except for identical relations that already exist
+                if uitgaand_count[key] < max(1, current_uitgaand[key]):
+                    uitgaand_count[key] += 1
+                    uitgaand.append(data)
+            elif key not in current_inkomend:
+                message = _(
+                    "Relaties met richting `inkomend` kunnen alleen vanuit de andere "
+                    "zaak aangemaakt of gewijzigd worden."
+                )
+                raise serializers.ValidationError(
+                    {"gerelateerde_zaken": [{}] * index + [{"richting": message}]},
+                    code="richting-inkomend",
+                )
+        attrs["gerelateerde_zaken"] = uitgaand
+
+        # ignore the attributes that don't change anything
+        for field in {"relevante_andere_zaken", "gerelateerde_zaken"} & attrs.keys():
+            new = Counter(
+                self._zaak_relatie_key(RelevanteZaakRelatie(**data))
+                for data in attrs[field]
+            )
+            if new == current_uitgaand:
+                del attrs[field]
+
+        if "relevante_andere_zaken" in attrs and "gerelateerde_zaken" in attrs:
+            raise serializers.ValidationError(
+                {
+                    "gerelateerde_zaken": _(
+                        "`relevanteAndereZaken` en `gerelateerdeZaken` kunnen niet "
+                        "tegelijk gewijzigd worden."
+                    )
+                },
+                code="relevante-andere-zaken-and-gerelateerde-zaken",
+            )
+
     def create(self, validated_data: dict):
         # set the derived value from ZTC
         validated_data["vertrouwelijkheidaanduiding"] = (
@@ -715,10 +812,13 @@ class ZaakSerializer(
                 startdatum + zaaktype.doorlooptijd_behandeling
             )
 
-        # the nested relations, and their reverse relations, would each invalidate
-        # the zaak's ETag on their own
+        gerelateerde_zaken = validated_data.pop("gerelateerde_zaken", [])
+
+        # the nested relations would each invalidate the zaak's ETag on their own
         with batched_invalidation(savepoint=False):
             obj = super().create(validated_data)
+            for relatie in gerelateerde_zaken:
+                obj.relevante_andere_zaken.create(**relatie)
 
         # ⚡️ - a just created zaak cannot have a result, so we can avoid this DB query
         # by caching it as absent. Assigning None to a reverse one-to-one descriptor
@@ -741,6 +841,36 @@ class ZaakSerializer(
             self.fields[field].source_attrs.append("none")
 
         return obj
+
+    def update(self, instance: Zaak, validated_data: dict) -> Zaak:
+        gerelateerde_zaken = validated_data.pop("gerelateerde_zaken", None)
+
+        with batched_invalidation(savepoint=False):
+            instance = super().update(instance, validated_data)
+            if gerelateerde_zaken is not None:
+                self._update_gerelateerde_zaken(instance, gerelateerde_zaken)
+
+        return instance
+
+    def _update_gerelateerde_zaken(self, instance: Zaak, relaties: list[dict]) -> None:
+        """
+        Replace the outgoing relations, while leaving the unchanged ones untouched.
+        """
+        to_create = [RelevanteZaakRelatie(zaak=instance, **data) for data in relaties]
+        new_keys = [self._zaak_relatie_key(relatie) for relatie in to_create]
+        to_delete = []
+        for relatie in instance.relevante_andere_zaken.all():
+            key = self._zaak_relatie_key(relatie)
+            if key in new_keys:
+                index = new_keys.index(key)
+                del new_keys[index], to_create[index]
+            else:
+                to_delete.append(relatie.pk)
+
+        if to_delete:
+            instance.relevante_andere_zaken.filter(pk__in=to_delete).delete()
+        for relatie in to_create:
+            relatie.save()
 
 
 class ZaakSubSerializer(SubSerializerMixin, ZaakSerializer):

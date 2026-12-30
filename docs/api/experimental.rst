@@ -201,7 +201,14 @@ Attributes
         * ``nvt``: No costs involved
 
     * ``relevanteAndereZaken`` is marked as deprecated
-    * ``gerelateerdeZaken`` is added
+    * ``gerelateerdeZaken`` is added. It uses the same data as ``relevanteAndereZaken``, but
+      shows the relations in both directions, indicated by ``richting``:
+
+        * ``uitgaand``: relations from this Zaak to another Zaak (default)
+        * ``inkomend``: relations from another Zaak to this Zaak. These are read-only and
+          can only be changed via the other Zaak
+
+      ``relevanteAndereZaken`` and ``gerelateerdeZaken`` cannot both be changed in the same request.
     * ``tsaverwijzing`` is added to reference a Zaak to an external zaak system, such as GZAC.
 
 * ``ZaakObject``:

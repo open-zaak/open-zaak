@@ -32,6 +32,7 @@ from openzaak.tests.utils import ClearCachesMixin, JWTAuthMixin
 
 from ..api.scopes import SCOPE_ZAKEN_ALLES_LEZEN, SCOPE_ZAKEN_CREATE
 from ..api.viewsets import ZaakViewSet
+from ..constants import AardZaakRelatie
 from ..models import KlantContact, Rol, Status, Zaak, ZaakIdentificatie, ZaakObject
 from ..models.identification_classes import YearIdentification
 from .factories import ZaakFactory
@@ -547,7 +548,7 @@ class PerformanceTests(
             29:   insert zaken_zaak record
             30:   invalidate the stored ETag of the new zaak
             31:   select zaak relevantezaakrelatie (nested inline create, can't avoid this)
-            32:   select zaak zaakrelatie (nested inline create, can't avoid this)
+            32:   select incoming relevantezaakrelatie of other zaken
             33:   select zaak rollen
             34:   select zaak status
             35:   select zaak zaakinformatieobjecten
@@ -598,10 +599,10 @@ class PerformanceTests(
             num_gerelateerde_zaken, zaaktype=zaaktype
         )
 
-        # Three additional queries when there are any number of related zaken specified
-        # and 9 per specified related zaak. The ETags the relations affect are
-        # invalidated in one batch, with the zaak's own.
-        EXPECTED_NUM_QUERIES = 41 + 3 + (9 * num_gerelateerde_zaken)
+        # Four additional queries when there are any number of related zaken specified
+        # and 2 per specified related zaak (validation lookup, insert). The ETags the
+        # relations affect are invalidated in one batch, with the zaak's own.
+        EXPECTED_NUM_QUERIES = 41 + 4 + (2 * num_gerelateerde_zaken)
 
         zaaktype_url = reverse(self.zaaktype)
         url = get_operation_url("zaak_create")
@@ -612,7 +613,10 @@ class PerformanceTests(
             "registratiedatum": "2018-06-11",
             "startdatum": "2018-06-11",
             "gerelateerdeZaken": [
-                {"url": f"http://testserver{reverse(related_zaak)}"}
+                {
+                    "url": f"http://testserver{reverse(related_zaak)}",
+                    "aardRelatie": AardZaakRelatie.vervolg,
+                }
                 for related_zaak in related_zaken
             ],
         }
