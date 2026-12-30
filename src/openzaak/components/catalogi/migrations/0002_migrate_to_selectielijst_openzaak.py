@@ -48,5 +48,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(_Replace(OLD, NEW), _Replace(NEW, OLD)),
+        migrations.RunPython(_Replace(OLD, NEW), _Replace(NEW, OLD), elidable=True),
     ]

@@ -76,5 +76,5 @@ class Migration(migrations.Migration):
                 verbose_name="Zaak identification details",
             ),
         ),
-        migrations.RunPython(forwards, backwards),
+        migrations.RunPython(forwards, backwards, elidable=True),
     ]
